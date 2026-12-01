@@ -88,7 +88,7 @@ namespace UniVFX.Editor
         {
             if (!IsActive())
                 return;
-            useCustomDataList[(int)_mat.GetInt(_Index + "_Data")].Add("FripBook Row");
+            useCustomDataList[(int)_mat.GetInt(_Index + "_Data")].Add("FripBook Index");
         }
 
         public override void CollectCustomColorData(ref List<List<string>> useCustomDataList)

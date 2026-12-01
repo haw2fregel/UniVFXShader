@@ -531,6 +531,8 @@ namespace UniVFX.Editor
             }
 
             shaderCode += "                o.positionCS = UnityObjectToClipPos(v.vertex.xyz);\n";
+            if (SurfaceFade.IsActive(material) || FakeLight.IsActive(material) || UVParallax.IsActive(material))
+                shaderCode += "                o.worldPos = mul(unity_ObjectToWorld, v.vertex).xyz;\n";
             shaderCode += "                return o;\n";
             shaderCode += "            }\n";
             shaderCode += "\n";
@@ -548,7 +550,7 @@ namespace UniVFX.Editor
                 shaderCode += "                float3 unnormalizedNormalWS = worldNormal;\n";
                 shaderCode += "                float renormFactor = 1.0 / length(unnormalizedNormalWS);\n";
                 shaderCode += "                worldNormal = normalize(unnormalizedNormalWS);\n";
-                shaderCode += "                float crossSign = (tangentWS.w > 0.0 ? 1.0 : -1.0);\n";
+                shaderCode += "                float crossSign = (tangentWS.w > 0.0 ? 1.0 : -1.0) * unity_WorldTransformParams.w;\n";
                 shaderCode += "                float3 bitang = crossSign * cross(worldNormal, tangentWS.xyz);\n";
                 shaderCode += "                float3 worldSpaceNormal = renormFactor * worldNormal;\n";
                 shaderCode += "                float3 worldSpaceTangent = renormFactor * tangentWS.xyz;\n";

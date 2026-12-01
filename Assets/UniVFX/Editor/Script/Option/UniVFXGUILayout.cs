@@ -8,6 +8,7 @@ namespace UniVFX.Editor
     public static class UniVFXGUILayout
     {
         public readonly static string[] _CanvasUVChannelOption = { "TEXCOORD", "TEXCOORD1", "ScreenPosition", "RotateUV", "FripBookUV", "BendUV" };
+        public static string[] GetUVChannelOption(bool isCanvas) => isCanvas ? _CanvasUVChannelOption : _UVChannelOption;
         public readonly static string[] _CanvasUVChannelOptionVert = { "TEXCOORD", "TEXCOORD1", "ScreenPosition", "RotateUV", "FripBookUV" };
         public readonly static string[] _UVChannelOption = { "TEXCOORD", "PositionZFace", "PositionYFace", "PositionXFace", "ScreenPosition", "ViewNormal", "RotateUV", "FripBookUV", "BendUV" };
         public readonly static string[] _UVChannelOptionVert = { "TEXCOORD", "PositionZFace", "PositionYFace", "PositionXFace", "ScreenPosition", "ViewNormal", "RotateUV", "FripBookUV" };
@@ -238,7 +239,7 @@ namespace UniVFX.Editor
                     CanvasOptionFloatField(ref mat, property + "Transform", "Offset X", 2);
                     CanvasOptionFloatField(ref mat, property + "Transform", "Offset Y", 3);
 
-                    if (index == 6 && !UVRotate.IsActive(mat))
+                    if (index == 3 && !UVRotate.IsActive(mat))
                     {
                         var rect = EditorGUILayout.GetControlRect();
                         rect.height = 40;
@@ -250,7 +251,7 @@ namespace UniVFX.Editor
                         EditorGUILayout.GetControlRect();
                     }
 
-                    if (index == 7 && !UVFripBook.IsActive(mat))
+                    if (index == 4 && !UVFripBook.IsActive(mat))
                     {
                         var rect = EditorGUILayout.GetControlRect();
                         rect.height = 40;
@@ -262,7 +263,7 @@ namespace UniVFX.Editor
                         EditorGUILayout.GetControlRect();
                     }
 
-                    if (index == 8 && !UVBend.IsActive(mat))
+                    if (index == 5 && !UVBend.IsActive(mat))
                     {
                         var rect = EditorGUILayout.GetControlRect();
                         rect.height = 40;
@@ -356,7 +357,7 @@ namespace UniVFX.Editor
                     CanvasOptionFloatField(ref mat, property + "Transform", "Offset Y", 3);
 
 
-                    if (index == 6 && !UVRotate.IsActive(mat))
+                    if (index == 3 && !UVRotate.IsActive(mat))
                     {
                         var rect = EditorGUILayout.GetControlRect();
                         rect.height = 40;
@@ -368,7 +369,7 @@ namespace UniVFX.Editor
                         EditorGUILayout.GetControlRect();
                     }
 
-                    if (index == 7 && !UVFripBook.IsActive(mat))
+                    if (index == 4 && !UVFripBook.IsActive(mat))
                     {
                         var rect = EditorGUILayout.GetControlRect();
                         rect.height = 40;
@@ -469,7 +470,7 @@ namespace UniVFX.Editor
                     CanvasOptionFloatField(ref mat, property + "Transform", "Offset X", 2);
                     CanvasOptionFloatField(ref mat, property + "Transform", "Offset Y", 3);
 
-                    if (index == 6 && !UVRotate.IsActive(mat))
+                    if (index == 3 && !UVRotate.IsActive(mat))
                     {
                         var rect = EditorGUILayout.GetControlRect();
                         rect.height = 40;
@@ -481,7 +482,7 @@ namespace UniVFX.Editor
                         EditorGUILayout.GetControlRect();
                     }
 
-                    if (index == 7 && !UVFripBook.IsActive(mat))
+                    if (index == 4 && !UVFripBook.IsActive(mat))
                     {
                         var rect = EditorGUILayout.GetControlRect();
                         rect.height = 40;
@@ -493,7 +494,7 @@ namespace UniVFX.Editor
                         EditorGUILayout.GetControlRect();
                     }
 
-                    if (index == 8 && !UVBend.IsActive(mat))
+                    if (index == 5 && !UVBend.IsActive(mat))
                     {
                         var rect = EditorGUILayout.GetControlRect();
                         rect.height = 40;
@@ -1370,27 +1371,35 @@ namespace UniVFX.Editor
         {
             var value = mat.GetVector(property + "_Data");
             var length = Enum.GetValues(typeof(VertexData)).Length;
-            if (value.x >= length)
+            var changed = false;
+            if (value.x < 0 || value.x >= length)
             {
                 value.x = 0;
+                changed = true;
                 Debug.Log("「" + property + ".x」CustomData Reset");
             }
-            if (value.y >= length)
+            if (value.y < 0 || value.y >= length)
             {
                 value.y = 0;
+                changed = true;
                 Debug.Log("「" + property + ".y」CustomData Reset");
             }
-            if (value.z >= length)
+            if (value.z < 0 || value.z >= length)
             {
                 value.z = 0;
+                changed = true;
                 Debug.Log("「" + property + ".z」CustomData Reset");
             }
-            if (value.w >= length)
+            if (value.w < 0 || value.w >= length)
             {
                 value.w = 0;
+                changed = true;
                 Debug.Log("「" + property + ".w」CustomData Reset");
             }
-            mat.SetVector(property + "_Data", value);
+            if (changed)
+            {
+                mat.SetVector(property + "_Data", value);
+            }
             return value;
         }
 
@@ -1406,12 +1415,12 @@ namespace UniVFX.Editor
         {
             var value = mat.GetInt(property + "_Data");
             var length = Enum.GetValues(typeof(VertexData)).Length;
-            if (value >= length)
+            if (value < 0 || value >= length)
             {
                 value = 0;
+                mat.SetInt(property + "_Data", value);
                 Debug.Log("「" + property + "」CustomData Reset");
             }
-            mat.SetInt(property + "_Data", value);
             return value;
         }
 
@@ -1427,12 +1436,12 @@ namespace UniVFX.Editor
         {
             var value = mat.GetInt(property + "_Data");
             var length = Enum.GetValues(typeof(VertexColorData)).Length;
-            if (value >= length)
+            if (value < 0 || value >= length)
             {
                 value = 0;
+                mat.SetInt(property + "_Data", value);
                 Debug.Log("「" + property + "」CustomData Reset");
             }
-            mat.SetInt(property + "_Data", value);
             return value;
         }
 
@@ -1448,27 +1457,35 @@ namespace UniVFX.Editor
         {
             var value = mat.GetVector(property + "_Data");
             var length = Enum.GetValues(typeof(CanvasVertexData)).Length;
-            if (value.x >= length)
+            var changed = false;
+            if (value.x < 0 || value.x >= length)
             {
                 value.x = 0;
+                changed = true;
                 Debug.Log("「" + property + ".x」CustomData Reset");
             }
-            if (value.y >= length)
+            if (value.y < 0 || value.y >= length)
             {
                 value.y = 0;
+                changed = true;
                 Debug.Log("「" + property + ".y」CustomData Reset");
             }
-            if (value.z >= length)
+            if (value.z < 0 || value.z >= length)
             {
                 value.z = 0;
+                changed = true;
                 Debug.Log("「" + property + ".z」CustomData Reset");
             }
-            if (value.w >= length)
+            if (value.w < 0 || value.w >= length)
             {
                 value.w = 0;
+                changed = true;
                 Debug.Log("「" + property + ".w」CustomData Reset");
             }
-            mat.SetVector(property + "_Data", value);
+            if (changed)
+            {
+                mat.SetVector(property + "_Data", value);
+            }
             return value;
         }
 
@@ -1485,12 +1502,12 @@ namespace UniVFX.Editor
         {
             var value = mat.GetInt(property + "_Data");
             var length = Enum.GetValues(typeof(CanvasVertexData)).Length;
-            if (value >= length)
+            if (value < 0 || value >= length)
             {
                 value = 0;
+                mat.SetInt(property + "_Data", value);
                 Debug.Log("「" + property + "」CustomData Reset");
             }
-            mat.SetInt(property + "_Data", value);
             return value;
         }
 
@@ -1506,12 +1523,12 @@ namespace UniVFX.Editor
         {
             var value = mat.GetInt(property + "_Data");
             var length = Enum.GetValues(typeof(CanvasVertexColorData)).Length;
-            if (value >= length)
+            if (value < 0 || value >= length)
             {
                 value = 0;
+                mat.SetInt(property + "_Data", value);
                 Debug.Log("「" + property + "」CustomData Reset");
             }
-            mat.SetInt(property + "_Data", value);
             return value;
         }
 
@@ -1527,12 +1544,12 @@ namespace UniVFX.Editor
         {
             var value = mat.GetInt(property);
             var length = option.Length;
-            if (value >= length)
+            if (value < 0 || value >= length)
             {
                 value = 0;
+                mat.SetInt(property, value);
                 Debug.Log("「" + property + "」ArrayIndex Reset");
             }
-            mat.SetInt(property, value);
             return value;
         }
 

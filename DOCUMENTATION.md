@@ -17,7 +17,7 @@
 | Color  | メインテクスチャに乗算する色  |
 | Color　Multiply  | チェックを外すとColorのRGBを無視する  |
 | Alpha　Multiply  | チェックを外すとColorのAlphaを無視する  |
-| UV |[UV](https://github.com/haw2fregel/UniVFXShader/blob/v1.0.0/DOCUMENTATION.md#uv) |
+| UV |[UV](#uv) |
 
 </details>
 
@@ -32,7 +32,7 @@
 | Texture  | テクスチャ <br>Rチャンネルを参照 |
 | Value Offset  | テクスチャの値をずらす |
 | Repeat  | Offsetで0~1からはみ出た場合に繰り返す  |
-| UV |[UV](https://github.com/haw2fregel/UniVFXShader/blob/v1.0.0/DOCUMENTATION.md#uv) |
+| UV |[UV](#uv) |
 | Target |チェックを付けた機能に適用します。<br><br>![image](https://github.com/user-attachments/assets/1b2c1591-d497-4c62-a84b-b0f9283eeada)|
 
 </details>
@@ -49,7 +49,7 @@
 | Color  | テクスチャに乗算 |
 | Intensity | 合成強度 |
 | BlendMode | 合成方法<br><br> ![image](https://github.com/user-attachments/assets/98fe1483-c1d5-410b-90f1-84c85b233fed)|
-| UV |[UV](https://github.com/haw2fregel/UniVFXShader/blob/v1.0.0/DOCUMENTATION.md#uv) |
+| UV |[UV](#uv) |
 
 </details>
 
@@ -66,7 +66,7 @@
 | Color10 | 右下 |
 | Color11 | 右上|
 | BlendMode | 合成方法<br><br>![image](https://github.com/user-attachments/assets/b93c0db0-02a8-4ca6-935f-11d57a67feae)|
-| UV |[UV](https://github.com/haw2fregel/UniVFXShader/blob/v1.0.0/DOCUMENTATION.md#uv)|
+| UV |[UV](#uv)|
 
 </details>
 
@@ -84,7 +84,7 @@
 | Smooth | 境界ぼかし |
 | Emissive Width | エミッシブの大きさ|
 | Emissive Smooth | エミッシブのぼかし|
-| UV |[UV](https://github.com/haw2fregel/UniVFXShader/blob/v1.0.0/DOCUMENTATION.md#uv) |
+| UV |[UV](#uv) |
 
 </details>
 
@@ -98,7 +98,7 @@
 | ------------- | ------------- |
 | Texture  | テクスチャ|
 | Intensity  | 強度 |
-| UV |[UV](https://github.com/haw2fregel/UniVFXShader/blob/v1.0.0/DOCUMENTATION.md#uv)|
+| UV |[UV](#uv)|
 | Target |チェックを付けた機能に適用します。<br><br>![image](https://github.com/user-attachments/assets/88b759b5-b020-4bf0-9630-762d3dc71f78)|
 
 </details>
@@ -227,7 +227,7 @@
 | Y  | 変形方向 |
 | Z  | 変形方向<br>法線方向 |
 | Intensity  | 強度|
-| UV |[UV](https://github.com/haw2fregel/UniVFXShader/blob/v1.0.0/DOCUMENTATION.md#uv) |
+| UV |[UV](#uv) |
 
 </details>
 

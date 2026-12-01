@@ -72,7 +72,9 @@ namespace UniVFX.Editor
                                 UniVFXGUILayout.OptionBoolField(ref _mat, _ColorMultiplAlpha, "Color Multiple Alpha");
                                 UniVFXGUILayout.OptionPopupField(ref _mat, _isBRP ? BRP_SrcBlend : _SrcBlend, "Src Blend", _BlendMode);
                                 UniVFXGUILayout.OptionPopupField(ref _mat, _isBRP ? BRP_DstBlend : _DstBlend, "Dst Blend", _BlendMode);
-                                if(_mat.HasProperty(_SrcBlendAlpha) && _mat.HasProperty(_DstBlendAlpha))
+                                var srcBlendAlphaProp = _isBRP ? BRP_SrcBlendAlpha : _SrcBlendAlpha;
+                                var dstBlendAlphaProp = _isBRP ? BRP_DstBlendAlpha : _DstBlendAlpha;
+                                if(_mat.HasProperty(srcBlendAlphaProp) && _mat.HasProperty(dstBlendAlphaProp))
                                 {
                                     UniVFXGUILayout.OptionPopupField(ref _mat, _isBRP ? BRP_SrcBlendAlpha : _SrcBlendAlpha, "Src Blend Alpha", _BlendMode);
                                     UniVFXGUILayout.OptionPopupField(ref _mat, _isBRP ? BRP_DstBlendAlpha : _DstBlendAlpha, "Dst Blend Alpha", _BlendMode);

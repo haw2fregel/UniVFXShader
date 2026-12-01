@@ -193,6 +193,7 @@ Shader "Shader Graphs/UniVFXBRPCanvas"
             
             // Keywords
             #pragma multi_compile_local _ UNITY_UI_CLIP_RECT
+            #pragma multi_compile_local _ UNITY_UI_ALPHACLIP
             #pragma multi_compile_local _ _ALPHATEST_ON
             #pragma shader_feature_local_fragment _ _HSVSHIFT
             #pragma shader_feature_local_fragment _ _FAKELIGHT
@@ -1637,9 +1638,7 @@ Shader "Shader Graphs/UniVFXBRPCanvas"
                     output.texCoord2 = input.uv2;
                 #endif
 
-                #if defined(VARYINGS_NEED_TEXCOORD3) || defined(VARYINGS_DS_NEED_TEXCOORD3)
-                    output.texCoord3 = input.uv3;
-                #endif
+                output.texCoord3 = input.uv3;
 
                 #if defined(VARYINGS_NEED_COLOR) || defined(VARYINGS_DS_NEED_COLOR)
                     output.color = input.color;
@@ -1691,6 +1690,10 @@ Shader "Shader Graphs/UniVFXBRPCanvas"
 
                 #if _ALPHATEST_ON
                     clip(alpha - surfaceDescription.AlphaClipThreshold);
+                #endif
+
+                #ifdef UNITY_UI_ALPHACLIP
+                    clip(color.a - 0.001);
                 #endif
 
                 color.rgb *= color.a;

@@ -167,7 +167,7 @@ namespace UniVFX.Editor
         {
             UniVFXGUILayout.VaridateCustomDataInt(ref _mat, _Intensity, _isCanvas);
             UniVFXGUILayout.VaridateCustomDataVector(ref _mat, _UV + "Transform", _isCanvas);
-            UniVFXGUILayout.VaridateArrayIndex(ref _mat, _UV + "Transform_Index", UniVFXGUILayout._UVChannelOption);
+            UniVFXGUILayout.VaridateArrayIndex(ref _mat, _UV + "Transform_Index", UniVFXGUILayout.GetUVChannelOption(_isCanvas));
         }
 
         public override List<string> GetPropertyCode(RefactOption refactOption)
@@ -214,7 +214,7 @@ namespace UniVFX.Editor
                 {
                     var transformData = _mat.GetVector(_UV + "Transform_Data");
                     if(transformData.x == 0 || transformData.y == 0 || transformData.z == 0 || transformData.w == 0)
-                        code.Add(_UV + "Transform(\"" + _UV.Replace("_", "") + "Transform\", Vector) = (0,0,1,1)");
+                        code.Add(_UV + "Transform(\"" + _UV.Replace("_", "") + "Transform\", Vector) = (1,1,0,0)");
                 }
             }
 
@@ -364,13 +364,13 @@ namespace UniVFX.Editor
                 var uv = "o.uv_" + _Tex.Replace("_", "");
                 code.Add(uv + " = " + uvName + ";");
                 
-                if(UVBend.IsActive(_mat) && UniVFXGUILayout._UVChannelOption[_mat.GetInt(_UV + "Transform_Index")] == "BendUV" && _mat.GetInt(UVBend._Polar) == 1)
+                if(UVBend.IsActive(_mat) && UniVFXGUILayout.GetUVChannelOption(_isCanvas)[_mat.GetInt(_UV + "Transform_Index")] == "BendUV" && _mat.GetInt(UVBend._Polar) == 1)
                 {
                     code.Add("");
                     return code;
                 }
 
-                if (UVBend.IsActive(_mat) && UniVFXGUILayout._UVChannelOption[_mat.GetInt(_UV + "Transform_Index")] == "BendUV")
+                if (UVBend.IsActive(_mat) && UniVFXGUILayout.GetUVChannelOption(_isCanvas)[_mat.GetInt(_UV + "Transform_Index")] == "BendUV")
                 {
                     UVBend.ApplyBendCode(ref code, _mat, uv, _isCanvas, refactOption);
                 }
@@ -416,7 +416,7 @@ namespace UniVFX.Editor
             else
             {
                 code.Add("float2 " + uv + " = i." + uv + ";");
-                if (UVBend.IsActive(_mat) && UniVFXGUILayout._UVChannelOption[_mat.GetInt(_UV + "Transform_Index")] == "BendUV" && _mat.GetInt(UVBend._Polar) == 1)
+                if (UVBend.IsActive(_mat) && UniVFXGUILayout.GetUVChannelOption(_isCanvas)[_mat.GetInt(_UV + "Transform_Index")] == "BendUV" && _mat.GetInt(UVBend._Polar) == 1)
                 {
                     var transform = "st_" + _Tex.Replace("_", "");
                     var transformX = UniVFXGUILayout.VertexDataToVectorCode(_mat, _UV + "Transform", 0, _isCanvas, refactOption);

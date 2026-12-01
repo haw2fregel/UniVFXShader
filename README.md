@@ -8,14 +8,13 @@ https://github.com/user-attachments/assets/78ba643c-8d5c-49b0-8ac3-349de799cc5d
 
 - PackageManagerでインストールする場合\
 UnityのPackageManagerを開き「Add package from git URL...」で以下のURLを入力してインストールします。\
-・https://github.com/haw2fregel/UniVFXShader.git?path=/Assets/UniVFX
+・https://github.com/haw2fregel/UniVFXShader.git?path=/Assets/UniVFX#v1.1.1
 
   ![image](https://github.com/user-attachments/assets/21e87a9d-c30a-4dde-9e99-3d3f11cbea15)
 
 - .unitypackageでインストールする場合\
 こちらからダウンロードします。\
-[URP]<br>https://github.com/haw2fregel/UniVFXShader/releases/download/untagged-5459747e3c0e4a00ffd8/UniVFXURP.unitypackage \
-[BuildInPipeline]<br>https://github.com/haw2fregel/UniVFXShader/releases/download/untagged-5459747e3c0e4a00ffd8/UniVFXBRP.unitypackage \
+[Releases ページ](https://github.com/haw2fregel/UniVFXShader/releases) から各パイプライン用の `.unitypackage` をダウンロードできます。\
 ※別途ShaderGraphのインストールが必要です。
 
 ## アップデート
@@ -50,11 +49,7 @@ UI
 
 ## サンプルデータ
 
-URP用サンプル\
-https://github.com/haw2fregel/UniVFXShader/releases/download/v1.0.2_release/URPSample.unitypackage
-
-Builtin用サンプル\
-https://github.com/haw2fregel/UniVFXShader/releases/download/v1.0.2_release/BuildinSample.unitypackage
+PackageManager の Samples タブ、または [Releases ページ](https://github.com/haw2fregel/UniVFXShader/releases) から取得できます。
 
 PackageManagerのSamplesからもダウンロード可能です。
 

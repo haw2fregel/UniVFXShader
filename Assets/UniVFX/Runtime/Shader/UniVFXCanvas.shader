@@ -191,6 +191,7 @@ Shader "Shader Graphs/UniVFXCanvas"
             
             // Keywords
             #pragma multi_compile_local _ UNITY_UI_CLIP_RECT
+            #pragma multi_compile_local _ UNITY_UI_ALPHACLIP
             #pragma multi_compile_local _ _ALPHATEST_ON
             #pragma shader_feature_local_fragment _ _HSVSHIFT
             #pragma shader_feature_local_fragment _ _FAKELIGHT
@@ -1262,6 +1263,10 @@ Shader "Shader Graphs/UniVFXCanvas"
 
                 #if _ALPHATEST_ON
                     clip(alpha - surfaceDescription.AlphaClipThreshold);
+                #endif
+
+                #ifdef UNITY_UI_ALPHACLIP
+                    clip(color.a - 0.001);
                 #endif
 
                 color.rgb *= color.a;

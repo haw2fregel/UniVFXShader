@@ -136,19 +136,53 @@ namespace UniVFX.Editor
             }
 
             var existedBefore = File.Exists(path);
+            byte[] previousBytes = null;
+            if (existedBefore)
+            {
+                try
+                {
+                    previousBytes = File.ReadAllBytes(path);
+                }
+                catch (Exception ex)
+                {
+                    Debug.LogError($"[UniVFX] 既存シェーダーのバックアップに失敗したため変換を中止しました: '{path}' ({ex.Message})", material);
+                    return false;
+                }
+            }
+
             if (!Directory.Exists(normalizedDir))
             {
                 Directory.CreateDirectory(normalizedDir);
             }
 
-            File.WriteAllText(path, shaderCode);
-            AssetDatabase.ImportAsset(path);
+            Shader asset = null;
+            try
+            {
+                File.WriteAllText(path, shaderCode);
+                AssetDatabase.ImportAsset(path);
+                asset = AssetDatabase.LoadAssetAtPath<Shader>(path);
+            }
+            catch (Exception ex)
+            {
+                Debug.LogError($"[UniVFX] 専用シェーダーの書き込みまたはインポートに失敗しました: '{path}' ({ex.Message})", material);
+            }
 
-            var asset = AssetDatabase.LoadAssetAtPath<Shader>(path);
             if (asset == null || ShaderUtil.ShaderHasError(asset))
             {
                 Debug.LogError($"[UniVFX] 専用シェーダーのコンパイルに失敗したため、マテリアルの切り替えを中止しました: '{path}'", asset != null ? (UnityEngine.Object)asset : material);
-                if (!existedBefore)
+                if (existedBefore && previousBytes != null)
+                {
+                    try
+                    {
+                        File.WriteAllBytes(path, previousBytes);
+                        AssetDatabase.ImportAsset(path);
+                    }
+                    catch (Exception ex)
+                    {
+                        Debug.LogError($"[UniVFX] 既存シェーダーの復元に失敗しました: '{path}' ({ex.Message})", material);
+                    }
+                }
+                else if (!existedBefore)
                 {
                     AssetDatabase.DeleteAsset(path);
                 }
@@ -160,6 +194,24 @@ namespace UniVFX.Editor
             material.shader = asset;
             EditorUtility.SetDirty(material);
             return true;
+        }
+
+        internal static bool IsGeneratedUniqueShaderFile(string assetPath)
+        {
+            if (string.IsNullOrEmpty(assetPath) || !File.Exists(assetPath))
+            {
+                return false;
+            }
+
+            try
+            {
+                var existingText = File.ReadAllText(assetPath);
+                return existingText.IndexOf(GeneratedMarker, StringComparison.Ordinal) >= 0;
+            }
+            catch
+            {
+                return false;
+            }
         }
 
         internal static string ResolveBaseDirectory(string shaderAssetPath, string categoryFolder)
@@ -198,21 +250,9 @@ namespace UniVFX.Editor
                 return true;
             }
 
-            if (File.Exists(candidatePath))
+            if (File.Exists(candidatePath) && !IsGeneratedUniqueShaderFile(candidatePath))
             {
-                // 手書きシェーダーやロード不能ファイルの上書きを防ぐため、UniVFX生成物マーカーが無い場合は別名回避する
-                try
-                {
-                    var existingText = File.ReadAllText(candidatePath);
-                    if (existingText.IndexOf(GeneratedMarker, StringComparison.Ordinal) < 0)
-                    {
-                        return true;
-                    }
-                }
-                catch
-                {
-                    return true;
-                }
+                return true;
             }
 
             return false;

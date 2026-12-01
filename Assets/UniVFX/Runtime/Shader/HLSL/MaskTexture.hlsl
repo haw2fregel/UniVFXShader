@@ -8,7 +8,6 @@
             half4 maskTex = half4(1, 1, 1, 1);\
             TextureSampler(maskTex, _Mask, uv);\
             maskValue = maskTex.x + (GetVertexDataArray1(_MaskOffset));\
-            half maskMinus = maskValue < 0 ? -1 : 0;\
-            half maskRepeat = abs((maskValue + maskMinus)) % 2 >= 1 ? 1 - frac(maskValue) : frac(maskValue);\
+            half maskRepeat = abs(frac(maskValue * 0.5 + 0.5) * 2.0 - 1.0);\
             maskValue = _MaskRepeat ? maskRepeat : saturate(maskValue);\
         }

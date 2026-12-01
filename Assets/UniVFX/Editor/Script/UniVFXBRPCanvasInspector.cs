@@ -301,6 +301,7 @@ namespace UniVFX.Editor
             shaderCode += "            #pragma vertex vert\n";
             shaderCode += "            #pragma fragment frag\n";
             shaderCode += "            #pragma multi_compile_local _ UNITY_UI_CLIP_RECT\n";
+            shaderCode += "            #pragma multi_compile_local _ UNITY_UI_ALPHACLIP\n";
             shaderCode += "            #pragma multi_compile_local _ _ALPHATEST_ON\n";
             shaderCode += "            #include \"UnityCG.cginc\"\n";
             shaderCode += "\n";
@@ -491,6 +492,7 @@ namespace UniVFX.Editor
 
             
 
+            shaderCode += "                half preMaskAlpha = col.a;\n";
             shaderCode += "                #ifdef UNITY_UI_CLIP_RECT\n";
             shaderCode += "                    half2 m = saturate((_ClipRect.zw - _ClipRect.xy - abs(i.mask.xy)) * i.mask.zw);\n";
             shaderCode += "                    col.a *= m.x * m.y;\n";
@@ -498,11 +500,13 @@ namespace UniVFX.Editor
 
             if(material.IsKeywordEnabled(SurfaceOptionCanvas._AlphaClipActive))
             {
-                shaderCode += "                    clip (col.a - " + material.GetFloat(SurfaceOptionCanvas._AlphaClip).ToString(CultureInfo.InvariantCulture) + ");\n";
+                shaderCode += "                clip(preMaskAlpha - " + material.GetFloat(SurfaceOptionCanvas._AlphaClip).ToString(CultureInfo.InvariantCulture) + ");\n";
             }
 
-
-
+            shaderCode += "                #ifdef UNITY_UI_ALPHACLIP\n";
+            shaderCode += "                    clip(col.a - 0.001);\n";
+            shaderCode += "                #endif\n";
+            shaderCode += "                col.rgb *= col.a;\n";
             shaderCode += "                return col;\n";
             shaderCode += "            }\n";
             shaderCode += "\n";

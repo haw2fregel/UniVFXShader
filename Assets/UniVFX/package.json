@@ -8,7 +8,8 @@
   "licensesUrl": "https://github.com/haw2fregel/UniVFXShader/blob/v1.1.1/LICENSE",
   "description": "VFX Uber Shader",
   "dependencies": {
-    "com.unity.shadergraph": "14.0.10"
+    "com.unity.shadergraph": "14.0.10",
+    "com.unity.ugui": "1.0.0"
   },
   "author": {
     "name": "haw2fregel",

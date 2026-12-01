@@ -77,7 +77,7 @@ void UniVFXFrag_half(float4 uv1, float4 uv2, float4 uv3, float4 uv4, float4 texc
     #ifdef _UVBEND
         BendUV(texcoord0.xy)
         
-        CanvasUVArrayInitFrag(texcoord0.xy, texcoord2.xy, viewPos, uv4.xy, uv4.zw)
+        CanvasUVArrayInitFrag(texcoord0.xy, texcoord1.xy, viewPos, uv4.xy, uv4.zw)
 
         UVTransform(uv1.xy, _MainUV, mainUV)
         if (_BLENDTEXTURE)

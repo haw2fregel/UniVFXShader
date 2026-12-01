@@ -67,10 +67,10 @@ namespace UniVFX.Editor
                 return true;
             }
 
-            if (!AssetDatabase.DeleteAsset(shaderPath))
+            if (!AssetDatabase.MoveAssetToTrash(shaderPath))
             {
                 Debug.LogWarning(
-                    $"[UniVFX] 専用シェーダー '{shaderPath}' の削除に失敗しました。",
+                    $"[UniVFX] 専用シェーダー '{shaderPath}' のゴミ箱への移動に失敗しました。",
                     currentShader);
             }
 
@@ -163,7 +163,19 @@ namespace UniVFX.Editor
                 return false;
             }
 
-            return AssetDatabase.IsMainAsset(currentShader);
+            if (!AssetDatabase.IsMainAsset(currentShader))
+            {
+                return false;
+            }
+
+            return UniVFXUniqueShaderPathUtility.IsGeneratedUniqueShaderFile(shaderPath);
+        }
+
+        [MenuItem("Tools/UniVFX/Reset Revert Confirm Dialog")]
+        private static void ResetRevertConfirmDialog()
+        {
+            EditorUserSettings.SetConfigValue(RevertConfirmSuppressConfigKey, string.Empty);
+            Debug.Log("[UniVFX] 汎用シェーダーへ戻す際の確認ダイアログを再表示するようにリセットしました。");
         }
 
         private static bool ConfirmRevert()
@@ -179,7 +191,7 @@ namespace UniVFX.Editor
             // Windows では左から ok / alt / cancel の順で配置される
             var choice = EditorUtility.DisplayDialogComplex(
                 title: "汎用シェーダーに戻す",
-                message: "汎用シェーダーに戻します。\n\n未使用の専用シェーダーは削除されます。\n（削除後は Undo で復元できません）",
+                message: "汎用シェーダーに戻します。\n\n未使用の専用シェーダーはゴミ箱へ移動されます。\n（Unity の Undo では復元できません）",
                 ok: "今後表示しない",
                 cancel: "キャンセル",
                 alt: "続行");

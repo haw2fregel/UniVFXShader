@@ -536,6 +536,8 @@ namespace UniVFX.Editor
             }
 
             shaderCode += "                o.positionCS = TransformObjectToHClip(v.vertex.xyz);\n";
+            if (SurfaceFade.IsActive(material) || FakeLight.IsActive(material) || UVParallax.IsActive(material))
+                shaderCode += "                o.worldPos = TransformObjectToWorld(v.vertex.xyz);\n";
             shaderCode += "                return o;\n";
             shaderCode += "            }\n";
             shaderCode += "\n";
@@ -802,6 +804,8 @@ namespace UniVFX.Editor
             }
 
             shaderCode += "                o.positionCS = TransformObjectToHClip(v.vertex.xyz);\n";
+            if (SurfaceFade.IsActive(material) || FakeLight.IsActive(material) || UVParallax.IsActive(material))
+                shaderCode += "                o.worldPos = TransformObjectToWorld(v.vertex.xyz);\n";
             shaderCode += "                return o;\n";
             shaderCode += "            }\n";
             shaderCode += "\n";
