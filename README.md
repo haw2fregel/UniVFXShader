@@ -51,8 +51,6 @@ UI
 
 PackageManager の Samples タブ、または [Releases ページ](https://github.com/haw2fregel/UniVFXShader/releases) から取得できます。
 
-PackageManagerのSamplesからもダウンロード可能です。
-
 ![image](https://github.com/user-attachments/assets/82ea419c-67bd-4502-b2bb-d7e1be1a62d9)
 
 冒頭動画のエフェクトが入っています。\
