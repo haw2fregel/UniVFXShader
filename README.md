@@ -8,7 +8,7 @@ https://github.com/user-attachments/assets/78ba643c-8d5c-49b0-8ac3-349de799cc5d
 
 - PackageManagerでインストールする場合\
 UnityのPackageManagerを開き「Add package from git URL...」で以下のURLを入力してインストールします。\
-・https://github.com/haw2fregel/UniVFXShader.git?path=/Assets/UniVFX#v1.1.1
+・https://github.com/haw2fregel/UniVFXShader.git?path=/Assets/UniVFX
 
   ![image](https://github.com/user-attachments/assets/21e87a9d-c30a-4dde-9e99-3d3f11cbea15)
 
