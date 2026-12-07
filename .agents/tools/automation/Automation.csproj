@@ -1,0 +1,26 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <RootNamespace>Automation</RootNamespace>
+    <AssemblyName>Automation</AssemblyName>
+    <!-- 実行はすべて dotnet Automation.dll 経由のため apphost 生成を省き、同時実行時のコピー競合リトライ警告(MSB3026)が SessionStart の stdout へ混入するのを防ぐ -->
+    <UseAppHost>false</UseAppHost>
+    <MSBuildWarningsAsMessages>MSB3026</MSBuildWarningsAsMessages>
+  </PropertyGroup>
+
+  <Target Name="EmbedAutomationSourceManifest" BeforeTargets="GetAssemblyAttributes">
+    <ItemGroup>
+      <_AutomationManifestFiles Include="**\*.cs;**\*.csproj;**\*.props;**\*.targets" Exclude="bin\**;obj\**;**\bin\**;**\obj\**" />
+    </ItemGroup>
+    <PropertyGroup>
+      <_AutomationManifestRaw>@(_AutomationManifestFiles->'%(Identity)', ';')</_AutomationManifestRaw>
+      <_AutomationManifestNormalized>$([System.String]::Copy('$(_AutomationManifestRaw)').Replace('\', '/'))</_AutomationManifestNormalized>
+    </PropertyGroup>
+    <ItemGroup>
+      <AssemblyMetadata Include="AutomationSourceManifest" Value="$(_AutomationManifestNormalized)" />
+    </ItemGroup>
+  </Target>
+</Project>

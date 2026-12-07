@@ -1,0 +1,13 @@
+{
+  "name": "UniVFXShader",
+  "owner": {
+    "name": "haw2fregel"
+  },
+  "plugins": [
+    {
+      "name": "UniVFXShader-dev",
+      "source": "./.agents",
+      "description": "リポジトリ直結の開発 Skill"
+    }
+  ]
+}

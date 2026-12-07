@@ -1,0 +1,39 @@
+name: Automation tests
+on:
+  push:
+    paths:
+      - '.agents/tools/automation/**'
+      - '.agents/tests/**'
+      - '.agents/hooks.json'
+      - '.agents/.claude-plugin/**'
+      - '.claude/**'
+      - '.claude-plugin/**'
+      - '.codex/hooks.json'
+      - '.github/workflows/automation-tests.yml'
+  pull_request:
+    paths:
+      - '.agents/tools/automation/**'
+      - '.agents/tests/**'
+      - '.agents/hooks.json'
+      - '.agents/.claude-plugin/**'
+      - '.claude/**'
+      - '.claude-plugin/**'
+      - '.codex/hooks.json'
+      - '.github/workflows/automation-tests.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - run: dotnet test ./.agents/tests/Automation.Tests.csproj -c Release

@@ -1,0 +1,40 @@
+{
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "dotnet run --project \"$(git rev-parse --show-toplevel)/.agents/tools/automation/Automation.csproj\" -c Release -- hook --host codex",
+            "timeout": 120,
+            "statusMessage": "Loading project context"
+          }
+        ]
+      }
+    ],
+    "PreToolUse": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "dotnet \"$(git rev-parse --show-toplevel)/.agents/tools/automation/bin/Release/net10.0/Automation.dll\" hook --host codex",
+            "timeout": 30,
+            "statusMessage": "Loading path rule context"
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "dotnet \"$(git rev-parse --show-toplevel)/.agents/tools/automation/bin/Release/net10.0/Automation.dll\" hook --host codex",
+            "timeout": 30,
+            "statusMessage": "Checking edited files"
+          }
+        ]
+      }
+    ]
+  }
+}

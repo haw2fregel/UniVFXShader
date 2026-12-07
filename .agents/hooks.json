@@ -1,0 +1,30 @@
+{
+  "UniVFXShader": {
+    "SessionStart": [
+      {
+        "type": "command",
+        "command": "dotnet run --project ./tools/automation/Automation.csproj -c Release -- hook --host antigravity",
+        "timeout": 120
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "dotnet ./tools/automation/bin/Release/net10.0/Automation.dll hook --host antigravity",
+            "timeout": 30
+          }
+        ]
+      }
+    ],
+    "PreInvocation": [
+      {
+        "type": "command",
+        "command": "dotnet ./tools/automation/bin/Release/net10.0/Automation.dll hook --host antigravity",
+        "timeout": 30
+      }
+    ]
+  }
+}

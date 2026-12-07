@@ -1,0 +1,5 @@
+bin/
+obj/
+TestResults/
+# 親リポジトリの .gitignore に *.csproj（Unity 等）があっても Automation のプロジェクトを追跡対象に保つ
+!**/*.csproj
