@@ -1,34 +1,47 @@
 # ROADMAP（UniVFXShader）
 
-現在どの Phase にいて、次に何をするかを確認するための暫定計画です。
+これから実装するマイルストーンの計画と、現在の進行状況を一箇所で管理するドキュメントです。
 
-- Phase 0 進行中（v2.0.0 準備）
+- 現在の状態: `v2.0.0` Phase 0 完了 ／ Phase 1 着手前
 
 > **ここにあるのは暫定の計画であり、確定した設計ではありません。**
-> Phase の内容・順序・完了条件は、作業を進める中で見えた状況に合わせて変更して構いません。確定した判断は `docs/decisions/` に、現在有効な設計は `DESIGN.md` に記載します。
+> Phase の内容・順序・完了条件は、作業を進める中で見えた状況に合わせて変更して構いません。確定した判断は [docs/decisions/](docs/decisions/) に、現在有効な設計は [DESIGN.md](DESIGN.md) に記載します。
+> マイルストーンのリリース完了時は、完了済み Phase の作業チェックリストを残さず、変更履歴を [CHANGELOG.md](CHANGELOG.md) へ引き渡して次期マイルストーンへ切り替えます。
 
-## Phase 0: v2.0.0 準備と設計土台の整備 :進行中
+## 進行中のマイルストーン: v2.0.0
+
+### Phase 0: 準備と設計土台の整備 :完了
 
 - [x] `v2.0.0` ブランチ作成と AI 作業用テンプレートの取り込み
-- [ ] `DESIGN.md`・`docs/features.md`・未決定事項の整理
+- [x] `DESIGN.md`・`docs/features.md`・判断記録（`docs/decisions/0001`〜`0006`）・実装／テスト規約の整備
 
-## Phase 1: 純 HLSL 化・VRChat 土台
+### Phase 1: 純 HLSL 単一正本化・VRChat 土台・CustomData 拡張・識別子刷新
 
-- [ ] VFXGraph 撤去と `com.unity.shadergraph` 依存の整理
-- [ ] 全 8 シェーダーの純 HLSL 化と VRChat（SPS-I）対応
-- [ ] 基本品質の改善（`[HDR]` 統一、Canvas 途中原点 BendUV の根本解決 等）
+- [ ] VFXGraph（`UniVFXGraph`）撤去と `package.json` の `com.unity.shadergraph` 依存撤去
+- [ ] ベイク時の `#define` 特殊化を見据えた HLSL 単一正本マクロ境界、第 2 UV（`Mesh.uv2`）と衝突しない頂点入力（Vertex Streams）割り当て、Animation 駆動向け CustomData コンポーネント（`MeshRenderer` 用取り込み・`TrailRenderer` 等の MPB 受け口検討）、GPU Instancing / Procedural Instancing / SPS-I の共通設計と新旧識別子対応表確定
+- [ ] 全 8 シェーダーの純 HLSL 化と既存 HLSL 計算モジュールの関数化リファクタ（旧 `.shadergraph` 6 種の `.meta` GUID 引き継ぎ、URP 4 種への `PackageRequirements` 指定、コンパイル時間・サンプラー枠に関わるバリアント整理）
+- [ ] 数値安全性と基本品質の改善（0 除算・`NaN`・モバイル未定義動作の排除、定数精度・接空間符号修正、全色プロパティの `[HDR]` 統一、Canvas 非 Polar 途中原点 BendUV の分岐・ベイク最適化解決、BRP 変形後座標・Gradation Repeat・FakeLight 初期挙動の統一）
 
-## Phase 2: Editor UX・一括移行と再ベイク
+### Phase 2: 単一正本ベイク生成器・Editor UX・一括移行・一致検査・公開 API
 
-- [ ] 複数マテリアル選択編集・Inspector 共通化
-- [ ] 一括移行・ベイク・戻し・再ベイクツールの整備
-- [ ] 既存機能の操作性向上と Inspector 内プレビュー・簡易素材生成の検討
+- [ ] C# 側の数式文字列二重管理を廃止し、宣言スキーマ＋`#define` 束縛＋正本 HLSL インライン展開（無効ブロック除去）による自己完結 `.shader` ベイク生成器へ刷新（`Assets/UniVFXGenerated` 既定出力・GUID 保全・未ベイク検出・外部制御プロパティ保護・未使用テクスチャクリア）
+- [ ] 変換前後のピクセル一致検査ツールの整備
+- [ ] `Surface Type` 切替（非対応区画の非表示・プロパティ引き継ぎ）・複数マテリアル選択編集・Material Variant 対応と Inspector 共通整理
+- [ ] v1→v2 一括移行・再ベイクツール（`.mat`・専用ベイク済みマテリアル・Material Variant・一括ベイク対応）と Custom Vertex Streams 自動診断・修復
+- [ ] C# Editor Public API・プロパティ名定数公開、Texture Picker（`None` 空解除・Array Slice 選択）、Canvas 対応 UV Editor、公開 API ベースの自前 TimeMap 4 カーブエディタ、簡易素材生成と可視化強化
 
-## Phase 3: 表現拡張（採用範囲は別途確定）
+### Phase 3: 表現拡張・省メモリ最適化（ベイク後負荷基準）
 
-- [ ] GradationMap・Texture2DArray・FlowMap・AudioLink 等の設計と実装
+- [ ] Mask Texture 2 枠化（Mask 1 / Mask 2・Alpha 単体適用）、GradationMap（個別 Gradient 着色・最終段 LUT 着色）、`Texture2DArray`（`Material` / `CustomData` / `Time` / `TimeMap` による Slice 駆動）と前後フレーム／スライスの重みブレンド補間、FlowMap、AudioLink（外部パッケージ非依存）の設計と実装
+- [ ] 第 2 UV（`Mesh.uv2`）・Object / Local Position UV（3 面）・オブジェクト追従 Screen UV、項目別 Time Speed（旧固定 8 択統合）・TimeMap チャンネル別 Speed・外部時刻入力、RGBA チャンネル指定・同一条件サンプル統合、Dissolve リニア閾値、および構想候補（背景屈折、Dither Fade、RGBA 別 Distortion、簡易 Lit、交差発光、SDF 共有・勾配法線 等）の採否確定と実装
 
-## Phase 4: 配布整備・ドキュメント・実機検証
+### Phase 4: 配布整備・Web ドキュメント刷新・検証
 
-- [ ] VCC（VPM）・BOOTH・UPM 配布整備とサンプル刷新
-- [ ] 日英ドキュメント更新、移行・実機・性能検証
+- [ ] スタータープリセット・サンプル刷新と `Assets/Tests/` の自動テスト整備
+- [ ] GitHub（UPM / Releases `.unitypackage`）・VCC（VPM）・BOOTH・Unity Asset Store の 4 系統配布ビルド整備と、現行 `DOCUMENTATION.md` に代わる Web ドキュメント・移行ガイド整備
+- [ ] Unity `2022.3.22f1` / `6000.0.67f1`（Mock HMD 等を用いたゴーグル無し SPS-I・VRChat 検証）・`6000.3` LTS・`6000.6`（実験的 CoreCLR Player ビルドを含む）でのピクセル一致・移行・ベイク後性能検証
+
+## 今後の検討候補（v2.1 以降）
+
+- Quest アバター向け VRChat SDK Mobile マテリアルへの単一テクスチャベイク出力
+- VAT（Vertex Animation Texture）、オプティカルフロー（Motion Vector マップ）を用いたフレーム補間

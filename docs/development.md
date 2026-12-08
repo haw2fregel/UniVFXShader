@@ -2,24 +2,36 @@
 
 UniVFXShader 本体の開発・動作確認・配布ビルドに関する手順をまとめるドキュメントです。
 
-## 開発環境
+## 開発・検証対象環境
 
-- Unity 2022.3 系（URP / Built-in RP / uGUI Canvas）
-- パッケージ本体: `Assets/UniVFX/`（UPM マニフェスト: `Assets/UniVFX/package.json`）
+パッケージ本体は `Assets/UniVFX/`（マニフェスト: `Assets/UniVFX/package.json`、最低対応 `"unity": "2022.3"`）に配置し、単一パッケージで以下の環境を対象とします（経緯: [0004](decisions/0004-target-environments-and-distribution.md)）。
 
-## 動作確認・テスト
+| 区分 | 対象バージョン | 確認対象パイプライン・条件 |
+| --- | --- | --- |
+| **VRChat 現行正式版** | Unity `2022.3.22f1` | Built-in RP / Single-Pass Instanced Stereo（PC・Quest / アバター・ワールド） |
+| **VRChat Unity 6 SDK 版** | Unity `6000.0.67f1` | Built-in RP / Single-Pass Instanced Stereo（SDK 3.11 系） |
+| **一般開発（LTS）** | Unity `2022.3` LTS / `6000.3` LTS | URP / Built-in RP / uGUI Canvas |
+| **一般開発（最新・将来互換）** | Unity `6000.6` 以降 | URP / Built-in RP / uGUI Canvas、およびデスクトップ向け実験的 CoreCLR Player ビルドでのランタイム動作確認 |
 
-- Unity Editor 上でのコンパイル確認、シェーダー描画確認（URP / Built-in / uGUI Canvas）、および Editor テスト（`UniVFX.Tests.Editor`）で検証します。
-- 詳細な実機確認手順・ベンチマーク手順は v2.0.0 実装に合わせて追記します。
+## パッケージ境界とディレクトリ規約
+
+- **配布ルート**：`Assets/UniVFX/` は GitHub UPM（`?path=/Assets/UniVFX`）等でそのまま利用者に配布されます。開発中の一時アセット、ベイク生成シェーダー、テストコードを `Assets/UniVFX/` 内に置かないでください。
+- **専用シェーダー出力先**：既定の出力先はパッケージ外の `Assets/UniVFXGenerated/` です（経緯: [0003](decisions/0003-generated-shader-output-and-test-layout.md)）。開発リポジトリで動作確認用に生成した `Assets/UniVFXGenerated/` はコミット対象に含めません。
+
+## 動作確認・一致検査・自動テスト
+
+- **変換前後ピクセル一致検査ツール（整備予定）**：汎用シェーダーと専用ベイクシェーダーを同一条件でオフスクリーン描画し、変換前後でピクセル単位の描画不一致がないかを自動検査するツールを用意します。
+- **Editor / Runtime 自動テスト（整備予定）**：開発リポジトリ専用のテストを配布パッケージ外の `Assets/Tests/` に配置し、専用シェーダー変換・復帰・ピクセル一致検査、v1→v2 マテリアル移行、複数選択編集、Vertex Streams 診断などを検証します。
+- **ゴーグル無しでの SPS-I・描画確認**：物理 VR ヘッドセットを用いない検証環境（Unity Editor の XR Mock HMD `SinglePassInstanced` モード／Game View `Both Eyes`、Frame Debugger、VRChat デスクトップモードおよび SDK ビルド検査）を基本の検証手段とし、両目ステレオ補正・コンパイル警告有無・SRP Batcher / GPU Instancing 状態・ベイク後 GPU 負荷を確認します。
 
 ## 配布ビルド（整備予定）
 
-v2.0.0 の配布形式が確定した段階で、以下のビルド・パッケージング手順をここへ整備します。
+v2.0.0 では以下の 4 系統に向けたパッケージング手順を整備します。
 
-- UPM（GitHub）
-- VRChat 向け VCC（VPM）パッケージ
-- 配布用 `.unitypackage`（BOOTH 等）
-- Unity Asset Store 向けパッケージ
+- **GitHub**：Git URL からの UPM 導入（`?path=/Assets/UniVFX`）および Releases での `.unitypackage` 配布
+- **VRChat Creator Companion（VCC / VPM）**：VPM パッケージおよびリポジトリインデックス生成
+- **BOOTH**：配布用 `.unitypackage`（サンプル・導入案内同梱）
+- **Unity Asset Store**：Asset Store 提出基準に準拠したパッケージ構成
 
 ---
 

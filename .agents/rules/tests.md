@@ -2,6 +2,8 @@
 description: "テストコードの規約。テスト対象の絞り方・書き方・期待値の決め方を定める"
 paths:
   - ".agents/tests/**"
+  - "Assets/Tests/**"
+  - "Assets/UniVFX/Tests/**"
   - "tests/**"
 ---
 # テストコードを書く時の規約
