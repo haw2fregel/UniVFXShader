@@ -17,7 +17,7 @@
 
 - **ベイク前提の設計（Bake-First）**：汎用シェーダーは制作・調整用と位置づけ、本番での継続利用は専用シェーダーへベイクする運用を標準前提とする。機能の採否は汎用シェーダーの負荷ではなく **専用シェーダーへベイクした後の実行負荷** を基準に判断し、汎用シェーダーの負荷を理由に機能を削らない。
 - **汎用シェーダー側の制約と未ベイク検出**：汎用シェーダーに求める技術制約は、エディタでの制作中に動作すること、コンパイル時間、および 1 シェーダーあたりのテクスチャ・サンプラー数などの API 上限に収まることとする。ベイクが通常の仕上げ工程となるため、ベイクしていないマテリアルに気づける表示・検出と一括ベイク管理ツールを重視する。
-- **Animation 駆動向け CustomData コンポーネントの追加**：実行時に Animation 等から値を動かす場合は、マテリアルプロパティの直接アニメーションではなくコンポーネントのフィールドをアニメーションさせて CustomData としてシェーダーへ渡す運用を基本とする。Particle System・uGUI Canvas（`UniVFXSetupCanvasUV`）に加え、主に Animation から扱うための `MeshRenderer` 用 CustomData コンポーネントを v2.0.0 で `Assets/UniVFX/Runtime/Script/` に追加する。
+- **環境別の動的制御経路と Animation 駆動向け CustomData コンポーネントの追加**：一般の Unity 開発環境で Animation 等から値を動かす場合は、マテリアルプロパティの直接アニメーションではなくコンポーネントのフィールドをアニメーションさせて CustomData としてシェーダーへ渡す運用を基本とし、Particle System・uGUI Canvas（`UniVFXSetupCanvasUV`）に加えて `MeshRenderer` 用 CustomData コンポーネントを v2.0.0 で `Assets/UniVFX/Runtime/Script/` に追加する。一方、独自ランタイムスクリプトの使用が制限される VRChat 環境では実行可能な経路を分け、PC アバターでは Particle Custom Vertex Streams またはベイク保護指定したプロパティの Animator 駆動、ワールドでは Particle / Animator / Udon（`MaterialPropertyBlock` 等）を案内する。
 - **Renderer 種別ごとの受け渡し経路の整理**：頂点ストリームを追加できない `TrailRenderer` 等（元々 SRP Batcher 対象外の Dynamic Geometry）に向けて、シェーダー側に CustomData 受信用のマテリアルプロパティ（MPB 投げ込み口）を設けて同じ `Custom1` / `Custom2` 相当として扱う方式は、Phase 1 の頂点入力・CustomData 共通設計で採否と仕様を確定する。
 
 ## 採用しなかった案

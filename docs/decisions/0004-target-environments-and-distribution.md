@@ -11,10 +11,10 @@ v2.0.0 の計画にあたり、土台改修（純 HLSL 化・VRChat 対応・複
 
 - **リリース範囲**：段階リリースに分割せず、純 HLSL 化・VRChat 対応・Editor UX 刷新・一括移行／再ベイク・表現拡張を含めて v2.0.0 として仕上げる。個別拡張の詳細仕様と採否は既存の処理順序・一方向依存を崩さない基準で各 Phase の設計時に確定する。
 - **対応環境**：`Assets/UniVFX/package.json` の最低バージョン指定 `"unity": "2022.3"` による単一パッケージ構成を維持し、以下の環境を検証対象とする。
-  - VRChat 現行正式環境：Unity `2022.3.22f1`（Built-in RP）
-  - VRChat Unity 6 SDK 環境：Unity `6000.0.67f1`（Built-in RP）
+  - VRChat 現行正式環境：Unity `2022.3.22f1`（Built-in RP：PC アバター・PC／Quest ワールドを描画対象とし、SDK Mobile シェーダーのみ許可される Quest アバターはカスタムシェーダー描画対象外として区別する）
+  - VRChat Unity 6 SDK 環境：Unity `6000.0.67f1`（Built-in RP：同上）
   - 一般 Unity 開発環境：Unity `2022.3` LTS、`6000.3` LTS、`6000.6`（URP / Built-in RP / uGUI Canvas）
-  - 将来互換の先行検証：Unity `6000.6` 以降の実験的 CoreCLR Player ビルドでのランタイム動作確認
+  - 将来互換の先行検証：Experimental CoreCLR Desktop Player モジュールが提供される Unity `6000.7` 以降のデスクトップビルドでのランタイム動作確認
 - **配布チャネル**：GitHub（Git URL UPM `?path=/Assets/UniVFX` および Releases `.unitypackage`）、VRChat Creator Companion（VCC / VPM リポジトリ）、BOOTH、Unity Asset Store の 4 系統に対応する。
 
 ## 採用しなかった案

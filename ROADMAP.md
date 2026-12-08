@@ -18,28 +18,28 @@
 ### Phase 1: 純 HLSL 単一正本化・VRChat 土台・CustomData 拡張・識別子刷新
 
 - [ ] VFXGraph（`UniVFXGraph`）撤去と `package.json` の `com.unity.shadergraph` 依存撤去
-- [ ] ベイク時の `#define` 特殊化を見据えた HLSL 単一正本マクロ境界、第 2 UV（`Mesh.uv2`）と衝突しない頂点入力（Vertex Streams）割り当て、Animation 駆動向け CustomData コンポーネント（`MeshRenderer` 用取り込み・`TrailRenderer` 等の MPB 受け口検討）、GPU Instancing / Procedural Instancing / SPS-I の共通設計と新旧識別子対応表確定
-- [ ] 全 8 シェーダーの純 HLSL 化と既存 HLSL 計算モジュールの関数化リファクタ（旧 `.shadergraph` 6 種の `.meta` GUID 引き継ぎ、URP 4 種への `PackageRequirements` 指定、コンパイル時間・サンプラー枠に関わるバリアント整理）
+- [ ] コンパイル時条件と実行時条件を区別した HLSL 単一正本マクロ境界、第 2 UV（`Mesh.uv2`）と衝突しない頂点入力（Vertex Streams）割り当て、環境別の動的入力（一般 Unity 向け `MeshRenderer` 用 CustomData コンポーネント取り込み・`TrailRenderer` 等の MPB 受け口検討、VRChat 環境の実行可能経路整理）、GPU Instancing / Procedural Instancing / SPS-I の共通設計と新旧識別子対応表確定
+- [ ] 全 8 シェーダーの純 HLSL 化と既存 HLSL 計算モジュールの関数化リファクタ（旧 `.shadergraph` 6 種の `.meta` GUID 引き継ぎと旧ローカル `fileID` 復元仕様の確定、URP 4 種への `PackageRequirements` 指定、コンパイル時間・サンプラー枠に関わるバリアント整理）
 - [ ] 数値安全性と基本品質の改善（0 除算・`NaN`・モバイル未定義動作の排除、定数精度・接空間符号修正、全色プロパティの `[HDR]` 統一、Canvas 非 Polar 途中原点 BendUV の分岐・ベイク最適化解決、BRP 変形後座標・Gradation Repeat・FakeLight 初期挙動の統一）
 
 ### Phase 2: 単一正本ベイク生成器・Editor UX・一括移行・一致検査・公開 API
 
-- [ ] C# 側の数式文字列二重管理を廃止し、宣言スキーマ＋`#define` 束縛＋正本 HLSL インライン展開（無効ブロック除去）による自己完結 `.shader` ベイク生成器へ刷新（`Assets/UniVFXGenerated` 既定出力・GUID 保全・未ベイク検出・外部制御プロパティ保護・未使用テクスチャクリア）
-- [ ] 変換前後のピクセル一致検査ツールの整備
+- [ ] C# 側の数式文字列二重管理を廃止し、宣言スキーマ＋`#define` 束縛（Renderer 供給入力・ベイク保護対象・親子 Material Variant 合算ベイクの保持を含む）＋正本 HLSL インライン展開による自己完結 `.shader` ベイク生成器へ刷新（`Assets/UniVFXGenerated` 既定出力・GUID 保全・正本 HLSL 内容ハッシュによる再ベイク検出・未ベイク検出・未使用テクスチャクリア）
+- [ ] 変換前後の HDR ピクセル一致検査ツール（線形 float RGBA・非有限値検出）の整備
 - [ ] `Surface Type` 切替（非対応区画の非表示・プロパティ引き継ぎ）・複数マテリアル選択編集・Material Variant 対応と Inspector 共通整理
-- [ ] v1→v2 一括移行・再ベイクツール（`.mat`・専用ベイク済みマテリアル・Material Variant・一括ベイク対応）と Custom Vertex Streams 自動診断・修復
+- [ ] v1→v2 一括移行・再ベイクツール（旧 `.shadergraph` の `m_Shader` / `m_Parent` ローカル `fileID` 復元・旧 `_TimeSpeed` 一組移行・専用ベイク済みマテリアル・Material Variant・一括ベイク対応）と Particle / Trail / Canvas チャンネル自動診断・修復
 - [ ] C# Editor Public API・プロパティ名定数公開、Texture Picker（`None` 空解除・Array Slice 選択）、Canvas 対応 UV Editor、公開 API ベースの自前 TimeMap 4 カーブエディタ、簡易素材生成と可視化強化
 
 ### Phase 3: 表現拡張・省メモリ最適化（ベイク後負荷基準）
 
-- [ ] Mask Texture 2 枠化（Mask 1 / Mask 2・Alpha 単体適用）、GradationMap（個別 Gradient 着色・最終段 LUT 着色）、`Texture2DArray`（`Material` / `CustomData` / `Time` / `TimeMap` による Slice 駆動）と前後フレーム／スライスの重みブレンド補間、FlowMap、AudioLink（外部パッケージ非依存）の設計と実装
+- [ ] Mask Texture 2 枠化（Mask 1 / Mask 2・Alpha 単体適用）、GradationMap（個別 Gradient 着色・最終段 LUT 着色）、`Texture2DArray`（`TimeMap` を含む全欄対応・`TimeMap` 自身の Slice からは自己参照を除外した `Material` / `CustomData` / `Time` / `TimeMap` 駆動）と前後フレーム／スライスの重みブレンド補間、FlowMap、AudioLink（外部パッケージ非依存）の設計と実装
 - [ ] 第 2 UV（`Mesh.uv2`）・Object / Local Position UV（3 面）・オブジェクト追従 Screen UV、項目別 Time Speed（旧固定 8 択統合）・TimeMap チャンネル別 Speed・外部時刻入力、RGBA チャンネル指定・同一条件サンプル統合、Dissolve リニア閾値、および構想候補（背景屈折、Dither Fade、RGBA 別 Distortion、簡易 Lit、交差発光、SDF 共有・勾配法線 等）の採否確定と実装
 
 ### Phase 4: 配布整備・Web ドキュメント刷新・検証
 
-- [ ] スタータープリセット・サンプル刷新と `Assets/Tests/` の自動テスト整備
-- [ ] GitHub（UPM / Releases `.unitypackage`）・VCC（VPM）・BOOTH・Unity Asset Store の 4 系統配布ビルド整備と、現行 `DOCUMENTATION.md` に代わる Web ドキュメント・移行ガイド整備
-- [ ] Unity `2022.3.22f1` / `6000.0.67f1`（Mock HMD 等を用いたゴーグル無し SPS-I・VRChat 検証）・`6000.3` LTS・`6000.6`（実験的 CoreCLR Player ビルドを含む）でのピクセル一致・移行・ベイク後性能検証
+- [ ] スタータープリセット・配布原本 `Samples~` の v2 刷新と `Assets/Tests/` の自動テスト整備
+- [ ] GitHub（UPM / Releases `.unitypackage`）・VCC（VPM）・BOOTH・Unity Asset Store の 4 系統配布ビルド整備と、現行 `DOCUMENTATION.md` に代わる Web ドキュメント・移行ガイド（旧 `.unitypackage` ベイク資産の更新前保護手順を含む）整備
+- [ ] Unity `2022.3.22f1` / `6000.0.67f1`（Mock HMD 等を用いたゴーグル無し SPS-I・VRChat PC／Quest ワールド・SDK 制限検証）・`6000.3` LTS・`6000.6` での通常検証、および `6000.7` 以降（Experimental CoreCLR Desktop Player ビルド）での先行互換検証
 
 ## 今後の検討候補（v2.1 以降）
 

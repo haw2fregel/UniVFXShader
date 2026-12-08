@@ -9,7 +9,7 @@ paths:
 
 ## HLSL 単一正本と専用ベイク変換
 
-- **HLSL 単一正本と数値安全性（C# での数式二重実装禁止）**：シェーダーの処理順序と計算式は `Runtime/Shader/HLSL/` の `.hlsl`（型付き関数＋入力／有効判定の薄いマクロ境界）のみを正本とし、`Editor/Script/` の C# 側に計算式を文字列として二重記述しないでください。HLSL では 0 除算・ゼロ長 `normalize`・`pow` 異常値・逆順 `smoothstep` 等の `NaN` / 未定義動作を防ぎます。C# のベイク生成器は `Properties` / `CBUFFER` 宣言、`#define` 束縛ヘッダ、および正本 `.hlsl` の無効ブロック除去・自己完結展開だけを担い（v1→v2 移行対象なら新旧識別子の対応表も更新）、変換前後ピクセル一致検査で汎用版と専用ベイク版の描画一致を確認します。
+- **HLSL 単一正本と数値安全性（C# での数式二重実装禁止）**：シェーダーの処理順序と計算式は `Runtime/Shader/HLSL/` の `.hlsl`（型付き関数＋コンパイル時 `#if` 条件と実行時 uniform 条件を区別した薄いマクロ境界）のみを正本とし、`Editor/Script/` の C# 側に計算式を文字列として二重記述しないでください。HLSL では 0 除算・ゼロ長 `normalize`・`pow` 異常値・逆順 `smoothstep` 等の `NaN` / 未定義動作を防ぎます。C# のベイク生成器は `Properties` / `CBUFFER` 宣言、真偽確定済みの UniVFX 設定のみの `#define` 束縛（Canvas `_MainTex`・`UNITY_UI_CLIP_RECT`・Stencil 等の Renderer 供給入力とベイク保護対象は保持）、正本 HLSL 群の内容ハッシュ記録、および確定無効ブロック除去・自己完結展開だけを担い、トーンマップ前 HDR float RGBA での変換前後ピクセル一致検査（非有限値検出を含む）で描画一致を確認します。
 - **マルチ環境・バッチング制約の維持**：`package.json` と `.asmdef` に URP や AudioLink 等の外部パッケージ依存を追加しないでください。URP 用シェーダー（汎用版・専用ベイク出力の双方）には SubShader 先頭に `PackageRequirements`（`com.unity.render-pipelines.universal`）を指定して Built-in RP 環境でのエラーを防ぎ、URP の SRP Batcher 互換（`UnityPerMaterial` CBUFFER の全パス一致）、VRChat Single-Pass Instanced Stereo / GPU Instancing 対応、および Unity 公開 API のみでの Editor 実装を維持します。
 
 ## パッケージ配布ルートと `.meta` 管理
