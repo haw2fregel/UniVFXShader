@@ -14,7 +14,7 @@ VRChat（Built-in RP / Single-Pass Instanced Stereo）への対応、GPU Instanc
 - URP 4 種（Transparent / Opaque / Cutout / Canvas）と Built-in RP 4 種（BRPTransparent / BRPOpaque / BRPCutout / BRPCanvas）の全 8 シェーダーを純 HLSL（`.shader` ＋ `Runtime/Shader/HLSL/*.hlsl`）で構成する。
 - `UniVFXGraph.shadergraph` と `Runtime/Shader/HLSL/VFXGraph/` を撤去し、`Assets/UniVFX/package.json` から `com.unity.shadergraph` 依存を外す（VFXGraph 利用者は v1 系のタグ固定で継続利用する）。
 - 単一パッケージを Built-in RP 環境（URP パッケージ未導入の VRChat プロジェクト等）へ導入した際に URP 用シェーダーが `#include` 解決失敗でエラーにならないよう、URP 用シェーダー（汎用・専用ベイク出力の双方）には ShaderLab の `PackageRequirements` で `com.unity.render-pipelines.universal` を指定する。`package.json` と `.asmdef` には URP 依存を追加しない。
-- 旧 `.shadergraph` 6 種を `.shader` へ置き換える際は、対応する `.meta` の GUID を新 `.shader.meta` へ引き継ぐ。ただし Shader Graph 由来の既存 `.mat` は同一 GUID 内のサブアセット `fileID`（`m_Shader` および Graph 内サブマテリアルを指す `m_Parent`）を保持しており単一 `.shader`（`fileID: 4800000`）とは `fileID` が異なるため、一括移行ツールでは `material.shader` の実行時参照に頼らず `.mat` シリアライズ上の旧 GUID＋ローカル `fileID` の組から新 `.shader` 参照と継承既定値を復元する。
+- 旧 `.shadergraph` 6 種を `.shader` へ置き換える際は、対応する `.meta` の GUID を新 `.shader.meta` へ引き継ぐ。ただし Shader Graph 由来の既存 `.mat` は同一 GUID 内のサブアセット `fileID`（`m_Shader` および Graph 内サブマテリアルを指す `m_Parent`）を保持して変更分のみをシリアライズしており、サブマテリアルを持たない単一 `.shader`（`fileID: 4800000`）とは構造が異なる。そのため、旧 `.shadergraph` 削除前に 6 種のサブマテリアル既定値を抽出した v1.1.1 既定値スナップショット表を Editor 移行ツール内に保持し、一括移行ツールでは `m_Parent` の参照先に応じて ①旧 `.shadergraph` サブマテリアルを指す通常 `.mat` はスナップショット表で非上書き既定値を補完して新 `.shader`（`fileID: 4800000`）かつ `m_Parent: {fileID: 0}` の独立マテリアルへ変換し、②別の実 `.mat` アセット（`fileID: 2100000`）を指す Material Variant は親から順に移行して `m_Parent` 参照と子の上書き境界を維持する。
 
 ## 採用しなかった案
 

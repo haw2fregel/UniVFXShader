@@ -19,15 +19,15 @@
 
 - [ ] VFXGraph（`UniVFXGraph`）撤去と `package.json` の `com.unity.shadergraph` 依存撤去
 - [ ] コンパイル時条件と実行時条件を区別した HLSL 単一正本マクロ境界、第 2 UV（`Mesh.uv2`）と衝突しない頂点入力（Vertex Streams）割り当て、環境別の動的入力（一般 Unity 向け `MeshRenderer` 用 CustomData コンポーネント取り込み・`TrailRenderer` 等の MPB 受け口検討、VRChat 環境の実行可能経路整理）、GPU Instancing / Procedural Instancing / SPS-I の共通設計と新旧識別子対応表確定
-- [ ] 全 8 シェーダーの純 HLSL 化と既存 HLSL 計算モジュールの関数化リファクタ（旧 `.shadergraph` 6 種の `.meta` GUID 引き継ぎと旧ローカル `fileID` 復元仕様の確定、URP 4 種への `PackageRequirements` 指定、コンパイル時間・サンプラー枠に関わるバリアント整理）
+- [ ] 全 8 シェーダーの純 HLSL 化と既存 HLSL 計算モジュールの関数化リファクタ（旧 `.shadergraph` 6 種の削除前 v1.1.1 既定値スナップショット抽出・`.meta` GUID 引き継ぎ・旧ローカル `fileID`／Variant 境界復元仕様の確定、URP 4 種への `PackageRequirements` 指定、コンパイル時間・サンプラー枠に関わるバリアント整理）
 - [ ] 数値安全性と基本品質の改善（0 除算・`NaN`・モバイル未定義動作の排除、定数精度・接空間符号修正、全色プロパティの `[HDR]` 統一、Canvas 非 Polar 途中原点 BendUV の分岐・ベイク最適化解決、BRP 変形後座標・Gradation Repeat・FakeLight 初期挙動の統一）
 
 ### Phase 2: 単一正本ベイク生成器・Editor UX・一括移行・一致検査・公開 API
 
-- [ ] C# 側の数式文字列二重管理を廃止し、宣言スキーマ＋`#define` 束縛（Renderer 供給入力・ベイク保護対象・親子 Material Variant 合算ベイクの保持を含む）＋正本 HLSL インライン展開による自己完結 `.shader` ベイク生成器へ刷新（`Assets/UniVFXGenerated` 既定出力・GUID 保全・正本 HLSL 内容ハッシュによる再ベイク検出・未ベイク検出・未使用テクスチャクリア）
+- [ ] C# 側の数式文字列二重管理を廃止し、宣言スキーマ＋`#define` 束縛（Renderer 供給入力・ベイク保護対象・親子 Material Variant 合算ベイクの保持を含む）＋正本 HLSL インライン展開による自己完結 `.shader` ベイク生成器へ刷新（`Assets/UniVFXGenerated` 既定出力・同一 Variant ツリー一単位での GUID 保全再ベイク／復帰と無関係参照の上書き防止・正本 HLSL 内容ハッシュによる再ベイク検出・未ベイク検出・未使用テクスチャクリア）
 - [ ] 変換前後の HDR ピクセル一致検査ツール（線形 float RGBA・非有限値検出）の整備
 - [ ] `Surface Type` 切替（非対応区画の非表示・プロパティ引き継ぎ）・複数マテリアル選択編集・Material Variant 対応と Inspector 共通整理
-- [ ] v1→v2 一括移行・再ベイクツール（旧 `.shadergraph` の `m_Shader` / `m_Parent` ローカル `fileID` 復元・旧 `_TimeSpeed` 一組移行・専用ベイク済みマテリアル・Material Variant・一括ベイク対応）と Particle / Trail / Canvas チャンネル自動診断・修復
+- [ ] v1→v2 一括移行・再ベイクツール（旧 `.shadergraph` の v1.1.1 既定値スナップショット表による `m_Shader` / `m_Parent` 復元・実親 `.mat` を持つ Material Variant の上書き境界維持・旧 `_TimeSpeed` 一組移行・専用ベイク済みマテリアル・一括ベイク対応）と Particle / Trail / Canvas チャンネル自動診断・修復
 - [ ] C# Editor Public API・プロパティ名定数公開、Texture Picker（`None` 空解除・Array Slice 選択）、Canvas 対応 UV Editor、公開 API ベースの自前 TimeMap 4 カーブエディタ、簡易素材生成と可視化強化
 
 ### Phase 3: 表現拡張・省メモリ最適化（ベイク後負荷基準）

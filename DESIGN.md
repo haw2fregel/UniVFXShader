@@ -54,7 +54,7 @@ UniVFXShader は、高度な VFX 表現を手軽に作れる Unity 向けの多�
 | **Built-in RP** | `UniVFXBRPTransparent` / `UniVFXBRPOpaque` / `UniVFXBRPCutout` / `UniVFXBRPCanvas` |
 
 - **URP 未導入環境でのエラー防止**：URP 用シェーダー（汎用版および専用ベイク出力）の SubShader 先頭には ShaderLab の `PackageRequirements { "com.unity.render-pipelines.universal" }` を指定し、Built-in RP 専用プロジェクトで `#include` エラーが発生しないようにする。
-- **旧 `.shadergraph` からの GUID 引き継ぎとローカル `fileID` 復元**：v1 で `.shadergraph` だった 6 シェーダーを `.shader` に置き換える際は、旧 `.shadergraph.meta` の GUID を `.shader.meta` へ引き継ぐ。あわせて、旧 `.mat` が保持する Graph 内サブアセット `fileID`（`m_Shader` およびサブマテリアルを指す `m_Parent`）は単一 `.shader`（`fileID: 4800000`）と異なるため、移行ツールでは `.mat` シリアライズ上の旧 GUID＋ローカル `fileID` の組から新 `.shader` 参照と継承既定値を復元する。
+- **旧 `.shadergraph` からの GUID 引き継ぎ・既定値スナップショット補完・Variant 境界維持**：v1 で `.shadergraph` だった 6 シェーダーを `.shader` に置き換える際は、旧 `.shadergraph.meta` の GUID を `.shader.meta` へ引き継ぐ。あわせて、旧 `.mat` が保持する Graph 内サブアセット `fileID`（`m_Shader` およびサブマテリアルを指す `m_Parent`）は単一 `.shader`（`fileID: 4800000`、サブマテリアル無し）と異なるため、削除前に抽出した旧 `.shadergraph` 6 種の v1.1.1 既定値スナップショット表を Editor 移行ツール内に保持する。移行時は `m_Parent` の参照先を区別し、①旧 `.shadergraph` 内サブマテリアルを指していた通常 `.mat` はスナップショット表で未保存の旧既定値を補完したうえで `m_Shader` を新 `.shader`（`fileID: 4800000`）・`m_Parent` を `{fileID: 0}`（独立マテリアル）へ変換し、②別の実 `.mat` アセット（`fileID: 2100000`）を指す Material Variant は親から順に移行して `m_Parent` 参照を維持し、子側では上書き（override）項目のみを変換することで親の非上書き値と子の上書きの区別を維持する。
 
 ### 一方向パイプラインの順序と関数モジュール構造
 
@@ -80,13 +80,13 @@ UniVFXShader は、高度な VFX 表現を手軽に作れる Unity 向けの多�
 - **単一正本からの特殊化バンドル・親子 Variant 合算ベイク・再ベイク識別**：C# ベイク生成器は数式を直接組み立てず、①残す `Properties`・`CBUFFER`・`Pass` 宣言、②真偽を確定できる UniVFX 固有設定についての `#define` 束縛ヘッダ（uGUI `Image` が描画時に差し込む `_MainTex` や `UNITY_UI_CLIP_RECT`・Stencil 等、Unity / Renderer が供給する入力・キーワードと、ベイク保護指定された機能・テクスチャは自動保持。また子 Material Variant は親の `Shader` に追従するため、親マテリアルをベイクする際は子孫 Variant が有効化・上書きしている機能とプロパティを削らず動的プロパティとして残す親子ツリー合算ベイクを行う。同一サンプル共有は Array の Slice 番号・駆動元・補間重み一致かつ保護・子孫上書き対象外に限る）、③正本 `.hlsl` から確定無効 `#if` ブロックを除去してインライン展開した本体コードを結合し、自己完結 `.shader` を出力する。ヘッダコメントにはジェネレータ版・元シェーダー識別子に加え、埋め込んだ正本 HLSL 群（推移依存を含む）の内容ハッシュを記録し、正本 HLSL のみの修正でも再ベイク対象として検出できるようにする。
 - **未ベイク検出と一括ベイク導線**：ベイクが標準の仕上げ工程であるため、まだ汎用シェーダーのまま残っているマテリアルや古い正本 HLSL で生成された専用シェーダーに気づける表示・一覧検出と、プロジェクト内をまとめてベイク／再ベイクする一括管理ツールを提供する。
 - **変換前後のピクセル一致検査**：同一マテリアル設定の変換前（汎用）と変換後（専用ベイク）を、トーンマップ前の線形浮動小数（HDR float RGBA）バッファへ時刻・外部入力を固定してオフスクリーン描画し、許容誤差内の一致かつ `NaN` / `Inf`（非有限値）を含まないことを検証する検査ツールを用意する。
-- **既定出力先と GUID 保全**：既定の出力先ルートはパッケージ外の `Assets/UniVFXGenerated`（カテゴリ別サブフォルダ配下）とし、利用者が `Assets/` 配下の任意のフォルダを指定できるようにする（経緯: [0003](docs/decisions/0003-generated-shader-output-and-test-layout.md)）。再ベイク時は既存 `.shader.meta` の GUID を維持して参照切れを防ぎ、他マテリアルが参照しているシェーダーや非生成シェーダーへの上書きを防止する。
+- **既定出力先・GUID 保全と親子 Variant 一単位の再ベイク／復帰**：既定の出力先ルートはパッケージ外の `Assets/UniVFXGenerated`（カテゴリ別サブフォルダ配下）とし、利用者が `Assets/` 配下の任意のフォルダを指定できるようにする（経緯: [0003](docs/decisions/0003-generated-shader-output-and-test-layout.md)）。再ベイク時は既存 `.shader.meta` の GUID を維持して参照切れを防ぐ。上書き防止判定では合算ベイク対象の同一 Variant ツリー内の子孫参照と無関係な別マテリアルの参照を区別し、無関係なマテリアルが参照しているシェーダーや非生成シェーダーへの上書きを防止しつつ、親子 Variant ツリーは一単位として再ベイクおよび汎用シェーダーへの復帰（子の `m_Parent` と上書き値を維持）を行えるようにする。
 - **外部制御プロパティの保護**：推奨の CustomData 駆動以外に、`AnimationClip`・Timeline・`MaterialPropertyBlock`・Udon 等から直接動かすプロパティがある場合は、定数固定対象から除外できる保護指定を用意する。
 
 ## 5. 互換性と v1→v2 移行設計
 
 - **内部識別子の綴り修正**：v1 のシェーダープロパティ・キーワードに含まれる綴り誤り（`_Frenel` → `_Fresnel`、`_FRIPBOOK` → `_FLIPBOOK` 等）は v2.0.0 で修正し、Editor 内の単一の新旧対応表で管理する（経緯: [0002](docs/decisions/0002-property-renaming-and-migration.md)）。
-- **一括移行・再ベイクの保証範囲と配布サンプルの責務分離**：パッケージ同梱の配布原本 `Samples~` はリリース前に開発側で v2 形式へ更新する。利用者向け一括管理ツールは、利用者プロジェクトの `Assets/` 配下にある `.mat`（導入・編集済みサンプルコピーを含む v1 汎用・v1 専用変換済み、旧 `.shadergraph` の GUID＋ローカル `fileID` からの `m_Shader` / `m_Parent` 復元）および Material Variant を事前プレビュー付きで自動移行・再ベイクできるようにする（`[HDR]` 統一に伴う色値整合、および旧 `_TimeSpeed` から「新マスター速度 = 1・直接 `Time` 項目 = `旧倍率 × 旧_TimeSpeed`・`TimeMap` 各チャンネル速度 = `旧_TimeSpeed`」への一組移行を含む）。また旧 `.unitypackage`（v1.1.0 以前）で `Assets/UniVFX/` 内に出力された専用 `.shader` を `.meta` ごと保護してから更新する手順を移行ガイドに定める。
+- **一括移行・再ベイクの保証範囲と配布サンプルの責務分離**：パッケージ同梱の配布原本 `Samples~` はリリース前に開発側で v2 形式へ更新する。利用者向け一括管理ツールは、利用者プロジェクトの `Assets/` 配下にある `.mat`（導入・編集済みサンプルコピーを含む v1 汎用・v1 専用変換済み、旧 `.shadergraph` の v1.1.1 既定値スナップショット表に基づく非上書き既定値補完と `m_Shader` / `m_Parent` 整理）および実 `.mat` を親に持つ Material Variant（親先行移行による `m_Parent` と子上書き境界の維持）を事前プレビュー付きで自動移行・再ベイクできるようにする（`[HDR]` 統一に伴う色値整合、および旧 `_TimeSpeed` から「新マスター速度 = 1・直接 `Time` 項目 = `旧倍率 × 旧_TimeSpeed`・`TimeMap` 各チャンネル速度 = `旧_TimeSpeed`」への一組移行を含む）。また旧 `.unitypackage`（v1.1.0 以前）で `Assets/UniVFX/` 内に出力された専用 `.shader` を `.meta` ごと保護してから更新する手順を移行ガイドに定める。
 - **自動移行の対象外**：`AnimationClip` からの `material.*` 直接アニメーション（推奨外の使い方）、外部 C# スクリプト内の文字列・ID 参照（`SetFloat` / `PropertyToID` / `MaterialPropertyBlock`）、および `ShaderVariantCollection` は移行保証の対象外とし、同じ新旧対応表から出力する移行ガイドで案内する（`AnimationClip` バインディングの補助変換は実装負担が小さい場合のみ検討する）。
 
 ## 6. モジュール構成と責務境界
