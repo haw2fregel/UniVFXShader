@@ -2,7 +2,7 @@
 
 現在有効な設計だけをまとめるドキュメントです。
 
-UniVFXShader は、高度な VFX 表現を手軽に作れる Unity 向けの多機能 VFX シェーダーです。汎用シェーダーで制作・調整し、仕上げ時に専用シェーダーへ定数固定・未使用機能削減でベイクして軽量化します。
+UniVFXShader は、高度な VFX 表現を手軽に作れる Unity 向けの多機能 VFX シェーダーです。汎用シェーダーで制作・調整し、仕上げの標準手順として専用シェーダーへ定数固定・未使用機能削減でベイクして実行時の負荷を最小化します。
 
 > **この文書には「現在有効な設計」だけを書きます。**
 
@@ -11,16 +11,91 @@ UniVFXShader は、高度な VFX 表現を手軽に作れる Unity 向けの多�
 | 内容 | 記載先 |
 | --- | --- |
 | 機能の一覧と使われ方 | [docs/features.md](docs/features.md) |
+| 詳細な個別設計・状態遷移 | [docs/design/](docs/design/) |
 | 判断の経緯と履歴 | [docs/decisions/](docs/decisions/) |
-| Phase 計画 | [ROADMAP.md](ROADMAP.md) |
+| マイルストーン計画と進行状況 | [ROADMAP.md](ROADMAP.md) |
 | 調査記録 | [docs/research/](docs/research/) |
-| ビルドと開発環境 | [docs/development.md](docs/development.md) |
+| ビルド・検証環境と配布手順 | [docs/development.md](docs/development.md) |
+| 旧 v1.1.1 時点の利用者向け仕様（v2.0.0 で Web ドキュメント等へ刷新・廃止予定） | [DOCUMENTATION.md](DOCUMENTATION.md) |
 
-## v2.0.0 の確定方針
+## 1. 設計原則
 
-- **従来型の多機能シェーダーを改修する**：既存の機能構成・処理順序・操作感を維持したまま改修する。
-- **純 HLSL 化と依存整理**：全 8 シェーダー（URP 4 種・Built-in RP 4 種）を純 HLSL 化し、`com.unity.shadergraph` 依存と VFXGraph（`UniVFXGraph`）を撤去する。
-- **対応環境**：VRChat（Built-in RP / Single-Pass Instanced Stereo / Unity 2022.3 系）と通常の Unity 開発（URP / Built-in RP / uGUI Canvas）に対応する。
-- **互換性と移行**：一括移行・再ベイクツールで v1 汎用／専用マテリアルを v2 へ移行できるようにする。v2 内部では汎用版と専用ベイク版の描画一致を基準とする。
+- **専用シェーダーへのベイクを標準前提とする（Bake-First）**：汎用シェーダーをそのまま本番で使い続ける利用は想定せず、仕上げに専用シェーダーへベイクすることを通常の手順とする（経緯: [0005](docs/decisions/0005-bake-first-and-customdata-workflow.md)）。機能の採否は汎用シェーダーの負荷ではなく **ベイク後の専用シェーダーの負荷** で判断し、汎用側の制約はエディタ制作時の動作・コンパイル時間・1 シェーダーあたりのテクスチャ／サンプラー上限の成立に置く。
+- **HLSL 単一正本（Single Source HLSL）で汎用版とベイク版を構成する**：シェーダーの処理順序と計算式は `Runtime/Shader/HLSL/` の `.hlsl` 1 箇所のみを正本とし、Editor の C# 側に計算式を文字列として二重実装しない（経緯: [0006](docs/decisions/0006-single-source-hlsl-and-bake-specialization.md)）。汎用版と専用ベイク版が同一の HLSL ロジックを通る構造にし、オフスクリーン描画を比較するピクセル一致検査ツールで描画一致を機械的に検証する。
+- **一方向の処理パイプラインと非入れ子のテクスチャ構造を維持する**：既存の機能構成・処理順序・操作感を維持したまま改修する。表現拡張は既存の処理順序と一方向の依存関係に収まる機能を対象とし、後段の計算結果を前段へ戻す循環配線や任意の機能ノード接続は持ち込まない。また、数値オプション（回転・タイリング・スクロール等）は各 Texture に持たせられる一方、テクスチャ自体を抱える機能（Mask や Distortion）を各 Texture の内部に入れ子では持たせず、共有枠（Mask は 2 枠、Distortion は 1 枠）を参照する構造に保つ。
+- **Animation 等からの動的制御は CustomData 入力へ集約する**：実行時に動かすパラメータはマテリアルプロパティへの直接アニメーション（`material.*` 駆動による `MaterialPropertyBlock` 化やベイク定数化の阻害）ではなく、主に Animation（Animator / `AnimationClip` / Timeline）から扱うための CustomData コンポーネントや Particle CustomData / uGUI `UniVFXSetupCanvasUV` / Time / TimeMap / AudioLink から統一した選択口へ渡す運用を基本とし、固定値の定数ベイク効果とバッチング効率を最大化する。
+- **Material Inspector で制作を完結させる**：既存機能の操作性向上を機能追加と並ぶ柱とし、特殊な外部素材制作工程を前提にせず、素材の準備・簡易生成・チャンネル確認・プレビュー・最適化ベイクまでを Material Inspector 中心に完結できるようにする。Editor 拡張は Unity の非公開（`internal`）API に依存せず公開 API の上で構築する。
+- **パッケージ本体と利用者生成物・開発資産を分離する**：`Assets/UniVFX/` はそのまま配布対象ルートとなるため、専用ベイクシェーダーの出力先や開発用テストコードをパッケージフォルダ内に混在させない。
 
-詳細なモジュール構成・プロパティ設計・ベイク仕様は、各 Phase の設計確定に合わせてこの文書へ追記します。
+## 2. 対応環境と配布チャネル
+
+単一パッケージ（`Assets/UniVFX/package.json`、最低対応 `"unity": "2022.3"`）で以下の環境と配布先に対応する（経緯: [0004](docs/decisions/0004-target-environments-and-distribution.md)）。
+
+### 対応・検証対象環境
+
+- **VRChat 環境（Built-in RP / Single-Pass Instanced Stereo）**：Unity `2022.3.22f1`（現行正式版）および Unity `6000.0.67f1`（VRChat Unity 6 SDK 環境）。PC アバターおよび PC／Quest ワールドをシェーダー描画対象とし、VRChat SDK の Mobile シェーダーのみ許可される Quest（Android）アバターはカスタムシェーダー描画保証の対象外として区別する（SDK 制約との切り分け確認を行う）。開発時のステレオ描画検証は物理 VR ヘッドセット無しの環境（XR Mock HMD の Single-Pass Instanced モード・VRChat デスクトップ／SDK 検証）を基準に行う。
+- **一般 Unity 開発環境（URP / Built-in RP / uGUI Canvas）**：Unity `2022.3` LTS、`6000.3` LTS、`6000.6`（現行 Supported 版）。
+- **将来ランタイムの先行検証**：次期メジャー世代（Unity 7）での CoreCLR 移行に備え、Experimental CoreCLR Desktop Player モジュールが提供される Unity `6000.7` 以降のデスクトップビルドでランタイムスクリプトの動作を確認する。
+
+### 配布チャネルとパッケージ境界
+
+- **配布先**：GitHub（Git URL UPM `?path=/Assets/UniVFX` および Releases `.unitypackage`）、VCC（VPM リポジトリ）、BOOTH、Unity Asset Store。
+- **依存の最小化**：`package.json` の `dependencies` は `com.unity.ugui` のみとし、`com.unity.shadergraph` 依存と VFXGraph 対応は撤去する（経緯: [0001](docs/decisions/0001-pure-hlsl-and-vfxgraph-removal.md)）。Built-in RP / VRChat プロジェクトへ不要なパッケージを導入させないため、`package.json` および `.asmdef` には URP や AudioLink 等の外部パッケージ依存を追加しない。
+
+## 3. シェーダー構成と処理パイプライン
+
+### 8 シェーダー構成と Surface Type 切替
+
+以下の全 8 シェーダーを純 HLSL（`.shader` ＋ `Assets/UniVFX/Runtime/Shader/HLSL/*.hlsl`）で構成する。利用者には内部の複数汎用シェーダーを意識させず、Inspector の Surface Option 最上部に置く `Surface Type`（Transparent / Cutout / Opaque / Canvas）の選択に応じて Inspector が対応するシェーダーへ付け替え、その種類で使えない機能区画や行はグレーアウトではなく非表示にする。
+
+| レンダーパイプライン | シェーダー（4 種 × 2 系統） |
+| --- | --- |
+| **URP** | `UniVFXTransparent` / `UniVFXOpaque` / `UniVFXCutout` / `UniVFXCanvas` |
+| **Built-in RP** | `UniVFXBRPTransparent` / `UniVFXBRPOpaque` / `UniVFXBRPCutout` / `UniVFXBRPCanvas` |
+
+- **URP 未導入環境でのエラー防止**：URP 用シェーダー（汎用版および専用ベイク出力）の SubShader 先頭には ShaderLab の `PackageRequirements { "com.unity.render-pipelines.universal" }` を指定し、Built-in RP 専用プロジェクトで `#include` エラーが発生しないようにする。
+- **旧 `.shadergraph` からの GUID 引き継ぎ・既定値スナップショット補完・Variant 境界維持**：v1 で `.shadergraph` だった 6 シェーダーを `.shader` に置き換える際は、旧 `.shadergraph.meta` の GUID を `.shader.meta` へ引き継ぐ。あわせて、旧 `.mat` が保持する Graph 内サブアセット `fileID`（`m_Shader` およびサブマテリアルを指す `m_Parent`）は単一 `.shader`（`fileID: 4800000`、サブマテリアル無し）と異なるため、削除前に抽出した旧 `.shadergraph` 6 種の v1.1.1 既定値スナップショット表を Editor 移行ツール内に保持する。移行時は `m_Parent` の参照先を区別し、①旧 `.shadergraph` 内サブマテリアルを指していた通常 `.mat` はスナップショット表で未保存の旧既定値を補完したうえで `m_Shader` を新 `.shader`（`fileID: 4800000`）・`m_Parent` を `{fileID: 0}`（独立マテリアル）へ変換し、②別の実 `.mat` アセット（`fileID: 2100000`）を指す Material Variant は親から順に移行して `m_Parent` 参照を維持し、子側では上書き（override）項目のみを変換することで親の非上書き値と子の上書きの区別を維持する。
+
+### 一方向パイプラインの順序と関数モジュール構造
+
+現行 `UniVFX.hlsl` / `UniVFXCanvas.hlsl` の処理順序を基準とし、Shader Graph の Custom Function 制約でマクロ全文展開になっていた各機能モジュールを型付きの HLSL 関数へ整理する。コードの有無を決めるコンパイル時条件（`#if UNIVFX_COMPILE_*`：汎用版では有効またはキーワード、ベイク時のみ確定 OFF を `0` にして除去）と、残ったコードを実行する実行時条件（uniform トグルやベイク保護フラグ、ベイク確定 ON 時は `true`）を区別し、入力値取得・テクスチャサンプリングを薄いマクロ境界越しに記述することで汎用コンパイルとベイク時特殊化の双方に共用する。
+
+1. **頂点段階**：CustomData / Vertex Streams の展開 → UV 回転・Flipbook → 基本 UV 配列初期化 →（UV Bend 無効時）各機能の UV Transform → Vertex Animation（頂点変位）
+2. **フラグメント前段（座標・マスク準備）**：CustomData 展開 →（UV Bend 有効時）BendUV と各 UV Transform → Mask Texture（Mask 1 / Mask 2）サンプリング → SurfaceFade 計算 → UV Distortion（1 枠） / FlowMap 変位 → Parallax Mapping
+3. **フラグメント後段（色・Alpha 合成）**：Main Texture（および個別着色）→ Blend Texture → GradationColor → FakeLight / Lighting → Dissolve → 最終着色（GradationMap / HSV Shift）→ SurfaceFade / Dither Fade 適用 → FaceColor → Premultiply Alpha（`_ColorMultiplAlpha`）（背景屈折の組み込み位置・パス構成は Phase 3 設計時に確定）
+
+### 描画基盤・Renderer 別 CustomData 供給・基本品質の基準
+
+- **VRChat SPS-I 対応**：汎用・専用の全対象シェーダーに Single-Pass Instanced Stereo マクロを組み込み、`SoftParticle` や `ScreenPosition` UV を両目ステレオ描画で正しく補正する。
+- **GPU Instancing / Batching と環境・Renderer 別 CustomData 受け渡し**：
+  - 通常の `multi_compile_instancing` と Particle System（Mesh）の Procedural Instancing を区別して対応し、URP では `MeshRenderer` の SRP Batcher 互換（`CBUFFER_START(UnityPerMaterial)` の全パス一致）を維持する。なお `MeshRenderer.additionalVertexStreams` を使用する構成では Unity の仕様上、通常の GPU Instancing / Dynamic Batching との併用制限があるため、通常 Instancing を使う構成と追加頂点ストリーム構成の保証範囲を区別する。
+  - CustomData の供給経路は環境制約と Renderer 特性に合わせ、3D メッシュの第 2 UV（`Mesh.uv2`）と頂点チャンネルが衝突しないよう共通設計する。一般 Unity 開発では Particle Custom Vertex Streams、uGUI Canvas の `UniVFXSetupCanvasUV`（`ModifyMesh`＋親 `Canvas.additionalShaderChannels` の該当ビット有効化・既存ビット保持）、および `MeshRenderer` 用 CustomData コンポーネントを用いる（`additionalVertexStreams` を持たない `TrailRenderer` 等へのシェーダー側プロパティ＋`MaterialPropertyBlock` 受け口は Phase 1 で確定）。独自ランタイムスクリプトが制限される VRChat では、PC アバターは Particle 入力またはベイク保護プロパティの Animator 駆動、ワールドは Particle / Animator / Udon 等を用いる。
+- **色空間・数値安全性（NaN / 0 除算防止）と精度統一**：全色プロパティに `[HDR]` 属性を統一指定し、Linear 色空間での `ColorField(hdr: true)` やスクリプト設定時のガンマ二重変換を防ぐ。全計算モジュールで 0 除算・ゼロ長 `normalize`・`pow` 負底／0 底・逆順や同値の `smoothstep`（モバイル GPU での未定義動作）・HDR 色シフト時の外挿／負値による `NaN` / `Inf`（Bloom 黒潰れの原因）を防ぎ、円周率等の定数精度や接空間 `tangent.w` 符号を正しく扱う。既存マテリアルの見た目バランスに直結する固有カーブ式（Dissolve 閾値等）は勝手に別式へ置き換えず、オプション切替または実機比較で判断する。
+- **バリアント・サンプラー枠整理と計算最適化**：過剰な `KEYWORD_PERMUTATION` 等を整理し、Mask 2 枠化や新規テクスチャ機能を含めても 1 シェーダーあたりのテクスチャ・サンプラー上限とコンパイル時間に収まるよう構成する（汎用シェーダー自体の不要負荷削減をどこまで優先するかは Phase 1 設計時に整理する）。Canvas 非 Polar の途中原点 BendUV は、端原点（0 / 1）の頂点計算の軽さを維持しつつ分岐およびベイク時の定数判定で途中原点の不一致を解消する。
+
+## 4. 専用シェーダー変換（ベイク）設計
+
+汎用マテリアルの現在の設定から、正本 HLSL を特殊化して有効な機能・必要なサンプリングとパスだけを残し固定パラメータを定数化した専用 `.shader` を生成して割り当てる（経緯: [0006](docs/decisions/0006-single-source-hlsl-and-bake-specialization.md)）。
+
+- **単一正本からの特殊化バンドル・親子 Variant 合算ベイク・再ベイク識別**：C# ベイク生成器は数式を直接組み立てず、①残す `Properties`・`CBUFFER`・`Pass` 宣言、②真偽を確定できる UniVFX 固有設定についての `#define` 束縛ヘッダ（uGUI `Image` が描画時に差し込む `_MainTex` や `UNITY_UI_CLIP_RECT`・Stencil 等、Unity / Renderer が供給する入力・キーワードと、ベイク保護指定された機能・テクスチャは自動保持。また子 Material Variant は親の `Shader` に追従するため、親マテリアルをベイクする際は子孫 Variant が有効化・上書きしている機能とプロパティを削らず動的プロパティとして残す親子ツリー合算ベイクを行う。同一サンプル共有は Array の Slice 番号・駆動元・補間重み一致かつ保護・子孫上書き対象外に限る）、③正本 `.hlsl` から確定無効 `#if` ブロックを除去してインライン展開した本体コードを結合し、自己完結 `.shader` を出力する。ヘッダコメントにはジェネレータ版・元シェーダー識別子に加え、埋め込んだ正本 HLSL 群（推移依存を含む）の内容ハッシュを記録し、正本 HLSL のみの修正でも再ベイク対象として検出できるようにする。
+- **未ベイク検出と一括ベイク導線**：ベイクが標準の仕上げ工程であるため、まだ汎用シェーダーのまま残っているマテリアルや古い正本 HLSL で生成された専用シェーダーに気づける表示・一覧検出と、プロジェクト内をまとめてベイク／再ベイクする一括管理ツールを提供する。
+- **変換前後のピクセル一致検査**：同一マテリアル設定の変換前（汎用）と変換後（専用ベイク）を、トーンマップ前の線形浮動小数（HDR float RGBA）バッファへ時刻・外部入力を固定してオフスクリーン描画し、許容誤差内の一致かつ `NaN` / `Inf`（非有限値）を含まないことを検証する検査ツールを用意する。
+- **既定出力先・GUID 保全と親子 Variant 一単位の再ベイク／復帰**：既定の出力先ルートはパッケージ外の `Assets/UniVFXGenerated`（カテゴリ別サブフォルダ配下）とし、利用者が `Assets/` 配下の任意のフォルダを指定できるようにする（経緯: [0003](docs/decisions/0003-generated-shader-output-and-test-layout.md)）。再ベイク時は既存 `.shader.meta` の GUID を維持して参照切れを防ぐ。上書き防止判定では合算ベイク対象の同一 Variant ツリー内の子孫参照と無関係な別マテリアルの参照を区別し、無関係なマテリアルが参照しているシェーダーや非生成シェーダーへの上書きを防止しつつ、親子 Variant ツリーは一単位として再ベイクおよび汎用シェーダーへの復帰（子の `m_Parent` と上書き値を維持）を行えるようにする。
+- **外部制御プロパティの保護**：推奨の CustomData 駆動以外に、`AnimationClip`・Timeline・`MaterialPropertyBlock`・Udon 等から直接動かすプロパティがある場合は、定数固定対象から除外できる保護指定を用意する。
+
+## 5. 互換性と v1→v2 移行設計
+
+- **内部識別子の綴り修正**：v1 のシェーダープロパティ・キーワードに含まれる綴り誤り（`_Frenel` → `_Fresnel`、`_FRIPBOOK` → `_FLIPBOOK` 等）は v2.0.0 で修正し、Editor 内の単一の新旧対応表で管理する（経緯: [0002](docs/decisions/0002-property-renaming-and-migration.md)）。
+- **一括移行・再ベイクの保証範囲と配布サンプルの責務分離**：パッケージ同梱の配布原本 `Samples~` はリリース前に開発側で v2 形式へ更新する。利用者向け一括管理ツールは、利用者プロジェクトの `Assets/` 配下にある `.mat`（導入・編集済みサンプルコピーを含む v1 汎用・v1 専用変換済み、旧 `.shadergraph` の v1.1.1 既定値スナップショット表に基づく非上書き既定値補完と `m_Shader` / `m_Parent` 整理）および実 `.mat` を親に持つ Material Variant（親先行移行による `m_Parent` と子上書き境界の維持）を事前プレビュー付きで自動移行・再ベイクできるようにする（`[HDR]` 統一に伴う色値整合、および旧 `_TimeSpeed` から「新マスター速度 = 1・直接 `Time` 項目 = `旧倍率 × 旧_TimeSpeed`・`TimeMap` 各チャンネル速度 = `旧_TimeSpeed`」への一組移行を含む）。また旧 `.unitypackage`（v1.1.0 以前）で `Assets/UniVFX/` 内に出力された専用 `.shader` を `.meta` ごと保護してから更新する手順を移行ガイドに定める。
+- **自動移行の対象外**：`AnimationClip` からの `material.*` 直接アニメーション（推奨外の使い方）、外部 C# スクリプト内の文字列・ID 参照（`SetFloat` / `PropertyToID` / `MaterialPropertyBlock`）、および `ShaderVariantCollection` は移行保証の対象外とし、同じ新旧対応表から出力する移行ガイドで案内する（`AnimationClip` バインディングの補助変換は実装負担が小さい場合のみ検討する）。
+
+## 6. モジュール構成と責務境界
+
+| パス | 役割と境界 |
+| --- | --- |
+| `Assets/UniVFX/Runtime/Shader/` | 純 HLSL 8 シェーダー（`.shader`）と、汎用・専用ベイク双方の唯一の計算正本となる機能別モジュール（`HLSL/*.hlsl`）。パッケージ外アセットへ依存しない |
+| `Assets/UniVFX/Runtime/Script/` | ランタイム補助コンポーネント（`UniVFX.asmdef`：uGUI 用の `UniVFXSetupCanvasUV`、および主に Animation から `MeshRenderer` 等の非 Particle オブジェクトへ CustomData を渡す供給コンポーネント）。Mono / IL2CPP / CoreCLR で動作する最小限の標準 Unity API のみを使用する |
+| `Assets/UniVFX/Editor/Script/` | 機能別プロパティ・入力宣言スキーマ、Material Inspector GUI（IMGUI / `ShaderGUI`・Unity 公開 API ベース）、`#define` 束縛＋正本 HLSL インライン展開による専用シェーダー生成器、未ベイク検出・一括移行・再ベイク管理、ピクセル一致検査、Texture Picker・簡易素材生成、および C# Editor Public API（`UniVFXEditor.asmdef`） |
+| `Assets/UniVFX/Samples~/` | URP / Built-in RP 向けサンプルとスターターアセット |
+| `Assets/UniVFXGenerated/` | 利用者環境および開発環境での専用ベイクシェーダー既定出力先（リポジトリの配布パッケージ外） |
+| `Assets/Tests/` | 開発リポジトリ専用の Editor / Runtime 自動テスト・ピクセル一致検証と移行検証用フィクスチャ（配布パッケージ外） |

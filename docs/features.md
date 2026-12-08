@@ -12,29 +12,91 @@
 
 ## 1. 目的
 
-- 高度な VFX 表現を、外部ツールへの往復や特殊な素材準備を最小限にして手軽に作れるようにする。
-- 汎用シェーダーでの調整しやすさと、専用シェーダーへのベイクによる実行時の軽さを両立する。
-- VRChat（Built-in RP / VCC）と通常の Unity 開発（URP / Built-in RP / uGUI Canvas）の双方で使える完成済みシェーダーを提供する。
+- 高度な VFX 表現を、外部ツールへの往復や特殊な素材準備を最小限にして Material Inspector 中心で手軽に作れるようにする。
+- 汎用シェーダーでの制約のない表現試行と、専用シェーダーへのベイク（標準の仕上げ手順）による実行時の描画軽さを両立する。
+- VRChat（Built-in RP / VCC）と通常の Unity 開発（URP / Built-in RP / uGUI Canvas）、および Unity 2022.3 から Unity 6（将来の CoreCLR ランタイム先行検証を含む）まで単一パッケージで使える完成済み VFX シェーダーを提供する。
 
 ### 約束しないこと
 
-- 本格的なプロシージャルテクスチャ制作ツールの代替は目指さない。
+- 汎用シェーダーをベイクせずそのまま本番で使い続ける運用での最小負荷は約束しない（本番負荷は専用シェーダーへベイクした状態で保証し、汎用側の負荷を理由に表現機能を削らない）。
+- 任意の機能ノード接続や、後段の計算結果を前段へ戻す循環依存、またはテクスチャを持つ機能の中にさらに別テクスチャ機能を際限なく入れ子にする自由構築型シェーダー基盤は目指さない。
+- 複数の生成・加工工程を自由にスタックして複雑なテクスチャを構築する本格的なプロシージャル素材制作ツールの代替は目指さない。
+- アバター全身用の総合 PBR シェーダーの代替は目指さない。
 
 ## 2. 前提（誰が、どう使うか）
 
-- **U1 :中心** VRChat / Unity の制作者が、Material Inspector 上でエフェクトを作成・調整し、仕上げに専用シェーダーへベイクして軽量化する。
-- **U2** v1 利用者が、既存の汎用マテリアル・専用ベイク済みマテリアルを v2 へ一括移行・再ベイクする。
-- **U3** 利用者や外部ツールが、C# Editor API 経由でマテリアル設定・ベイク・診断をバッチ処理する（構想段階）。
+- **U1 :中心** VRChat / Unity の制作者が、手持ち素材またはプリセットと簡易素材生成からエフェクトを作成し、環境に応じた動的入力（Particle CustomData、一般 Unity の Animation 用 CustomData コンポーネント、VRChat の Animator 保護プロパティ／Udon 等）と Material Inspector で見た目と動きを調整したうえで、通常の仕上げ手順として専用シェーダーへベイクして軽量化する。
+- **U2** v1 利用者が、既存の汎用マテリアル・専用ベイク済みマテリアルを v2.0.0 へ一括移行・再ベイクする。
+- **U3** 利用者や外部自動化ツールが、C# Editor Public API 経由でマテリアル設定・ベイク・復帰・未ベイク検出・変換前後の描画一致検査・Vertex Streams 診断をバッチ処理する。
 
 ## 3. 必要な機能
 
-※ 詳細な要件と採用範囲は設計フェーズで精査する。
+### 3.1 シェーダー基盤・CustomData 供給・描画環境（U1）
 
-- **純 HLSL ベースの 8 シェーダー構成**（U1）：URP 4 種・Built-in RP 4 種（Transparent / Opaque / Cutout / Canvas）と VRChat SPS-I 対応。
-- **専用シェーダー変換と一括管理**（U1, U2）：定数固定・未使用機能削減によるベイク、復帰、v1 からの一括移行・再ベイク。
-- **Material Inspector の制作 UX**（U1）：複数選択編集、Surface Type 切替、Texture Picker、UV Editor、簡易素材生成・プレビュー（一部構想段階）。
-- **表現拡張**（U1、構想段階・採用範囲未確定）：GradationMap、Texture2DArray、FlowMap、AudioLink、チャンネル指定・サンプル統合 等。
+- **純 HLSL 単一正本ベースの 8 シェーダー構成**：URP 4 種（Transparent / Opaque / Cutout / Canvas）と Built-in RP 4 種（BRPTransparent / BRPOpaque / BRPCutout / BRPCanvas）を `com.unity.shadergraph` 非依存の純 HLSL で提供し、汎用シェーダーと専用ベイクシェーダーが同一の `.hlsl` 計算ロジックを共有する単一正本構造とする。URP 用には `PackageRequirements` を指定し、Built-in RP 環境でもエラーなく共存させる。
+- **横断 CustomData 入力と環境別の動的供給経路**：Particle CustomData / Time / TimeMap / AudioLink を統一した選択口から各パラメータへ渡せる構造とする。一般 Unity 開発では、uGUI 用の `UniVFXSetupCanvasUV`（親 `Canvas.additionalShaderChannels` の該当ビット有効化・既存ビット保持を含む）に加えて、**主に Animator / `AnimationClip` / Timeline から値を動かして渡すための `MeshRenderer` 用 CustomData コンポーネント** をランタイムに提供する（`TrailRenderer` 等へのシェーダー側プロパティ＋`MaterialPropertyBlock` 受け口は構想段階）。独自ランタイムスクリプトが制限される VRChat では、PC アバターは Particle 入力またはベイク保護プロパティの Animator 駆動、ワールドは Particle / Animator / Udon 等の実行可能経路を案内する。
+- **VRChat（Single-Pass Instanced Stereo）対応**：汎用・専用双方での SPS-I 対応（PC アバターおよび PC／Quest ワールド対象。Quest アバターは SDK Mobile シェーダー制限のため対象外）、`SoftParticle` / `ScreenPosition` UV の両目ステレオ補正、専用版の `multi_compile_instancing`・Fog 対応。
+- **GPU Instancing・バッチングと第 2 UV 共存の頂点入力整理**：通常の `multi_compile_instancing`、Particle System（Mesh）の Procedural Instancing、URP SRP Batcher 互換（および `additionalVertexStreams` 使用時の通常 Instancing / Dynamic Batching 併用制限の切り分け）、uGUI Canvas バッチングへの対応と、3D メッシュの第 2 UV（`Mesh.uv2`）と CustomData が頂点チャンネルを取り合わない共通 Vertex Streams 設計。
+- **計算モジュールの関数リファクタ・数値安全性・基本品質統一**：Shader Graph 制約だったマクロ全文重複を型付き HLSL 関数へ整理し、0 除算・`NaN` / `Inf`（Bloom 黒潰れ防止）・モバイル GPU 未定義動作（逆順 `smoothstep` 等）・円周率等の定数精度・接空間符号を修正する（既存表現の見た目バランスに関わる式はオプション切替等で互換に配慮）。あわせて全色プロパティの `[HDR]` 指定統一（Linear 色空間整合）、Canvas 非 Polar 途中原点 BendUV の解決（端原点 0 / 1 の頂点計算の軽さを維持する分岐およびベイク時最適化）、Built-in RP の頂点変形後 Fresnel / SoftParticle 座標整合、Gradation Repeat・未指定 FakeLight テクスチャの汎用／専用挙動一致、過剰なキーワード順列の廃止を行う（汎用版自体の不要負荷削減の優先度は設計時に整理）。
+
+### 3.2 専用シェーダー変換・一括管理・一致検査・公開 API（U1, U2, U3）
+
+- **単一正本 HLSL からの専用シェーダーベイク（親子 Variant 合算対応）・復帰と未ベイク／更新対象検出**：C# 側で数式を二重管理せず、コンパイル時条件と実行時条件を区別した正本 `.hlsl` に対して真偽確定済みの UniVFX 設定のみを `#define` 束縛・無効ブロック除去し（uGUI `Image` の `_MainTex` や `UNITY_UI_CLIP_RECT`・Stencil 等の Renderer 供給入力とベイク保護対象は保持し、親子 Material Variant では子孫が有効化・上書きしている機能とプロパティを親の専用 `.shader` に動的プロパティとして残す合算ベイクを行う）、自己完結した専用 `.shader` を `Assets/UniVFXGenerated`（または `Assets/` 配下の指定先）へ `.meta` GUID を保って出力・復帰・再ベイクできる機能（上書き防止判定では同一 Variant ツリー内の子孫参照と無関係な他マテリアル参照を区別し、親子ツリーを一単位として子の上書きを維持したまま再ベイク・復帰する）。埋め込んだ正本 HLSL 群の内容ハッシュも記録し、未ベイクのマテリアルおよび正本 HLSL 更新で古くなった専用シェーダーを一覧検出・一括ベイクできる導線を備える。
+- **変換前後の HDR ピクセル一致検査ツール**：汎用シェーダーと変換後の専用ベイクシェーダーを時刻・外部入力を固定してトーンマップ前の線形浮動小数（HDR float RGBA）バッファへオフスクリーン描画し、許容誤差内の一致と `NaN` / `Inf` 非発生を自動検査・比較できる開発／検証ツール。
+- **外部制御プロパティのベイク保護**：推奨の CustomData 駆動以外に、`AnimationClip`・Timeline・`MaterialPropertyBlock`・Udon 等から直接変更するプロパティ・フラグ・テクスチャを定数固定や機能除去・未使用参照クリアの対象から除外できる指定機能。
+- **未使用テクスチャ参照のクリア**：無効化した機能（ベイク保護対象を除く）に残っている不要なテクスチャ参照を整理し、アバター容量・ビルドサイズを削減する機能。
+- **v1→v2 一括移行・再ベイクツール**：配布原本 `Samples~` は開発側で事前 v2 化したうえで、利用者プロジェクト内の v1 汎用マテリアル（旧 `.shadergraph` 6 種の v1.1.1 既定値スナップショット表による非上書き既定値補完と独立 `.mat` への `m_Shader` / `m_Parent` 復元を含む）・v1 専用マテリアル・実 `.mat` を親とする Material Variant（導入済みサンプルコピーを含み、親先行移行で `m_Parent` と子上書き境界を維持）を、内部識別子綴り修正・`[HDR]` 統一・旧 `_TimeSpeed` 一組移行に対応して事前プレビュー付きで一括移行・再ベイクする機能（推奨外の `AnimationClip` 直接駆動書き換えは必須要件外・低コスト時の補助候補）。
+- **Particle / Trail / Canvas の頂点・シェーダーチャンネル自動診断と修復**：設定された CustomData・Instancing・Flipbook 補間に対して不足・ズレがある Particle / Trail の Vertex Streams や uGUI `Canvas.additionalShaderChannels` を検出し、ワンクリックまたは API から修復（既存設定ビットは保持）する機能。
+- **C# Editor Public API とプロパティ名定数の公開**：`MaterialEditor` 非依存でマテリアル設定・ベイク・復帰・移行・未ベイク検出・ピクセル一致検査・Vertex Streams 診断を呼び出せる公開 API（可視化プレビュー画像取得 API は構想段階）。
+
+### 3.3 Material Inspector の制作 UX・簡易素材生成（U1）
+
+- **Surface Type 切替と非対応区画の非表示**：Surface Option 先頭の `Surface Type`（Transparent / Cutout / Opaque / Canvas）で対象シェーダーを付け替え、選択した種類で使えない区画・行（Opaque の Face Color、Canvas の UV Parallax / Surface Fade / Fake Light / Vertex Animation / Face Color および Main Texture の Texture 指定行）はグレーアウトで残さず非表示にする（切替時の閾値プロパティ引き継ぎとベイク後の扱いは設計時に確定）。
+- **複数マテリアル選択編集と Inspector 共通化**：`MaterialProperty[]` / `targets` による複数選択編集・Mixed 表示・Material Variant 対応と、開くだけで未編集差分が出ない Inspector 実装。
+- **Texture Picker**：Texture 名欄から独立ウィンドウを開き、編集中 Material が使用中のテクスチャフォルダと個人登録フォルダの素材一覧、`None` 選択によるテクスチャ解除（空にする動作）、および `Texture2DArray` の Slice サムネイル選択を行える機能（開いたままの対象切替、標準 Picker への入口 `Browse all`、`None` のボタン配置等は構想段階）。
+- **Canvas 対応を含む UV Editor（`Edit on texture`）**：テクスチャ上での UV 編集機能。Canvas で Main Texture の Texture 行を非表示にする場合も `Edit on texture` は維持し、選択中の uGUI `Image` の画像（取得できない場合はグリッド）を表示して UV を調整できるようにする。
+- **公開 API ベースの自前 TimeMap 4 カーブエディタ**：Unity の `internal` クラスに依存せず公開 API（`AnimationUtility` / `Keyframe`）で構築し、1 つの起動ボタンから RGBA 4 本のカーブを重ねて編集でき、Unity 標準カーブエディタと同等の右クリックメニュー（左右別接線・Broken・Weighted・Edit Key...）を備えたカーブ編集・焼き込み機能。
+- **有効機能フィルタ・検索・負荷内訳表示**：有効な機能だけを表示するフィルタと、汎用版・専用ベイク版の推定サンプル数・Pass 数・削減内訳の表示（折りたたみ見出しへの有効チェック・サンプル数表示、Texture Input 設定の折りたたみと最大 3 件＋残り件数の要約表示は構想段階）。
+- **既存機能の操作・可視化強化（構想段階を含む）**：
+  - Dissolve 境界・ぼかし幅・発光帯のプレビュー（MainTexture への Dissolve 適用結果表示を既定とし、単体表示切替は構想段階）
+  - テクスチャの R / G / B / A 個別チャンネル確認、UV Transform ハンドル編集、UV Flipbook 再生・シーク確認、SurfaceFade 応答グラフ、Vertex Animation 変位可視化、FakeLight / Lighting 方向操作、Distortion 変位確認（構想段階）
+  - CustomData / Time / AudioLink の仮入力スクラブによる停止中プレビュー（Material 実データやベイク結果には混入させない。仮入力での Slice サムネイル小窓は構想段階）
+  - Surface Option（Alpha / Additive / Premultiply 等）の設定プリセット（構想段階）
+- **Inspector 内の簡易素材生成とスタータープリセット（構想段階）**：
+  - GradationMap（HDR 1D LUT）、TimeMap（RGBA カーブ焼き込み）、Dissolve 用基本ノイズ／方向混合、Distortion / FlowMap 用ベクトル素材、Mask / Main 用基本グラデーション・形状、既存テクスチャからの SDF 生成、複数画像・連番からの `Texture2DArray` 生成（既存アトラス切り分け入口は構想段階）と、生成設定（Seed・Gradient・Curve 等）の再編集データ保持
+  - 素材ゼロから斬撃・オーラ・煙・衝撃波・UI 発光等を試して調整できるスタータープリセットと逆引きレシピ（Preset の Save as・適用前確認、Gradient / Curve の名前付き再利用は構想段階）
+
+### 3.4 表現拡張・省メモリ最適化（U1）
+
+既存の処理順序と一方向依存を維持できる範囲で構成し、ベイク後の専用シェーダー負荷を基準に評価する。各項目の細部仕様で未確定の部分は Phase 3 設計時に確定する。
+
+- **Mask Texture の 2 枠化（Mask 1 / Mask 2）と Alpha 単体適用**：用途の異なるマスクを併用できるよう Mask Texture を 2 枠（Mask 1 / Mask 2）に拡張する（Distortion は 1 枠を維持し、各 Texture が個別にマスクテクスチャを抱える入れ子構造は採らない。利用先ごとの「なし / Mask 1 / Mask 2」選択・適用強度・設定箇所への移動導線と、シェーダー全体のサンプラー上限整合は設計時に確定）。あわせて通常 Alpha Blend での縁の黒ずみを防ぐ Alpha のみ適用モードを備える。
+- **GradationMap（1D LUT 着色・HDR 発光）**：MainTexture / BlendTexture / Dissolve の個別カラー欄での単色／Gradient 切替（MainTexture は R / G / B / A / RGB 輝度から参照選択、Blend / Dissolve の参照値と HSV Shift との前後順・Offset Wrap・輝度式は設計時に確定）と、Dissolve 発光合成後の明るさを全体再着色する最終段 GradationMap（Offset の CustomData 等による駆動に対応）。
+- **Texture2DArray 対応とフレーム／スライス重みブレンド補間**：`TimeMap` を含む全 Texture 欄での `Texture2DArray` 受け入れ、Texture 欄ごとの Slice 入力元選択（描画用の各 Texture 欄は `Material` / `Custom1`・`Custom2` の xyzw / `Time` / `TimeMap` の RGBA を確定選択肢とし、`TimeMap` 自身の Slice 入力元からは一方向評価を保つため `TimeMap` 自己参照のみを除外して取得済み入力だけを選択可能にする。`Time`・`TimeMap` の Slice 番号換算式・AudioLink 追加有無・Canvas 時の選択肢は設計時に確定）、ミップ滲みのないコマ送り・共通 Array によるマテリアル統合（従来の UV Flipbook は 2D アトラス専用候補）。あわせて、`Texture2DArray` の前後スライス、UniVFX 独自 UV Flipbook のフレーム小数部、および Particle System `TextureSheetAnimation`（UV2＋AnimBlend）における前後フレーム間の重みブレンド（クロスフェード）補間に対応する（共通 Array 利用時や補間不要時は OFF でサンプル数を削減）。
+- **FlowMap**：方向ベクトルによる時間方向の UV 流動と位相クロスフェードによるループ緩和。
+- **AudioLink 対応（外部パッケージ非依存）**：`_AudioTexture`（128×64）の 4 バンドを CustomData 入力ソースへ統合し、`_AudioTexture_TexelSize` で有効判定（専用ベイク時に未使用ならサンプリングコードを出力しない）。
+- **RGBA チャンネル指定と同一条件サンプル統合**：Main / Blend の RGB・Alpha 入力分離、スカラー系（Mask 1 / Mask 2 / Dissolve / Parallax / FakeLight 等）の R / G / B / A 選択、ベクトル系（Distortion / FlowMap）の X・Y チャンネル選択と、同一テクスチャ・同一変形後 UV・同一 Sampler / LOD・同一 Array Slice（番号・駆動元・補間重み）かつベイク保護・子孫 Variant 上書き対象外の条件でのサンプル共有およびベイク時のスウィズル定数化（構想段階）。
+- **第 2 UV（`Mesh.uv2`）・Object / Local Position UV・オブジェクト追従 Screen UV の追加**：既存の `UV0`・`WorldPos`（XY / XZ / YZ）・`ScreenPosition`・`ViewNormal` に加え、3D メッシュでもメイン模様（`UV0`）とマスク等（第 2 UV）を分けられる第 2 UV 選択、オブジェクトの移動・回転に模様が追従する Object / Local Position UV（XY / XZ / YZ の 3 面）、および常にカメラ正面を向きつつオブジェクトの位置と距離（見かけの大きさ）に追従するオブジェクト追従 Screen UV（アスペクト比・VR ステレオ視差を考慮した計算方式は設計時に確定）を追加する。
+- **項目別 Time Speed・チャンネル別 TimeMap Speed・外部時刻入力**：従来の単一 `_TimeSpeed` と固定倍率 8 択（`TimeX〜W` / `MinusTimeX〜W`）を単一の `Time` 入力へ統合し、各パラメータ自身の数値スロットを使って箇所ごとに任意の正負 Speed を設定できるようにする（`CBUFFER` 肥大を防ぎ、v1 移行時は「新マスター速度 = 1・直接 `Time` 項目 = `旧倍率 × 旧_TimeSpeed`・`TimeMap` 各チャンネル速度 = `旧_TimeSpeed`」へ一組で初期化。Inspector 上で固定値と `Time` を行き来した際の値復元 UX も検討）。あわせて `TimeMap` の RGBA チャンネル別 Speed（同速度チャンネルはベイク時にサンプル統合）、全体のマスター速度、および Timeline / Animator / Udon から任意時刻を渡す外部時刻（External Time）入力モードを備える。
+- **Dissolve リニア閾値オプション**：CustomData カーブ等で素直に制御しやすい Dissolve の線形閾値スイッチ。
+- **追加の表現候補（構想段階）**：
+  - **背景屈折（Scene Color / GrabPass 歪み）**：ヒートヘイズや衝撃波向けの画面歪み表現（URP の `_CameraOpaqueTexture` / Built-in RP の共有 `GrabPass` 等のパイプライン別実装と、未使用マテリアルの専用ベイク時にパス・参照を完全除去する構成を設計時に確定）
+  - **Dither Fade（ディザフェード）**：半透明ソート破綻を避けたい場面やカメラ近接フェード向けのスクリーン空間ディザ抜き表現
+  - RGBA 別 Distortion 強度（色収差・Alpha 固定内部歪み等、必要な変位 UV 数に応じた最小サンプル制御とベイク最適化）
+  - VFX 向け簡易 Lit / Lighting オプション（メインライト・環境光 / Light Probe・Normal Map、発光成分を暗くしない合成、ベイク時の無効処理除去。Canvas は対象外案）
+  - SurfaceFade の Target 別反転による交差発光（既存深度サンプルの共用）および Distortion / SurfaceFade / BlendTexture の Target・合成拡張
+  - 共通 UV・サンプラー・入力値加工（BendUV から独立した `PolarUV`、UV Pivot、フィルタ／Mip Bias／U・V 個別 WrapMode、入力値の Remap・Clamp・Power・Reverse。3 サンプルを要する Triplanar 等は低優先で採否判断）
+  - VRChat 向け表示制御（VRC Light Volumes 連携、ミラー／カメラ別表示制御、Stencil 制御）
+  - SDF（距離場）を共通形状入力として Main / Blend / 発光 / Dissolve 等で共有解釈する表現、および SDF の勾配から法線方向を導出して FakeLight や UV Distortion 等に利用する案（特殊な出現・消滅 2 時刻パッキングは一般向け優先対象外 `:判定できない`）
+
+### 3.5 配布・ドキュメント・検証（U1, U2, U3）
+
+- **4 系統配布整備**：GitHub（UPM / Releases `.unitypackage`）、VCC（GitHub Pages 等での VPM インデックス公開）、BOOTH、Unity Asset Store 向けのパッケージング。
+- **Web ドキュメント基盤による日英ドキュメントと移行ガイド（形式未確定・構想段階）**：現行の単一 `DOCUMENTATION.md` 形式は廃止し、専用 Web ドキュメントサイト（ホスティング基盤・サイト構成は未確定）を視野に入れた体系的な日英ドキュメント、導入先別ガイド、逆引きレシピ、新旧プロパティ対応表および旧 `.unitypackage` 内ベイク資産の更新前保護手順を含む v1→v2 移行ガイドを整備する。
+- **自動テスト・HDR ピクセル一致検査・ゴーグル無し検証環境での確認**：`Assets/Tests/` での移行・再ベイク・複数選択等の自動テスト、変換前後ピクセル一致検査ツール（トーンマップ前 HDR float RGBA・非有限値検出）による描画一致検証、Unity `2022.3` / `6000.0` / `6000.3` / `6000.6` での通常動作確認と `6000.7` 以降の Experimental CoreCLR Desktop Player 先行確認、および物理 VR ヘッドセットを用いない検証環境（XR Mock HMD Single-Pass Instanced モード・VRChat デスクトップ／SDK ビルド検査）でのステレオ描画・ベイク後 GPU 負荷検証。
 
 ## 作らないと決めたもの
 
-- **VFXGraph（`UniVFXGraph`）対応**：設計・運用の相性が悪いため v2.0.0 で撤去する（v1 利用者は旧タグ固定で継続利用）。
+- **VFXGraph（`UniVFXGraph`）対応**：設計・保守の相性が悪いため v2.0.0 で撤去する（v1 利用者は旧タグ固定で継続利用）。
+- **Quest アバター向け VRChat SDK Mobile マテリアルへの単一テクスチャベイク出力**：独立ツール規模になるため v2.0.0 本体の範囲には含めず、v2.1 以降の別枠検討とする。
+- **VAT（Vertex Animation Texture）・オプティカルフロー（Motion Vector マップ）補間**：外部 DCC での専用マップ書き出しが前提となるため v2.0.0 の対象外とし、v2.1 以降の保留候補とする（通常の前後フレーム／スライス間の重みブレンド補間は v2.0.0 の 3.4 に含む）。
