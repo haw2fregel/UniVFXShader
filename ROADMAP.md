@@ -13,12 +13,12 @@
 ### Phase 0: 準備と設計土台の整備 :完了
 
 - [x] `v2.0.0` ブランチ作成と AI 作業用テンプレートの取り込み
-- [x] `DESIGN.md`・`docs/features.md`・判断記録（`docs/decisions/0001`〜`0008`）・実装／テスト規約の整備
+- [x] `DESIGN.md`・`docs/features.md`・判断記録（`docs/decisions/0001`〜`0009`）・実装／テスト規約の整備
 
 ### Phase 1: 純 HLSL 単一正本化・VRChat 土台・CustomData 拡張・識別子刷新
 
 - [ ] VFXGraph（`UniVFXGraph`）撤去と `package.json` の `com.unity.shadergraph` 依存撤去
-- [ ] コンパイル時条件と実行時条件を区別した HLSL 単一正本マクロ境界、第 2 UV（`Mesh.uv2`）と衝突しない頂点入力（Vertex Streams）割り当てと入力元マトリクス一覧表、環境別の動的入力（Particle CustomData 同期・事前確保 `Vector4` プロパティへの MPB 入力［複数マテリアル既存 MPB との共存・無効化復元を含む］・Animation 駆動用 Mesh CustomData 注入［既存 `additionalVertexStreams` 共存・復元を含む］・`ParticleSystem` 同期再生対応の `SingleParticle`［`Transform Simulate` / `Mesh Simulate`（`isReadable`・共有メッシュ非破壊分離） / `GPU Simulate`（3D 限定 Vertex Billboard / Stretched Billboard・Vertex Animation との順序・`Renderer.localBounds` 保証）の 3 方式、親停止種別と巻き戻しシード再現性］および共通の `SetValue` / `Awake` RandomValue / `Transform.position`・`Velocity`［座標系・単位・シーク／ゼロ速度］入力、VRChat PC アバター／ワールドの実行可能経路整理）、GPU Instancing / Procedural Instancing / SPS-I の共通設計と新旧識別子対応表確定
+- [ ] コンパイル時条件と実行時条件を区別した HLSL 単一正本マクロ境界、第 2 UV（`Mesh.uv2`）と衝突しない頂点入力（Vertex Streams）割り当てと入力元マトリクス一覧表、環境別の動的入力（Particle CustomData 同期・事前確保 `Vector4` プロパティへの MPB 入力［複数マテリアル既存 MPB との共存・無効化復元を含む］・Animation 駆動用 Mesh CustomData 注入［既存 `additionalVertexStreams` 共存・復元を含む］・`ParticleSystem` 同期再生対応の `SingleParticle`［`Transform Simulate` / `Mesh Simulate`（`isReadable`・Player 不可時案内や別方式切替・共有メッシュ非破壊分離） / `GPU Simulate`（3D 限定 Vertex Billboard / Stretched Billboard・Vertex Animation との順序・`Renderer.localBounds` 保証）の 3 方式、各方式の CustomData 経路と SRP Batcher 維持条件、親停止種別と同一再生中乱数再利用／新規再生再抽選境界］および共通の `SetValue` / `Awake` RandomValue / `Transform.position`・`Velocity`［座標系・単位・時計基準・初回／停止後履歴・シーク／ゼロ速度］入力、VRChat PC アバター／ワールドの実行可能経路整理）、GPU Instancing / Procedural Instancing / SPS-I の共通設計と新旧識別子対応表確定
 - [ ] 全 8 シェーダーの純 HLSL 化と既存 HLSL 計算モジュールの関数化リファクタ（旧 `.shadergraph` 6 種の削除前 v1.1.1 既定値スナップショット抽出・`.meta` GUID 引き継ぎ・旧ローカル `fileID`／Variant 境界復元仕様の確定、URP 4 種への `PackageRequirements` 指定、コンパイル時間・サンプラー枠に関わるバリアント整理）
 - [ ] 数値安全性と基本品質の改善（0 除算・`NaN`・モバイル未定義動作の排除、定数精度・接空間符号修正、全色プロパティの `[HDR]` 統一、Canvas 非 Polar 途中原点 BendUV の分岐・ベイク最適化解決、BRP 変形後座標・Gradation Repeat・FakeLight 初期挙動統一、および FakeLight 点光源の `Bounds` 基準廃止→`Origin`［Object 原点／外部入力の個別成分スロット］＋`Offset` 統一）
 
