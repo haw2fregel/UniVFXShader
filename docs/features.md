@@ -25,7 +25,7 @@
 
 ## 2. 前提（誰が、どう使うか）
 
-- **U1 :中心** VRChat / Unity の制作者が、手持ち素材またはプリセットと簡易素材生成からエフェクトを作成し、環境に応じた動的入力（Particle CustomData、一般 Unity の Animation 用 CustomData コンポーネント、VRChat の Animator 保護プロパティ／Udon 等）と Material Inspector で見た目と動きを調整したうえで、通常の仕上げ手順として専用シェーダーへベイクして軽量化する。
+- **U1 :中心** VRChat / Unity の制作者が、手持ち素材またはプリセットと簡易素材生成からエフェクトを作成し、環境に応じた動的入力（Particle CustomData、一般 Unity の外部入力コンポーネント群［Particle 同期 / MPB / Mesh 注入 / `SingleParticle`］、VRChat の Animator 保護プロパティ／Udon 等）と Material Inspector で見た目と動きを調整したうえで、通常の仕上げ手順として専用シェーダーへベイクして軽量化する。
 - **U2** v1 利用者が、既存の汎用マテリアル・専用ベイク済みマテリアルを v2.0.0 へ一括移行・再ベイクする。
 - **U3** 利用者や外部自動化ツールが、C# Editor Public API 経由でマテリアル設定・ベイク・復帰・未ベイク検出・変換前後の描画一致検査・Vertex Streams 診断をバッチ処理する。
 
@@ -34,10 +34,16 @@
 ### 3.1 シェーダー基盤・CustomData 供給・描画環境（U1）
 
 - **純 HLSL 単一正本ベースの 8 シェーダー構成**：URP 4 種（Transparent / Opaque / Cutout / Canvas）と Built-in RP 4 種（BRPTransparent / BRPOpaque / BRPCutout / BRPCanvas）を `com.unity.shadergraph` 非依存の純 HLSL で提供し、汎用シェーダーと専用ベイクシェーダーが同一の `.hlsl` 計算ロジックを共有する単一正本構造とする。URP 用には `PackageRequirements` を指定し、Built-in RP 環境でもエラーなく共存させる。
-- **横断 CustomData 入力と環境別の動的供給経路**：Particle CustomData / Time / TimeMap / AudioLink を統一した選択口から各パラメータへ渡せる構造とする。一般 Unity 開発では、uGUI 用の `UniVFXSetupCanvasUV`（親 `Canvas.additionalShaderChannels` の該当ビット有効化・既存ビット保持を含む）に加えて、**主に Animator / `AnimationClip` / Timeline から値を動かして渡すための `MeshRenderer` 用 CustomData コンポーネント** をランタイムに提供する（`TrailRenderer` 等へのシェーダー側プロパティ＋`MaterialPropertyBlock` 受け口は構想段階）。独自ランタイムスクリプトが制限される VRChat では、PC アバターは Particle 入力またはベイク保護プロパティの Animator 駆動、ワールドは Particle / Animator / Udon 等の実行可能経路を案内する。
+- **横断 CustomData / 外部入力とランタイム制御コンポーネント群**：Particle CustomData / 事前確保した外部入力用 `Vector4` プロパティ（MPB・専用ベイク時は未使用枠を除去）/ Time / TimeMap / AudioLink を統一した選択口から各パラメータへ渡せる構造とする。一般 Unity 開発では、uGUI 用の `UniVFXSetupCanvasUV`（親 `Canvas.additionalShaderChannels` の該当ビット有効化・既存ビット保持を含む）に加えて、共通入力機能（`SetValue`・起動時 `RandomValue` 生成・`Transform.position` / 移動速度 `Velocity` 流し込み）を備えた以下 4 種のランタイムコンポーネントを提供する。
+  1. **Particle CustomData 同期**：`ParticleSystem.customData` モジュールへ外部値や `Transform.position` を流し込む。
+  2. **MPB 外部プロパティ入力**：事前確保した外部入力用 `Vector4` プロパティ枠へ `MaterialPropertyBlock` で入力し、`TrailRenderer` / `LineRenderer` / `SkinnedMeshRenderer` や頂点 CustomData 8 枠超過時の補助に対応する。
+  3. **Mesh CustomData 注入（Animation / スクリプト駆動）**：Animator / Timeline / `SetValue` 等から `MeshRenderer` へ頂点ストリームを注入し SRP Batcher を維持する。
+  4. **`SingleParticle`（`ParticleSystem` 同期再生の単体メッシュ駆動）**：「1 粒だけの `ParticleSystem`」を作らずに単体メッシュを駆動できるよう、親等の `ParticleSystem` と再生・停止・時刻スクラブを同期（単体再生も可）し、寿命管理・乱数・カーブ評価・時刻同期を共通化したうえで、反映方式を `Transform Simulate`（Transform 操作可の第一候補）・`Mesh Simulate`（Transform 維持の低頂点メッシュ向け、CPU 頂点編集で SRP Batcher 維持）・`GPU Simulate`（Transform 維持の高頂点メッシュ／VR SPS-I・複数カメラ Billboard 向け、シェーダー側 Vertex Billboard / Stretched Billboard 連動）の 3 種から選べるようにする（外部入力スロット本数・推奨頂点数基準・描画専用子 Transform 指定・内部コンポーネント境界は設計時に確定）。
+  独自ランタイムスクリプトが制限される VRChat では、PC アバターは Particle 入力またはベイク保護プロパティの Animator 駆動、ワールドは Particle / Animator / Udon（MPB 外部入力枠または保護プロパティ）等の実行可能経路を案内する。
 - **VRChat（Single-Pass Instanced Stereo）対応**：汎用・専用双方での SPS-I 対応（PC アバターおよび PC／Quest ワールド対象。Quest アバターは SDK Mobile シェーダー制限のため対象外）、`SoftParticle` / `ScreenPosition` UV の両目ステレオ補正、専用版の `multi_compile_instancing`・Fog 対応。
 - **GPU Instancing・バッチングと第 2 UV 共存の頂点入力整理**：通常の `multi_compile_instancing`、Particle System（Mesh）の Procedural Instancing、URP SRP Batcher 互換（および `additionalVertexStreams` 使用時の通常 Instancing / Dynamic Batching 併用制限の切り分け）、uGUI Canvas バッチングへの対応と、3D メッシュの第 2 UV（`Mesh.uv2`）と CustomData が頂点チャンネルを取り合わない共通 Vertex Streams 設計。
-- **計算モジュールの関数リファクタ・数値安全性・基本品質統一**：Shader Graph 制約だったマクロ全文重複を型付き HLSL 関数へ整理し、0 除算・`NaN` / `Inf`（Bloom 黒潰れ防止）・モバイル GPU 未定義動作（逆順 `smoothstep` 等）・円周率等の定数精度・接空間符号を修正する（既存表現の見た目バランスに関わる式はオプション切替等で互換に配慮）。あわせて全色プロパティの `[HDR]` 指定統一（Linear 色空間整合）、Canvas 非 Polar 途中原点 BendUV の解決（端原点 0 / 1 の頂点計算の軽さを維持する分岐およびベイク時最適化）、Built-in RP の頂点変形後 Fresnel / SoftParticle 座標整合、Gradation Repeat・未指定 FakeLight テクスチャの汎用／専用挙動一致、過剰なキーワード順列の廃止を行う（汎用版自体の不要負荷削減の優先度は設計時に整理）。
+- **計算モジュールの関数リファクタ・数値安全性・基本品質統一**：Shader Graph 制約だったマクロ全文重複を型付き HLSL 関数へ整理し、0 除算・`NaN` / `Inf`（Bloom 黒潰れ防止）・モバイル GPU 未定義動作（逆順 `smoothstep` 等）・円周率等の定数精度・接空間符号を修正する（既存表現の見た目バランスに関わる式はオプション切替等で互換に配慮）。あわせて全色プロパティの `[HDR]` 指定統一（Linear 色空間整合）、Canvas 非 Polar 途中原点 BendUV の解決（端原点 0 / 1 の頂点計算の軽さを維持する分岐およびベイク時最適化）、Built-in RP の頂点変形後 Fresnel / SoftParticle 座標整合、Gradation Repeat・未指定 FakeLight テクスチャの汎用／専用挙動一致、FakeLight 点光源の `Bounds` 基準廃止と `Origin`（オブジェクト原点または CustomData / MPB の個別成分スロット指定）＋ `Offset`（`FakeLightParam.xyz`）への統一、過剰なキーワード順列の廃止を行う（汎用版自体の不要負荷削減の優先度は設計時に整理）。
+- **Vertex Billboard / Stretched Billboard（3D シェーダー頂点段階）**：`MeshRenderer` 等の単体メッシュでも VR 両目ステレオ（SPS-I）や複数カメラで破綻せずカメラ正面向きおよび移動速度ベクトル（`Velocity`）方向への伸縮を行える頂点変形オプション（`SingleParticle` の `GPU Simulate` モードや外部入力コンポーネントからの `Velocity` 入力と連動し、未使用時は専用ベイクで完全除去する）。
 
 ### 3.2 専用シェーダー変換・一括管理・一致検査・公開 API（U1, U2, U3）
 

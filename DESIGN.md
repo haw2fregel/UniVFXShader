@@ -23,7 +23,7 @@ UniVFXShader は、高度な VFX 表現を手軽に作れる Unity 向けの多�
 - **専用シェーダーへのベイクを標準前提とする（Bake-First）**：汎用シェーダーをそのまま本番で使い続ける利用は想定せず、仕上げに専用シェーダーへベイクすることを通常の手順とする（経緯: [0005](docs/decisions/0005-bake-first-and-customdata-workflow.md)）。機能の採否は汎用シェーダーの負荷ではなく **ベイク後の専用シェーダーの負荷** で判断し、汎用側の制約はエディタ制作時の動作・コンパイル時間・1 シェーダーあたりのテクスチャ／サンプラー上限の成立に置く。
 - **HLSL 単一正本（Single Source HLSL）で汎用版とベイク版を構成する**：シェーダーの処理順序と計算式は `Runtime/Shader/HLSL/` の `.hlsl` 1 箇所のみを正本とし、Editor の C# 側に計算式を文字列として二重実装しない（経緯: [0006](docs/decisions/0006-single-source-hlsl-and-bake-specialization.md)）。汎用版と専用ベイク版が同一の HLSL ロジックを通る構造にし、オフスクリーン描画を比較するピクセル一致検査ツールで描画一致を機械的に検証する。
 - **一方向の処理パイプラインと非入れ子のテクスチャ構造を維持する**：既存の機能構成・処理順序・操作感を維持したまま改修する。表現拡張は既存の処理順序と一方向の依存関係に収まる機能を対象とし、後段の計算結果を前段へ戻す循環配線や任意の機能ノード接続は持ち込まない。また、数値オプション（回転・タイリング・スクロール等）は各 Texture に持たせられる一方、テクスチャ自体を抱える機能（Mask や Distortion）を各 Texture の内部に入れ子では持たせず、共有枠（Mask は 2 枠、Distortion は 1 枠）を参照する構造に保つ。
-- **Animation 等からの動的制御は CustomData 入力へ集約する**：実行時に動かすパラメータはマテリアルプロパティへの直接アニメーション（`material.*` 駆動による `MaterialPropertyBlock` 化やベイク定数化の阻害）ではなく、主に Animation（Animator / `AnimationClip` / Timeline）から扱うための CustomData コンポーネントや Particle CustomData / uGUI `UniVFXSetupCanvasUV` / Time / TimeMap / AudioLink から統一した選択口へ渡す運用を基本とし、固定値の定数ベイク効果とバッチング効率を最大化する。
+- **Animation 等からの動的制御は CustomData / 外部入力スロットへ集約する**：実行時に動かすパラメータはマテリアルプロパティへの直接アニメーション（`material.*` 駆動による個別プロパティの `MaterialPropertyBlock` 化やベイク定数化の阻害）ではなく、Particle CustomData / 事前確保した外部入力用 `Vector4` プロパティ（MPB）/ uGUI `UniVFXSetupCanvasUV` / Time / TimeMap / AudioLink から統一した選択口へ渡す運用を基本とする（経緯: [0005](docs/decisions/0005-bake-first-and-customdata-workflow.md)・[0007](docs/decisions/0007-external-input-components-and-fakelight-origin.md)）。固定値の定数ベイク効果とバッチング効率を最大化する。
 - **Material Inspector で制作を完結させる**：既存機能の操作性向上を機能追加と並ぶ柱とし、特殊な外部素材制作工程を前提にせず、素材の準備・簡易生成・チャンネル確認・プレビュー・最適化ベイクまでを Material Inspector 中心に完結できるようにする。Editor 拡張は Unity の非公開（`internal`）API に依存せず公開 API の上で構築する。
 - **パッケージ本体と利用者生成物・開発資産を分離する**：`Assets/UniVFX/` はそのまま配布対象ルートとなるため、専用ベイクシェーダーの出力先や開発用テストコードをパッケージフォルダ内に混在させない。
 
@@ -60,7 +60,7 @@ UniVFXShader は、高度な VFX 表現を手軽に作れる Unity 向けの多�
 
 現行 `UniVFX.hlsl` / `UniVFXCanvas.hlsl` の処理順序を基準とし、Shader Graph の Custom Function 制約でマクロ全文展開になっていた各機能モジュールを型付きの HLSL 関数へ整理する。コードの有無を決めるコンパイル時条件（`#if UNIVFX_COMPILE_*`：汎用版では有効またはキーワード、ベイク時のみ確定 OFF を `0` にして除去）と、残ったコードを実行する実行時条件（uniform トグルやベイク保護フラグ、ベイク確定 ON 時は `true`）を区別し、入力値取得・テクスチャサンプリングを薄いマクロ境界越しに記述することで汎用コンパイルとベイク時特殊化の双方に共用する。
 
-1. **頂点段階**：CustomData / Vertex Streams の展開 → UV 回転・Flipbook → 基本 UV 配列初期化 →（UV Bend 無効時）各機能の UV Transform → Vertex Animation（頂点変位）
+1. **頂点段階**：CustomData / 外部入力 / Vertex Streams の展開 → UV 回転・Flipbook → 基本 UV 配列初期化 →（UV Bend 無効時）各機能の UV Transform → Vertex Animation（頂点変位）・Vertex Billboard / Stretched Billboard（GPU Simulate 連動を含む）
 2. **フラグメント前段（座標・マスク準備）**：CustomData 展開 →（UV Bend 有効時）BendUV と各 UV Transform → Mask Texture（Mask 1 / Mask 2）サンプリング → SurfaceFade 計算 → UV Distortion（1 枠） / FlowMap 変位 → Parallax Mapping
 3. **フラグメント後段（色・Alpha 合成）**：Main Texture（および個別着色）→ Blend Texture → GradationColor → FakeLight / Lighting → Dissolve → 最終着色（GradationMap / HSV Shift）→ SurfaceFade / Dither Fade 適用 → FaceColor → Premultiply Alpha（`_ColorMultiplAlpha`）（背景屈折の組み込み位置・パス構成は Phase 3 設計時に確定）
 
@@ -69,7 +69,13 @@ UniVFXShader は、高度な VFX 表現を手軽に作れる Unity 向けの多�
 - **VRChat SPS-I 対応**：汎用・専用の全対象シェーダーに Single-Pass Instanced Stereo マクロを組み込み、`SoftParticle` や `ScreenPosition` UV を両目ステレオ描画で正しく補正する。
 - **GPU Instancing / Batching と環境・Renderer 別 CustomData 受け渡し**：
   - 通常の `multi_compile_instancing` と Particle System（Mesh）の Procedural Instancing を区別して対応し、URP では `MeshRenderer` の SRP Batcher 互換（`CBUFFER_START(UnityPerMaterial)` の全パス一致）を維持する。なお `MeshRenderer.additionalVertexStreams` を使用する構成では Unity の仕様上、通常の GPU Instancing / Dynamic Batching との併用制限があるため、通常 Instancing を使う構成と追加頂点ストリーム構成の保証範囲を区別する。
-  - CustomData の供給経路は環境制約と Renderer 特性に合わせ、3D メッシュの第 2 UV（`Mesh.uv2`）と頂点チャンネルが衝突しないよう共通設計する。一般 Unity 開発では Particle Custom Vertex Streams、uGUI Canvas の `UniVFXSetupCanvasUV`（`ModifyMesh`＋親 `Canvas.additionalShaderChannels` の該当ビット有効化・既存ビット保持）、および `MeshRenderer` 用 CustomData コンポーネントを用いる（`additionalVertexStreams` を持たない `TrailRenderer` 等へのシェーダー側プロパティ＋`MaterialPropertyBlock` 受け口は Phase 1 で確定）。独自ランタイムスクリプトが制限される VRChat では、PC アバターは Particle 入力またはベイク保護プロパティの Animator 駆動、ワールドは Particle / Animator / Udon 等を用いる。
+  - CustomData / 外部入力の供給経路は環境制約と Renderer 特性に合わせ、3D メッシュの第 2 UV（`Mesh.uv2`）と頂点チャンネルが衝突しないよう共通設計する（経緯: [0007](docs/decisions/0007-external-input-components-and-fakelight-origin.md)）。一般 Unity 開発では uGUI Canvas の `UniVFXSetupCanvasUV`（`ModifyMesh`＋親 `Canvas.additionalShaderChannels` の該当ビット有効化・既存ビット保持）に加え、共通の入力機能（`SetValue`・起動時 `RandomValue` 生成・`Transform.position` / 移動速度 `Velocity` 流し込み）を備える以下 4 種のランタイムコンポーネントを提供する。
+    1. **Particle CustomData 同期**：`ParticleSystem.customData` モジュールへ外部値や `Transform.position` を流し込む。
+    2. **MPB 外部プロパティ入力**：シェーダー側に事前確保した複数本の外部入力用 `Vector4` プロパティ枠（専用ベイク時は未使用枠を除去）へ `MaterialPropertyBlock` で入力し、マテリアルの入力元スロット指定と組み合わせて `TrailRenderer` / `LineRenderer` / `SkinnedMeshRenderer` や頂点 CustomData 8 枠超過時の補助に対応する。
+    3. **Mesh CustomData 注入（Animation / スクリプト駆動）**：Animator / Timeline / `SetValue` 等から `MeshRenderer` へ `additionalVertexStreams` で頂点ストリームを注入し SRP Batcher を維持する。
+    4. **`SingleParticle`（`ParticleSystem` 同期再生の単体メッシュ駆動）**：親等の `ParticleSystem` と再生・停止・時刻スクラブを同期（単体再生も可）し、寿命管理・乱数・カーブ評価・時刻同期を共通化したうえで、反映方式を **`Transform Simulate`（描画対象 Transform を操作できる場合の第一候補）・`Mesh Simulate`（Transform 維持の低頂点メッシュ向け・CPU 頂点編集で SRP Batcher 維持）・`GPU Simulate`（Transform 維持の高頂点メッシュ／VR SPS-I・複数カメラ Billboard 向け・シェーダー側 Vertex Billboard / Stretched Billboard 連動）** の 3 種から選択する。
+  - 独自ランタイムスクリプトが制限される VRChat では、PC アバターは Particle 入力またはベイク保護プロパティの Animator 駆動、ワールドは Particle / Animator / Udon（MPB 外部入力スロットまたは保護プロパティ）等を用いる。
+  - **`FakeLight`（Point）の基準点統一**：Built-in RP に `unity_RendererBounds` が存在せず URP でも Bounds 参照により Particle バッチ分断と光源揺れが起きるため、`Bounds` 基準を廃止する。Point Light は **`Origin`（オブジェクト原点 または CustomData / MPB の個別成分スロット指定）＋ `Offset`（`FakeLightParam.xyz`）** に統一し、Particle 等では同期コンポーネントから `Transform.position` を流し込めるようにする。
 - **色空間・数値安全性（NaN / 0 除算防止）と精度統一**：全色プロパティに `[HDR]` 属性を統一指定し、Linear 色空間での `ColorField(hdr: true)` やスクリプト設定時のガンマ二重変換を防ぐ。全計算モジュールで 0 除算・ゼロ長 `normalize`・`pow` 負底／0 底・逆順や同値の `smoothstep`（モバイル GPU での未定義動作）・HDR 色シフト時の外挿／負値による `NaN` / `Inf`（Bloom 黒潰れの原因）を防ぎ、円周率等の定数精度や接空間 `tangent.w` 符号を正しく扱う。既存マテリアルの見た目バランスに直結する固有カーブ式（Dissolve 閾値等）は勝手に別式へ置き換えず、オプション切替または実機比較で判断する。
 - **バリアント・サンプラー枠整理と計算最適化**：過剰な `KEYWORD_PERMUTATION` 等を整理し、Mask 2 枠化や新規テクスチャ機能を含めても 1 シェーダーあたりのテクスチャ・サンプラー上限とコンパイル時間に収まるよう構成する（汎用シェーダー自体の不要負荷削減をどこまで優先するかは Phase 1 設計時に整理する）。Canvas 非 Polar の途中原点 BendUV は、端原点（0 / 1）の頂点計算の軽さを維持しつつ分岐およびベイク時の定数判定で途中原点の不一致を解消する。
 
@@ -94,7 +100,7 @@ UniVFXShader は、高度な VFX 表現を手軽に作れる Unity 向けの多�
 | パス | 役割と境界 |
 | --- | --- |
 | `Assets/UniVFX/Runtime/Shader/` | 純 HLSL 8 シェーダー（`.shader`）と、汎用・専用ベイク双方の唯一の計算正本となる機能別モジュール（`HLSL/*.hlsl`）。パッケージ外アセットへ依存しない |
-| `Assets/UniVFX/Runtime/Script/` | ランタイム補助コンポーネント（`UniVFX.asmdef`：uGUI 用の `UniVFXSetupCanvasUV`、および主に Animation から `MeshRenderer` 等の非 Particle オブジェクトへ CustomData を渡す供給コンポーネント）。Mono / IL2CPP / CoreCLR で動作する最小限の標準 Unity API のみを使用する |
+| `Assets/UniVFX/Runtime/Script/` | ランタイム補助コンポーネント（`UniVFX.asmdef`：uGUI 用の `UniVFXSetupCanvasUV`、および Particle CustomData 同期・MPB 外部プロパティ入力・Mesh CustomData 注入・`ParticleSystem` 同期再生の単体メッシュ駆動 `SingleParticle`）。Mono / IL2CPP / CoreCLR で動作する最小限の標準 Unity API のみを使用する |
 | `Assets/UniVFX/Editor/Script/` | 機能別プロパティ・入力宣言スキーマ、Material Inspector GUI（IMGUI / `ShaderGUI`・Unity 公開 API ベース）、`#define` 束縛＋正本 HLSL インライン展開による専用シェーダー生成器、未ベイク検出・一括移行・再ベイク管理、ピクセル一致検査、Texture Picker・簡易素材生成、および C# Editor Public API（`UniVFXEditor.asmdef`） |
 | `Assets/UniVFX/Samples~/` | URP / Built-in RP 向けサンプルとスターターアセット |
 | `Assets/UniVFXGenerated/` | 利用者環境および開発環境での専用ベイクシェーダー既定出力先（リポジトリの配布パッケージ外） |
