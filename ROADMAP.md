@@ -27,7 +27,7 @@
 - [ ] C# 側の数式文字列二重管理を廃止し、宣言スキーマ＋`#define` 束縛（Renderer 供給入力・仮想ストリーム窓の使用中 `TEXCOORD` 位置維持・使用中 MPB 予約枠の自動保持・ベイク保護対象・親子 Material Variant 合算ベイクの保持を含む）＋正本 HLSL インライン展開による自己完結 `.shader` ベイク生成器へ刷新（`Assets/UniVFXGenerated` 既定出力・同一 Variant ツリー一単位での GUID 保全再ベイク／復帰と無関係参照の上書き防止・正本 HLSL 内容ハッシュによる再ベイク検出・未ベイク検出・未使用テクスチャクリア）
 - [ ] 変換前後の HDR ピクセル一致検査ツール（線形 float RGBA・非有限値検出）の整備
 - [ ] `Surface Type` 切替（非対応区画の非表示・プロパティ引き継ぎ）・複数マテリアル選択編集・Material Variant 対応と Inspector 共通整理
-- [ ] v1→v2 一括移行・再ベイクツール（旧 `.shadergraph` の v1.1.1 既定値スナップショット表による `m_Shader` / `m_Parent` 復元・実親 `.mat` を持つ Material Variant の上書き境界維持・旧 `_TimeSpeed` 一組移行・旧 `FakeLight` Point の `Origin = Object` 初期化と位置ずれプレビュー警告・専用ベイク済みマテリアル・一括ベイク対応）と Particle（本体 `SetActiveVertexStreams`／Trails `SetActiveTrailVertexStreams` 自動同期・一括診断）／Trail／Canvas チャンネル自動診断・修復
+- [ ] v1→v2 一括移行・再ベイクツール（旧 `.shadergraph` の v1.1.1 既定値スナップショット表による `m_Shader` / `m_Parent` 復元・実親 `.mat` を持つ Material Variant の上書き境界維持・旧 `_TimeSpeed` 一組移行・旧物理番号から論理 ID 移行時の参照 `ParticleSystemRenderer` 並び走査と不一致時プレビュー保留・旧 `FakeLight` Point の `Origin = Object` 初期化と位置ずれプレビュー警告・専用ベイク済みマテリアル・一括ベイク対応）と Particle（本体 `SetActiveVertexStreams`／Trails `SetActiveTrailVertexStreams` 自動同期・GPU Instancing 同一 Shader 共有エラー／本体・Trails 混在／元 Mesh UV・補間枠上限／`AnimFrame` 直結 `Tiles != 1×1` の一括診断）／Trail／Canvas チャンネル自動診断・修復
 - [ ] C# Editor Public API・プロパティ名定数公開、VRChat アバター向け等のメッシュ（`Pivot`・静的 CustomData・拡張 `Mesh.bounds` 焼き込み・分割済みベースメッシュ生成）／`AnimationClip` ベイク補助、Texture Picker（`None` 空解除・Array Slice 選択）、Canvas 対応 UV Editor、公開 API ベースの自前 TimeMap 4 カーブエディタ、簡易素材生成と可視化強化
 
 ### Phase 3: 表現拡張・省メモリ最適化（ベイク後負荷基準）
