@@ -18,7 +18,7 @@
   2. **MPB 外部プロパティ入力コンポーネント**：シェーダー側に事前確保した複数本の外部入力用 `Vector4` プロパティ枠へ `MaterialPropertyBlock` で入力し、マテリアルの入力元スロット指定と組み合わせて `TrailRenderer` / `LineRenderer` / `SkinnedMeshRenderer` および頂点 CustomData 8 枠超過時の補助に対応する。なお、MPB を使用する Renderer は Unity の仕様上 URP の SRP Batcher 対象外となるため、MPB 非併用構成と併用構成でバッチング保証範囲を区別する。
   3. **Mesh CustomData 注入コンポーネント（Animation / スクリプト駆動）**：Animator / Timeline / `SetValue` 等から `MeshRenderer` へ `additionalVertexStreams` で頂点ストリームを注入し SRP Batcher を維持する（既存 `additionalVertexStreams` がある場合の共存／見送り・無効化時復元は Phase 1 で確定する）。
   4. **`SingleParticle` コンポーネント（`ParticleSystem` 同期再生の単体メッシュ駆動）**：親等の `ParticleSystem` と再生・停止・時刻スクラブを同期（単体再生も可）し、寿命カーブ・ランダム・サイズ・回転・移動方向ストレッチ・CustomData を単体メッシュへ反映する（反映方式の 3 方式分離は [0009](0009-single-particle-simulation-modes.md) で定義する）。
-- **MPB 外部入力用予約枠のベイク自動保持**：専用シェーダーへベイクする際、使用中の予約枠（親子 Material Variant の合算参照、およびベイク保護された入力元セレクタが実行時に選択し得る枠を含む）は手動の保護指定なしで動的に保持し、どこからも参照されない未使用枠のみを除去する。
+- **MPB 外部入力用予約枠のベイク自動保持**：専用シェーダーへベイクする際、使用中の予約枠（親子 Material Variant の合算参照を含む。なお入力元セレクタ自体はベイク時に確定し実行時切替・ベイク保護の対象外とする）は手動の保護指定なしで動的に保持し、どこからも参照されない未使用枠のみを除去する。
 - **VRChat 環境での適用境界**：独自ランタイムスクリプトが禁止される VRChat PC アバターでは上記 4 コンポーネントは使用できないため、標準 Particle Custom Vertex Streams またはベイク保護プロパティ／予約枠の Animator 直接駆動を案内し、Udon が利用できる VRChat ワールドとは経路を区別する。
 
 ## 採用しなかった案

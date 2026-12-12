@@ -4,13 +4,13 @@ UniVFXShader 本体の開発・動作確認・配布ビルドに関する手順�
 
 ## 開発・検証対象環境
 
-パッケージ本体は `Assets/UniVFX/`（マニフェスト: `Assets/UniVFX/package.json`、最低対応 `"unity": "2022.3"`）に配置し、単一パッケージで以下の環境を対象とします（経緯: [0004](decisions/0004-target-environments-and-distribution.md)）。
+パッケージ本体は `Assets/UniVFX/`（マニフェスト: `Assets/UniVFX/package.json`、最低対応 `"unity": "2022.3", "unityRelease": "22f1"`）に配置し、単一パッケージで以下の環境を対象とします（経緯: [0004](decisions/0004-target-environments-and-distribution.md)・[0010](decisions/0010-particle-standard-streams-and-virtual-window.md)）。
 
 | 区分 | 対象バージョン | 確認対象パイプライン・条件 |
 | --- | --- | --- |
-| **VRChat 現行正式版** | Unity `2022.3.22f1` | Built-in RP / Single-Pass Instanced Stereo（PC アバターおよび PC／Quest ワールドを描画対象。Quest アバターは SDK Mobile シェーダー制限のため対象外・SDK 制限確認のみ） |
+| **VRChat 現行正式版** | Unity `2022.3.22f1`（最低対応ライン） | Built-in RP / Single-Pass Instanced Stereo（PC アバターおよび PC／Quest ワールドを描画対象。Quest アバターは SDK Mobile シェーダー制限のため対象外・SDK 制限確認のみ） |
 | **VRChat Unity 6 SDK 版** | Unity `6000.0.67f1` | Built-in RP / Single-Pass Instanced Stereo（SDK 3.11 系、PC／Quest 区分は同上） |
-| **一般開発（LTS・現行版）** | Unity `2022.3` LTS / `6000.3` LTS / `6000.6` | URP / Built-in RP / uGUI Canvas |
+| **一般開発（LTS・現行版）** | Unity `2022.3.22f1` 以降 / `6000.3` LTS / `6000.6` | URP / Built-in RP / uGUI Canvas |
 | **将来ランタイム先行検証** | Unity `6000.7` 以降（対応モジュール提供版） | デスクトップ向け Experimental CoreCLR Desktop Player ビルドでのランタイムスクリプト動作確認 |
 
 ## パッケージ境界とディレクトリ規約
