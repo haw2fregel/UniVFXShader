@@ -5,6 +5,7 @@ on:
       - '.agents/tools/automation/**'
       - '.agents/tests/**'
       - '.agents/hooks.json'
+      - '.agents/lint.json'
       - '.agents/.claude-plugin/**'
       - '.claude/**'
       - '.claude-plugin/**'
@@ -15,6 +16,7 @@ on:
       - '.agents/tools/automation/**'
       - '.agents/tests/**'
       - '.agents/hooks.json'
+      - '.agents/lint.json'
       - '.agents/.claude-plugin/**'
       - '.claude/**'
       - '.claude-plugin/**'
@@ -36,4 +38,8 @@ jobs:
       - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: '10.0.x'
-      - run: dotnet test ./.agents/tests/Automation.Tests.csproj -c Release
+      - name: Run automation tests
+        run: >-
+          dotnet test ./.agents/tests/Automation.Tests.csproj -c Release
+          --logger "console;verbosity=normal"
+          --blame-hang-timeout 3m --blame-hang-dump-type none

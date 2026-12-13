@@ -11,6 +11,11 @@
     <MSBuildWarningsAsMessages>MSB3026</MSBuildWarningsAsMessages>
   </PropertyGroup>
 
+  <ItemGroup>
+    <Reference Include="Microsoft.CodeAnalysis" HintPath="$(MSBuildSDKsPath)/../Roslyn/bincore/Microsoft.CodeAnalysis.dll" />
+    <Reference Include="Microsoft.CodeAnalysis.CSharp" HintPath="$(MSBuildSDKsPath)/../Roslyn/bincore/Microsoft.CodeAnalysis.CSharp.dll" />
+  </ItemGroup>
+
   <Target Name="EmbedAutomationSourceManifest" BeforeTargets="GetAssemblyAttributes">
     <ItemGroup>
       <_AutomationManifestFiles Include="**\*.cs;**\*.csproj;**\*.props;**\*.targets" Exclude="bin\**;obj\**;**\bin\**;**\obj\**" />

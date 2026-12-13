@@ -1,0 +1,4 @@
+{
+  "csharp": [".agents/tools/automation", ".agents/tests", "Assets/UniVFX", "Assets/Tests"],
+  "unity": true
+}

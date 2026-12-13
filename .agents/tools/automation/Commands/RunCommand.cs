@@ -1,11 +1,11 @@
 using Automation.Context;
-using Automation.Lint;
+using Automation.Lint.Shared;
 using Automation.Rules;
 
 namespace Automation.Commands;
 
 /// <summary>
-/// 人間・AI・CI から直接タスクを指定して実行する入口（例: run lint [path...] / run context / run rules &lt;path...&gt;）。
+/// 人間・AI・CI から直接タスクを指定して実行する入口（例: run lint [path...] / run fix [path...] / run context / run rules &lt;path...&gt;）。
 /// 共通モジュール（Context / Rules / Lint）をイベント JSON なしで直接呼び出す。
 /// </summary>
 public static class RunCommand
@@ -24,7 +24,7 @@ public static class RunCommand
 
         if (args.Length == 0)
         {
-            stderr.WriteLine("[run] error: タスクを指定してください: lint [path...] | context | rules <path...>");
+            stderr.WriteLine("[run] error: タスクを指定してください: lint [path...] | fix [path...] | context | rules <path...>");
             return Program.ExitFailure;
         }
 
@@ -34,37 +34,19 @@ public static class RunCommand
         switch (task)
         {
             case "lint":
-                return RunLint(repoRoot, taskArgs, stdout);
+            case "fix":
+                return SharedLint.Run(repoRoot, taskArgs, fix: task == "fix", stdout, stderr);
 
             case "context":
-                return RunContext(repoRoot: repoRoot, stdout: stdout, stderr: stderr);
+                return RunContext(repoRoot, stdout, stderr);
 
             case "rules":
-                return RunRules(repoRoot: repoRoot, targetPaths: taskArgs, stdout: stdout, stderr: stderr);
+                return RunRules(repoRoot, targetPaths: taskArgs, stdout, stderr);
 
             default:
                 stderr.WriteLine($"[run] error: 未知のタスクです: {task}");
                 return Program.ExitFailure;
         }
-    }
-
-    private static int RunLint(string repoRoot, string[] targetPaths, TextWriter stdout)
-    {
-        IReadOnlyList<LintViolation> violations = targetPaths.Length == 0
-            ? LintRunner.RunFull(repoRoot)
-            : LintRunner.RunTargets(repoRoot, targetPaths);
-
-        if (violations.Count == 0)
-        {
-            return Program.ExitSuccess;
-        }
-
-        foreach (LintViolation violation in violations)
-        {
-            stdout.WriteLine(violation.FormatLine());
-        }
-
-        return Program.ExitFailure;
     }
 
     /// <summary>

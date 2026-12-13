@@ -2,6 +2,7 @@ using System.ComponentModel;
 using System.Diagnostics;
 using System.Reflection;
 using System.Text;
+using Automation.Lint.Shared;
 
 namespace Automation.Lint;
 
@@ -56,11 +57,25 @@ public static class LintRunner
             paths: relativePaths,
             invalidTargetViolations: null);
 
-        return EvaluateTargets(
+        List<LintViolation> violations = EvaluateTargets(
             targets: targets,
             rules: quickRules,
             recordErrorsAsViolations: false,
-            stderr: stderr);
+            stderr: stderr).ToList();
+
+        if (rules is null)
+        {
+            try
+            {
+                SharedLint.Inspect(repoRoot, targets, violations, full: false);
+            }
+            catch (Exception ex)
+            {
+                stderr?.WriteLine($"[lint] warn: {ex.Message}");
+            }
+        }
+
+        return violations;
     }
 
     /// <summary>
@@ -76,20 +91,7 @@ public static class LintRunner
             return Array.Empty<LintViolation>();
         }
 
-        List<LintViolation> violations = new List<LintViolation>();
-        IReadOnlyList<ILintRule> activeRules = rules ?? DiscoverRulesInternal(ruleErrors: violations, stderr: null);
-        List<LintTarget> targets = BuildTargetsFromPaths(
-            repoRoot: repoRoot,
-            paths: targetPaths,
-            invalidTargetViolations: violations);
-
-        violations.AddRange(EvaluateTargets(
-            targets: targets,
-            rules: activeRules,
-            recordErrorsAsViolations: true,
-            stderr: null));
-
-        return violations;
+        return RunManual(repoRoot, targetPaths, rules);
     }
 
     /// <summary>
@@ -104,19 +106,42 @@ public static class LintRunner
             return Array.Empty<LintViolation>();
         }
 
-        List<LintViolation> violations = new List<LintViolation>();
-        IReadOnlyList<ILintRule> activeRules = rules ?? DiscoverRulesInternal(ruleErrors: violations, stderr: null);
-        string normalizedRoot = Path.GetFullPath(repoRoot);
-        List<LintTarget> targets = CollectFullTargets(normalizedRoot);
+        return RunManual(repoRoot, Array.Empty<string>(), rules);
+    }
 
-        targets.Sort((left, right) => string.Compare(left.RelativePath, right.RelativePath, StringComparison.OrdinalIgnoreCase));
-        targets.Insert(0, new LintTarget(RepoRoot: normalizedRoot, RelativePath: ".", FullPath: normalizedRoot));
+    internal static IReadOnlyList<LintViolation> RunManual(
+        string repoRoot,
+        IReadOnlyList<string> paths,
+        IReadOnlyList<ILintRule>? rules = null,
+        string? projectPath = null,
+        TextWriter? fixes = null)
+    {
+        string root = Path.GetFullPath(repoRoot);
+        bool full = paths.Count == 0;
+        List<LintViolation> violations = new();
+        IReadOnlyList<ILintRule> activeRules = rules ?? DiscoverRulesInternal(ruleErrors: violations, stderr: null);
+        List<LintTarget> targets;
+        if (full)
+        {
+            targets = CollectFullTargets(root);
+            targets.Sort((left, right) => string.Compare(left.RelativePath, right.RelativePath, StringComparison.OrdinalIgnoreCase));
+            targets.Insert(0, new LintTarget(RepoRoot: root, RelativePath: ".", FullPath: root));
+        }
+        else
+        {
+            targets = BuildTargetsFromPaths(root, paths, violations);
+        }
 
         violations.AddRange(EvaluateTargets(
             targets: targets,
             rules: activeRules,
             recordErrorsAsViolations: true,
             stderr: null));
+
+        if (rules is null)
+        {
+            SharedLint.Inspect(root, targets, violations, full, projectPath, fixes);
+        }
 
         return violations;
     }
