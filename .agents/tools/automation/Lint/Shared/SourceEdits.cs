@@ -7,11 +7,11 @@ namespace Automation.Lint.Shared;
 /// </summary>
 internal sealed record SourceEdit(string FullPath, byte[] Original, string Replacement)
 {
-    internal static void Apply(IReadOnlyList<SourceEdit> edits)
+    internal static IReadOnlyList<string> Apply(IReadOnlyList<SourceEdit> edits)
     {
         if (edits.Count == 0)
         {
-            return;
+            return [];
         }
 
         foreach (SourceEdit edit in edits)
@@ -81,10 +81,21 @@ internal sealed record SourceEdit(string FullPath, byte[] Original, string Repla
             }
         }
 
+        // 全ファイルの置換が確定した後の退避ファイル削除失敗は、保存失敗と区別して呼び出し元へ返す。
+        var leftoverBackups = new List<string>();
         foreach (var file in files)
         {
-            File.Delete(file.Backup);
+            try
+            {
+                File.Delete(file.Backup);
+            }
+            catch (Exception cleanupError) when (cleanupError is IOException or UnauthorizedAccessException)
+            {
+                leftoverBackups.Add($"{file.Backup} ({cleanupError.Message})");
+            }
         }
+
+        return leftoverBackups;
     }
 
     private void VerifyContents(string path, byte[] expected)

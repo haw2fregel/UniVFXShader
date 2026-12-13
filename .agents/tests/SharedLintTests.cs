@@ -103,18 +103,86 @@ public sealed class SharedLintTests : IDisposable
         Assert.Equal(Unbraced, File.ReadAllText(path));
     }
 
-    [Fact]
-    public void FixStopsWhenAConditionalDirectiveSplitsTheBody()
+    [Theory]
+    [InlineData("class C { void M(bool ready) {\nif (ready)\n#if EDITOR\n    Draw();\n#else\n    Run();\n#endif\n} void Draw() {} void Run() {} }")]
+    [InlineData("class C { void M(bool a, bool b) {\nif (a)\n    if (b)\n        Draw();\n#if EDITOR\n    else\n        Run();\n#endif\n} void Draw() {} void Run() {} }")]
+    public void FixStopsWhenAConditionalDirectiveSplitsTheBody(string source)
     {
-        WriteUtf8(relativePath: ".agents/lint.json", content: CSharpConfig);
-        string first = WriteUtf8(relativePath: "src/First.cs", content: Unbraced);
-        const string source = "if (ready)\n#if EDITOR\n    Draw();\n#else\n    Run();\n#endif\n";
-        string second = WriteUtf8(relativePath: "src/Second.cs", content: source);
+        string first = WriteUtf8(relativePath: "src/First.cs", content: "class F { void M(bool ready) { " + Unbraced + "} void Send() {} }");
+        string second = WriteProject(source, defineConstants: "EDITOR");
 
         Run(Program.ExitFailure, "fix");
-
-        Assert.Equal(Unbraced, File.ReadAllText(first));
         Assert.Equal(source, File.ReadAllText(second));
+
+        Run(Program.ExitFailure, "fix", "--project", "Game.csproj");
+        Assert.Contains("if (ready) Send();", File.ReadAllText(first), StringComparison.Ordinal);
+        Assert.Equal(source, File.ReadAllText(second));
+    }
+
+    [Fact]
+    public void ProjectSymbolsAreUsedForStyleInspectionAndBraceFixes()
+    {
+        const string source = """
+            class EditorView
+            {
+                void Draw() { }
+                void OnGUI(bool open)
+                {
+            #if UNITY_EDITOR
+                    if (open) Draw();
+            #endif
+                }
+            }
+            """;
+        string path = WriteProject(source, defineConstants: "UNITY_EDITOR");
+        Assert.Empty(Run(Program.ExitSuccess, "lint"));
+
+        Assert.Contains("[CSharpBraces]", Run(Program.ExitFailure, "lint", "--project", "Game.csproj"), StringComparison.Ordinal);
+        Assert.Contains("src/Game.cs", Run(Program.ExitSuccess, "fix", "--project", "Game.csproj"), StringComparison.Ordinal);
+        Assert.Equal(
+            source.Replace("if (open) Draw();", "if (open) { Draw(); }").ReplaceLineEndings(" "),
+            File.ReadAllText(path).ReplaceLineEndings(" "),
+            ignoreAllWhiteSpace: true);
+        Assert.Empty(Run(Program.ExitSuccess, "lint", "--project", "Game.csproj"));
+    }
+
+    [Theory]
+    [InlineData("7.1", "Blend(1, 2, value);", "Match(1, false);")]
+    [InlineData("7.2", "Blend(start: 1, end: 2, value);", "Match(1, false);")]
+    [InlineData("9.0", "Blend(start: 1, end: 2, value);", "Match(1, false);")]
+    [InlineData("13.0", "Blend(start: 1, end: 2, value);", "Match(1, false);")]
+    [InlineData("14.0", "Blend(start: 1, end: 2, value);", "Match(count: 1, strict: false);")]
+    public void LanguageVersionControlsNonTrailingNamesAndExpressionTrees(
+        string langVersion,
+        string expectedLeadingBlend,
+        string expectedExpressionCall)
+    {
+        const string source = """
+            using System;
+            using System.Linq.Expressions;
+            class Sample
+            {
+                static bool Match(int count, bool strict) { return strict; }
+                static void Blend(int start, int end, int factor) { }
+                void Run(int value)
+                {
+                    Blend(1, 2, value);
+                    Blend(value, 1, 2);
+                    Expression<Func<bool>> query = () => Match(1, false);
+                    Func<bool> plain = () => Match(1, false);
+                }
+            }
+            """;
+        string path = WriteProject(source, langVersion: langVersion, includeExpressions: true);
+
+        Run(Program.ExitSuccess, "fix", "--project", "Game.csproj");
+
+        string saved = File.ReadAllText(path);
+        Assert.Contains(expectedLeadingBlend, saved, StringComparison.Ordinal);
+        Assert.Contains("Blend(value, end: 1, factor: 2);", saved, StringComparison.Ordinal);
+        Assert.Contains("Expression<Func<bool>> query = () => " + expectedExpressionCall, saved, StringComparison.Ordinal);
+        Assert.Contains("Func<bool> plain = () => Match(count: 1, strict: false);", saved, StringComparison.Ordinal);
+        Assert.Empty(Run(Program.ExitSuccess, "lint", "--project", "Game.csproj"));
     }
 
     [Fact]
@@ -475,15 +543,40 @@ public sealed class SharedLintTests : IDisposable
             line.StartsWith(pathPrefix, StringComparison.Ordinal) && line.Contains($"[{rule}] ", StringComparison.Ordinal));
     }
 
-    private string WriteProject(string source)
+    private string WriteProject(
+        string source,
+        string? langVersion = null,
+        string? defineConstants = null,
+        bool includeExpressions = false)
     {
         WriteUtf8(relativePath: ".agents/lint.json", content: CSharpConfig);
         XElement hint = new XElement("HintPath", typeof(object).Assembly.Location);
+        string extraProps =
+            (langVersion != null ? $"<LangVersion>{langVersion}</LangVersion>" : "")
+            + (defineConstants != null ? $"<DefineConstants>{defineConstants}</DefineConstants>" : "");
+        string extraRefs = "";
+        if (includeExpressions)
+        {
+            XElement exprHint = new XElement("HintPath", typeof(System.Linq.Expressions.Expression<>).Assembly.Location);
+            XElement runtimeHint = new XElement("HintPath", System.Reflection.Assembly.Load("System.Runtime").Location);
+            extraRefs = $"""
+                <Reference Include="System.Runtime">{runtimeHint}</Reference>
+                <Reference Include="System.Linq.Expressions">{exprHint}</Reference>
+                """;
+        }
+
+        string firstCompile = File.Exists(Path.Combine(_repoRoot, "src", "First.cs"))
+            ? "<Compile Include=\"src/First.cs\" />"
+            : "";
+
         WriteUtf8(relativePath: "Game.csproj", content: $"""
             <Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+              <PropertyGroup>{extraProps}</PropertyGroup>
               <ItemGroup>
                 <Compile Include="src/Game.cs" />
+                {firstCompile}
                 <Reference Include="System.Private.CoreLib">{hint}</Reference>
+                {extraRefs}
               </ItemGroup>
             </Project>
             """);

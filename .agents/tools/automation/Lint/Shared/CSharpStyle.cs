@@ -10,9 +10,12 @@ internal static class CSharpStyle
     /// <summary>
     /// 単一ファイルで判断できる書き方を調べる。コメントと文字列の中身をコードとして扱わない。
     /// </summary>
-    internal static IReadOnlyList<LintViolation> Inspect(string relativePath, string source)
+    internal static IReadOnlyList<LintViolation> Inspect(
+        string relativePath,
+        string source,
+        CSharpParseOptions? parseOptions = null)
     {
-        SyntaxTree tree = CSharpSyntaxTree.ParseText(source);
+        SyntaxTree tree = CSharpSyntaxTree.ParseText(source, parseOptions);
         TextLineCollection lines = tree.GetText().Lines;
         List<LintViolation> violations = new();
 
@@ -75,9 +78,9 @@ internal static class CSharpStyle
     /// <summary>
     /// 波括弧のない制御文だけを直す。構文に問題がある場合や意味を保てない場合は書き戻さない。
     /// </summary>
-    internal static string AddBraces(string source)
+    internal static string AddBraces(string source, CSharpParseOptions? parseOptions = null)
     {
-        SyntaxTree tree = CSharpSyntaxTree.ParseText(source);
+        SyntaxTree tree = CSharpSyntaxTree.ParseText(source, parseOptions);
         Diagnostic? error = SyntaxErrors(tree).FirstOrDefault();
         if (error != null)
         {
@@ -102,9 +105,9 @@ internal static class CSharpStyle
         Stack<TextChange> innerFirst = new();
         foreach (StatementSyntax body in bodies)
         {
-            if (body.ContainsDirectives)
+            if (body.ContainsDirectives || HasConditionalElseAfter(body))
             {
-                throw new InvalidDataException($"{lines.IndexOf(body.SpanStart) + 1} 行目の本文にディレクティブがあるため、波括弧を手動で追加してください。");
+                throw new InvalidDataException($"{lines.IndexOf(body.SpanStart) + 1} 行目の周辺にディレクティブがあるため、波括弧を手動で追加してください。");
             }
 
             SyntaxNode owner = body.Parent!;
@@ -127,7 +130,7 @@ internal static class CSharpStyle
         }
 
         SourceText result = tree.GetText().WithChanges(innerFirst.OrderBy(change => change.Span.Start));
-        SyntaxTree rewritten = CSharpSyntaxTree.ParseText(result);
+        SyntaxTree rewritten = CSharpSyntaxTree.ParseText(result, parseOptions);
         SyntaxNode expected = root.ReplaceNodes(bodies, (_, body) => SyntaxFactory.Block(body));
         if (SyntaxErrors(rewritten).Any() || !Structure(expected).SequenceEqual(Structure(rewritten.GetRoot())))
         {
@@ -135,6 +138,27 @@ internal static class CSharpStyle
         }
 
         return result.ToString();
+    }
+
+    // 非有効の #if ブロック先頭に else がある場合、外側の if を閉じると条件有効時に結び先が変わるため自動修正しない。
+    private static bool HasConditionalElseAfter(StatementSyntax body)
+    {
+        SyntaxToken next = body.GetLastToken().GetNextToken(includeZeroWidth: true);
+        if (!next.ContainsDirectives)
+        {
+            return false;
+        }
+
+        foreach (SyntaxTrivia trivia in next.LeadingTrivia)
+        {
+            if (trivia.IsKind(SyntaxKind.DisabledTextTrivia)
+                && SyntaxFactory.ParseTokens(trivia.ToFullString()).FirstOrDefault().IsKind(SyntaxKind.ElseKeyword))
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     // 構文木の種類と子の数を深さ優先で比較し、空白や改行の違いを除いて else の結び付きと全トークンを確かめる。

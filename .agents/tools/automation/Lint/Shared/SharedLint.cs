@@ -182,11 +182,9 @@ internal static class SharedLint
             {
                 originals.Add(path, (target.FullPath, bytes));
             }
-
-            violations.AddRange(CSharpStyle.Inspect(path, source));
         }
 
-        if (violations.Any(v => v.RuleId is "Target" or "Utf8" or "CSharpSyntax" or "LintRuleError"))
+        if (violations.Any(v => v.RuleId is "Target" or "Utf8" or "LintRuleError"))
         {
             return;
         }
@@ -203,15 +201,41 @@ internal static class SharedLint
             }
         }
 
+        ProjectScope? scope = projectPath != null
+            ? NamedArguments.LoadScope(repoRoot, projectPath, sources.Keys, explicitPaths: !full)
+            : null;
+
+        CSharpParseOptions? ParseOptionsFor(string relativePath)
+        {
+            return scope != null && scope.IncludedFiles.Contains(Path.GetFullPath(relativePath, repoRoot))
+                ? scope.ParseOptions
+                : null;
+        }
+
+        foreach ((string path, string source) in sources)
+        {
+            violations.AddRange(CSharpStyle.Inspect(path, source, ParseOptionsFor(path)));
+        }
+
+        if (violations.Any(v => v.RuleId == "CSharpSyntax"))
+        {
+            return;
+        }
+
         Dictionary<string, string>? changes = null;
         if (fixes != null)
         {
             changes = new();
             foreach (string path in violations.Where(v => v.RuleId == "CSharpBraces").Select(v => v.RelativePath).Distinct())
             {
+                if (scope != null && !scope.IncludedFiles.Contains(Path.GetFullPath(path, repoRoot)))
+                {
+                    continue;
+                }
+
                 try
                 {
-                    changes[path] = CSharpStyle.AddBraces(sources[path]);
+                    changes[path] = CSharpStyle.AddBraces(sources[path], ParseOptionsFor(path));
                 }
                 catch (InvalidDataException ex)
                 {
@@ -220,21 +244,20 @@ internal static class SharedLint
             }
         }
 
-        if (projectPath != null)
+        if (scope != null)
         {
             NamedArguments.Analyze(
                 repoRoot,
-                projectPath,
+                scope,
                 sources,
                 violations,
                 externalArguments: settings.ExternalArguments,
-                explicitPaths: !full,
                 changes);
         }
 
         if (fixes != null && changes != null)
         {
-            SaveChanges(changes, originals, violations, fixes);
+            SaveChanges(changes, originals, violations, fixes, ParseOptionsFor);
         }
     }
 
@@ -242,7 +265,8 @@ internal static class SharedLint
         Dictionary<string, string> changes,
         Dictionary<string, (string FullPath, byte[] Bytes)> originals,
         List<LintViolation> violations,
-        TextWriter fixes)
+        TextWriter fixes,
+        Func<string, CSharpParseOptions?> parseOptionsFor)
     {
         // 行番号は修正後のソースに合わせる。すべての対象を検査し終えてから保存する。
         List<SourceEdit> edits = new();
@@ -251,7 +275,7 @@ internal static class SharedLint
             var original = originals[path];
             violations.RemoveAll(v => v.RelativePath == path && v.RuleId is
                 "CSharpBraces" or "CSharpStatements" or "CSharpConditional" or "CSharpSwitch" or "CSharpNamedArguments");
-            violations.AddRange(CSharpStyle.Inspect(path, source));
+            violations.AddRange(CSharpStyle.Inspect(path, source, parseOptionsFor(path)));
             edits.Add(new SourceEdit(original.FullPath, original.Bytes, source));
         }
 
@@ -260,10 +284,15 @@ internal static class SharedLint
             return;
         }
 
-        SourceEdit.Apply(edits);
+        IReadOnlyList<string> leftoverBackups = SourceEdit.Apply(edits);
         foreach (string path in changes.Keys)
         {
             fixes.WriteLine($"[fix] {path}");
+        }
+
+        if (leftoverBackups.Count > 0)
+        {
+            throw new IOException("修正は保存されましたが、退避ファイルを削除できませんでした: " + string.Join(", ", leftoverBackups));
         }
     }
 
