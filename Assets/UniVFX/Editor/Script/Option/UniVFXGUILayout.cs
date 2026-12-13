@@ -184,7 +184,9 @@ namespace UniVFX.Editor
                         EditorGUI.HelpBox(rect, "Please UV Rotate Active", MessageType.Warning);
                         rect.xMin = rect.xMax - 70;
                         if (GUI.Button(rect, "Fix now"))
+                        {
                             UVRotate.SetActive(mat, true);
+                        }
                         EditorGUILayout.GetControlRect();
                     }
 
@@ -196,7 +198,9 @@ namespace UniVFX.Editor
                         EditorGUI.HelpBox(rect, "Please UV FripBook Active", MessageType.Warning);
                         rect.xMin = rect.xMax - 70;
                         if (GUI.Button(rect, "Fix now"))
+                        {
                             UVFripBook.SetActive(mat, true);
+                        }
                         EditorGUILayout.GetControlRect();
                     }
 
@@ -208,7 +212,9 @@ namespace UniVFX.Editor
                         EditorGUI.HelpBox(rect, "Please UV Bend Active", MessageType.Warning);
                         rect.xMin = rect.xMax - 70;
                         if (GUI.Button(rect, "Fix now"))
+                        {
                             UVBend.SetActive(mat, true);
+                        }
                         EditorGUILayout.GetControlRect();
                     }
                 }
@@ -247,7 +253,9 @@ namespace UniVFX.Editor
                         EditorGUI.HelpBox(rect, "Please UV Rotate Active", MessageType.Warning);
                         rect.xMin = rect.xMax - 70;
                         if (GUI.Button(rect, "Fix now"))
+                        {
                             UVRotate.SetActive(mat, true);
+                        }
                         EditorGUILayout.GetControlRect();
                     }
 
@@ -259,7 +267,9 @@ namespace UniVFX.Editor
                         EditorGUI.HelpBox(rect, "Please UV FripBook Active", MessageType.Warning);
                         rect.xMin = rect.xMax - 70;
                         if (GUI.Button(rect, "Fix now"))
+                        {
                             UVFripBook.SetActive(mat, true);
+                        }
                         EditorGUILayout.GetControlRect();
                     }
 
@@ -271,7 +281,9 @@ namespace UniVFX.Editor
                         EditorGUI.HelpBox(rect, "Please UV Bend Active", MessageType.Warning);
                         rect.xMin = rect.xMax - 70;
                         if (GUI.Button(rect, "Fix now"))
+                        {
                             UVBend.SetActive(mat, true);
+                        }
                         EditorGUILayout.GetControlRect();
                     }
                 }
@@ -312,7 +324,9 @@ namespace UniVFX.Editor
                         EditorGUI.HelpBox(rect, "Please UV Rotate Active", MessageType.Warning);
                         rect.xMin = rect.xMax - 70;
                         if (GUI.Button(rect, "Fix now"))
+                        {
                             UVRotate.SetActive(mat, true);
+                        }
                         EditorGUILayout.GetControlRect();
                     }
 
@@ -324,7 +338,9 @@ namespace UniVFX.Editor
                         EditorGUI.HelpBox(rect, "Please UV FripBook Active", MessageType.Warning);
                         rect.xMin = rect.xMax - 70;
                         if (GUI.Button(rect, "Fix now"))
+                        {
                             UVFripBook.SetActive(mat, true);
+                        }
                         EditorGUILayout.GetControlRect();
                     }
                 }
@@ -365,7 +381,9 @@ namespace UniVFX.Editor
                         EditorGUI.HelpBox(rect, "Please UV Rotate Active", MessageType.Warning);
                         rect.xMin = rect.xMax - 70;
                         if (GUI.Button(rect, "Fix now"))
+                        {
                             UVRotate.SetActive(mat, true);
+                        }
                         EditorGUILayout.GetControlRect();
                     }
 
@@ -377,7 +395,9 @@ namespace UniVFX.Editor
                         EditorGUI.HelpBox(rect, "Please UV FripBook Active", MessageType.Warning);
                         rect.xMin = rect.xMax - 70;
                         if (GUI.Button(rect, "Fix now"))
+                        {
                             UVFripBook.SetActive(mat, true);
+                        }
                         EditorGUILayout.GetControlRect();
                     }
                 }
@@ -415,7 +435,9 @@ namespace UniVFX.Editor
                         EditorGUI.HelpBox(rect, "Please UV Rotate Active", MessageType.Warning);
                         rect.xMin = rect.xMax - 70;
                         if (GUI.Button(rect, "Fix now"))
+                        {
                             UVRotate.SetActive(mat, true);
+                        }
                         EditorGUILayout.GetControlRect();
                     }
 
@@ -427,7 +449,9 @@ namespace UniVFX.Editor
                         EditorGUI.HelpBox(rect, "Please UV FripBook Active", MessageType.Warning);
                         rect.xMin = rect.xMax - 70;
                         if (GUI.Button(rect, "Fix now"))
+                        {
                             UVFripBook.SetActive(mat, true);
+                        }
                         EditorGUILayout.GetControlRect();
                     }
 
@@ -439,7 +463,9 @@ namespace UniVFX.Editor
                         EditorGUI.HelpBox(rect, "Please UV Bend Active", MessageType.Warning);
                         rect.xMin = rect.xMax - 70;
                         if (GUI.Button(rect, "Fix now"))
+                        {
                             UVBend.SetActive(mat, true);
+                        }
                         EditorGUILayout.GetControlRect();
                     }
 
@@ -478,7 +504,9 @@ namespace UniVFX.Editor
                         EditorGUI.HelpBox(rect, "Please UV Rotate Active", MessageType.Warning);
                         rect.xMin = rect.xMax - 70;
                         if (GUI.Button(rect, "Fix now"))
+                        {
                             UVRotate.SetActive(mat, true);
+                        }
                         EditorGUILayout.GetControlRect();
                     }
 
@@ -490,7 +518,9 @@ namespace UniVFX.Editor
                         EditorGUI.HelpBox(rect, "Please UV FripBook Active", MessageType.Warning);
                         rect.xMin = rect.xMax - 70;
                         if (GUI.Button(rect, "Fix now"))
+                        {
                             UVFripBook.SetActive(mat, true);
+                        }
                         EditorGUILayout.GetControlRect();
                     }
 
@@ -502,7 +532,9 @@ namespace UniVFX.Editor
                         EditorGUI.HelpBox(rect, "Please UV Bend Active", MessageType.Warning);
                         rect.xMin = rect.xMax - 70;
                         if (GUI.Button(rect, "Fix now"))
+                        {
                             UVBend.SetActive(mat, true);
+                        }
                         EditorGUILayout.GetControlRect();
                     }
 
@@ -546,25 +578,33 @@ namespace UniVFX.Editor
                     case 0:
                         customData.x = Convert.ToInt32(EditorGUILayout.EnumPopup(label, (VertexData)customData.x));
                         if (customData.x == (int)VertexData.Input)
+                        {
                             value.x = EditorGUILayout.FloatField("", value.x, GUILayout.Width(100));
+                        }
                         break;
 
                     case 1:
                         customData.y = Convert.ToInt32(EditorGUILayout.EnumPopup(label, (VertexData)customData.y));
                         if (customData.y == (int)VertexData.Input)
+                        {
                             value.y = EditorGUILayout.FloatField("", value.y, GUILayout.Width(100));
+                        }
                         break;
 
                     case 2:
                         customData.z = Convert.ToInt32(EditorGUILayout.EnumPopup(label, (VertexData)customData.z));
                         if (customData.z == (int)VertexData.Input)
+                        {
                             value.z = EditorGUILayout.FloatField("", value.z, GUILayout.Width(100));
+                        }
                         break;
 
                     case 3:
                         customData.w = Convert.ToInt32(EditorGUILayout.EnumPopup(label, (VertexData)customData.w));
                         if (customData.w == (int)VertexData.Input)
+                        {
                             value.w = EditorGUILayout.FloatField("", value.w, GUILayout.Width(100));
+                        }
                         break;
 
                     default:
@@ -603,25 +643,33 @@ namespace UniVFX.Editor
                     case 0:
                         customData.x = Convert.ToInt32(EditorGUILayout.EnumPopup(label, (CanvasVertexData)customData.x));
                         if (customData.x == (int)CanvasVertexData.Input)
+                        {
                             value.x = EditorGUILayout.FloatField("", value.x, GUILayout.Width(100));
+                        }
                         break;
 
                     case 1:
                         customData.y = Convert.ToInt32(EditorGUILayout.EnumPopup(label, (CanvasVertexData)customData.y));
                         if (customData.y == (int)CanvasVertexData.Input)
+                        {
                             value.y = EditorGUILayout.FloatField("", value.y, GUILayout.Width(100));
+                        }
                         break;
 
                     case 2:
                         customData.z = Convert.ToInt32(EditorGUILayout.EnumPopup(label, (CanvasVertexData)customData.z));
                         if (customData.z == (int)CanvasVertexData.Input)
+                        {
                             value.z = EditorGUILayout.FloatField("", value.z, GUILayout.Width(100));
+                        }
                         break;
 
                     case 3:
                         customData.w = Convert.ToInt32(EditorGUILayout.EnumPopup(label, (CanvasVertexData)customData.w));
                         if (customData.w == (int)CanvasVertexData.Input)
+                        {
                             value.w = EditorGUILayout.FloatField("", value.w, GUILayout.Width(100));
+                        }
                         break;
 
                     default:
@@ -725,7 +773,9 @@ namespace UniVFX.Editor
 
                 customData = Convert.ToInt32(EditorGUILayout.EnumPopup(label, (VertexData)customData));
                 if (customData == (int)VertexData.Input)
+                {
                     value = EditorGUILayout.IntSlider(value, min, max);
+                }
 
                 if (EditorGUI.EndChangeCheck())
                 {
@@ -759,7 +809,9 @@ namespace UniVFX.Editor
 
                 customData = Convert.ToInt32(EditorGUILayout.EnumPopup(label, (CanvasVertexData)customData));
                 if (customData == (int)CanvasVertexData.Input)
+                {
                     value = EditorGUILayout.IntSlider(value, min, max);
+                }
 
                 if (EditorGUI.EndChangeCheck())
                 {
@@ -810,25 +862,33 @@ namespace UniVFX.Editor
                     case 0:
                         customData.x = Convert.ToInt32(EditorGUILayout.EnumPopup(label, (VertexData)customData.x));
                         if (customData.x == (int)VertexData.Input)
+                        {
                             value.x = EditorGUILayout.IntSlider((int)value.x, min, max);
+                        }
                         break;
 
                     case 1:
                         customData.y = Convert.ToInt32(EditorGUILayout.EnumPopup(label, (VertexData)customData.y));
                         if (customData.y == (int)VertexData.Input)
+                        {
                             value.y = EditorGUILayout.IntSlider((int)value.y, min, max);
+                        }
                         break;
 
                     case 2:
                         customData.z = Convert.ToInt32(EditorGUILayout.EnumPopup(label, (VertexData)customData.z));
                         if (customData.z == (int)VertexData.Input)
+                        {
                             value.z = EditorGUILayout.IntSlider((int)value.z, min, max);
+                        }
                         break;
 
                     case 3:
                         customData.w = Convert.ToInt32(EditorGUILayout.EnumPopup(label, (VertexData)customData.w));
                         if (customData.w == (int)VertexData.Input)
+                        {
                             value.w = EditorGUILayout.IntSlider((int)value.w, min, max);
+                        }
                         break;
 
                     default:
@@ -883,25 +943,33 @@ namespace UniVFX.Editor
                     case 0:
                         customData.x = Convert.ToInt32(EditorGUILayout.EnumPopup(label, (CanvasVertexData)customData.x));
                         if (customData.x == (int)CanvasVertexData.Input)
+                        {
                             value.x = EditorGUILayout.IntSlider((int)value.x, min, max);
+                        }
                         break;
 
                     case 1:
                         customData.y = Convert.ToInt32(EditorGUILayout.EnumPopup(label, (CanvasVertexData)customData.y));
                         if (customData.y == (int)CanvasVertexData.Input)
+                        {
                             value.y = EditorGUILayout.IntSlider((int)value.y, min, max);
+                        }
                         break;
 
                     case 2:
                         customData.z = Convert.ToInt32(EditorGUILayout.EnumPopup(label, (CanvasVertexData)customData.z));
                         if (customData.z == (int)CanvasVertexData.Input)
+                        {
                             value.z = EditorGUILayout.IntSlider((int)value.z, min, max);
+                        }
                         break;
 
                     case 3:
                         customData.w = Convert.ToInt32(EditorGUILayout.EnumPopup(label, (CanvasVertexData)customData.w));
                         if (customData.w == (int)CanvasVertexData.Input)
+                        {
                             value.w = EditorGUILayout.IntSlider((int)value.w, min, max);
+                        }
                         break;
 
                     default:
@@ -989,7 +1057,9 @@ namespace UniVFX.Editor
 
                 customData = Convert.ToInt32(EditorGUILayout.EnumPopup(label, (VertexData)customData));
                 if (customData == (int)VertexData.Input)
+                {
                     value = EditorGUILayout.Slider(value, min, max);
+                }
 
                 if (EditorGUI.EndChangeCheck())
                 {
@@ -1019,7 +1089,9 @@ namespace UniVFX.Editor
 
                 customData = Convert.ToInt32(EditorGUILayout.EnumPopup(label, (CanvasVertexData)customData));
                 if (customData == (int)CanvasVertexData.Input)
+                {
                     value = EditorGUILayout.Slider(value, min, max);
+                }
 
                 if (EditorGUI.EndChangeCheck())
                 {
@@ -1066,25 +1138,33 @@ namespace UniVFX.Editor
                     case 0:
                         customData.x = Convert.ToInt32(EditorGUILayout.EnumPopup(label, (VertexData)customData.x));
                         if (customData.x == (int)VertexData.Input)
+                        {
                             value.x = EditorGUILayout.Slider(value.x, min, max);
+                        }
                         break;
 
                     case 1:
                         customData.y = Convert.ToInt32(EditorGUILayout.EnumPopup(label, (VertexData)customData.y));
                         if (customData.y == (int)VertexData.Input)
+                        {
                             value.y = EditorGUILayout.Slider(value.y, min, max);
+                        }
                         break;
 
                     case 2:
                         customData.z = Convert.ToInt32(EditorGUILayout.EnumPopup(label, (VertexData)customData.z));
                         if (customData.z == (int)VertexData.Input)
+                        {
                             value.z = EditorGUILayout.Slider(value.z, min, max);
+                        }
                         break;
 
                     case 3:
                         customData.w = Convert.ToInt32(EditorGUILayout.EnumPopup(label, (VertexData)customData.w));
                         if (customData.w == (int)VertexData.Input)
+                        {
                             value.w = EditorGUILayout.Slider(value.w, min, max);
+                        }
                         break;
 
                     default:
@@ -1125,25 +1205,33 @@ namespace UniVFX.Editor
                     case 0:
                         customData.x = Convert.ToInt32(EditorGUILayout.EnumPopup(label, (CanvasVertexData)customData.x));
                         if (customData.x == (int)CanvasVertexData.Input)
+                        {
                             value.x = EditorGUILayout.Slider(value.x, min, max);
+                        }
                         break;
 
                     case 1:
                         customData.y = Convert.ToInt32(EditorGUILayout.EnumPopup(label, (CanvasVertexData)customData.y));
                         if (customData.y == (int)CanvasVertexData.Input)
+                        {
                             value.y = EditorGUILayout.Slider(value.y, min, max);
+                        }
                         break;
 
                     case 2:
                         customData.z = Convert.ToInt32(EditorGUILayout.EnumPopup(label, (CanvasVertexData)customData.z));
                         if (customData.z == (int)CanvasVertexData.Input)
+                        {
                             value.z = EditorGUILayout.Slider(value.z, min, max);
+                        }
                         break;
 
                     case 3:
                         customData.w = Convert.ToInt32(EditorGUILayout.EnumPopup(label, (CanvasVertexData)customData.w));
                         if (customData.w == (int)CanvasVertexData.Input)
+                        {
                             value.w = EditorGUILayout.Slider(value.w, min, max);
+                        }
                         break;
 
                     default:
@@ -1189,7 +1277,9 @@ namespace UniVFX.Editor
 
                 customData = Convert.ToInt32(EditorGUILayout.EnumPopup(label, (VertexColorData)customData));
                 if (customData == (int)VertexColorData.Input)
+                {
                     color = EditorGUILayout.ColorField(new GUIContent(""), color, true, true, true);
+                }
 
                 if (EditorGUI.EndChangeCheck())
                 {
@@ -1217,7 +1307,9 @@ namespace UniVFX.Editor
 
                 customData = Convert.ToInt32(EditorGUILayout.EnumPopup(label, (CanvasVertexColorData)customData));
                 if (customData == (int)CanvasVertexColorData.Input)
+                {
                     color = EditorGUILayout.ColorField(new GUIContent(""), color, true, true, true);
+                }
 
                 if (EditorGUI.EndChangeCheck())
                 {
@@ -1245,7 +1337,9 @@ namespace UniVFX.Editor
                 tex = EditorGUILayout.ObjectField(label, tex, typeof(Texture), false) as Texture;
 
                 if (EditorGUI.EndChangeCheck())
+                {
                     mat.SetTexture(property, tex);
+                }
             }
         }
 
@@ -1268,7 +1362,9 @@ namespace UniVFX.Editor
                 value = EditorGUILayout.Toggle(label, value);
 
                 if (EditorGUI.EndChangeCheck())
+                {
                     mat.SetInt(property, value ? 1 : 0);
+                }
 
                 return value;
             }
@@ -1329,7 +1425,9 @@ namespace UniVFX.Editor
                 value = EditorGUILayout.Popup(label, value, option);
 
                 if (EditorGUI.EndChangeCheck())
+                {
                     mat.SetInt(property, value);
+                }
 
                 return value;
             }
@@ -1338,25 +1436,37 @@ namespace UniVFX.Editor
         public static Vector4 VaridateCustomDataVector(ref Material mat, string property, bool isCamvas)
         {
             if (isCamvas)
+            {
                 return VaridateCanvasCustomDataVector(ref mat, property);
+            }
             else
+            {
                 return VaridateCustomDataVector(ref mat, property);
+            }
         }
 
         public static int VaridateCustomDataInt(ref Material mat, string property, bool isCamvas)
         {
             if (isCamvas)
+            {
                 return VaridateCanvasCustomDataInt(ref mat, property);
+            }
             else
+            {
                 return VaridateCustomDataInt(ref mat, property);
+            }
         }
 
         public static int VaridateCustomColorDataInt(ref Material mat, string property, bool isCamvas)
         {
             if (isCamvas)
+            {
                 return VaridateCanvasCustomColorDataInt(ref mat, property);
+            }
             else
+            {
                 return VaridateCustomColorDataInt(ref mat, property);
+            }
         }
 
         /// MARK: VaridateVertexDataVector

@@ -30,10 +30,14 @@ namespace UniVFX.Editor
             if (active)
             {
                 if(!_mat.IsKeywordEnabled(_IsActive)) 
+                {
                     _mat.EnableKeyword(_IsActive);
+                }
             }else{
                 if(_mat.IsKeywordEnabled(_IsActive)) 
+                {
                     _mat.DisableKeyword(_IsActive);
+                }
             }
         }
 
@@ -42,10 +46,14 @@ namespace UniVFX.Editor
             if (active)
             {
                 if(!mat.IsKeywordEnabled(_IsActive)) 
+                {
                     mat.EnableKeyword(_IsActive);
+                }
             }else{
                 if(mat.IsKeywordEnabled(_IsActive)) 
+                {
                     mat.DisableKeyword(_IsActive);
+                }
             }
         }
         public override int HeatValue()
@@ -57,14 +65,18 @@ namespace UniVFX.Editor
         {
             max += HeatValue();
             if(IsActive())
+            {
                 value += HeatValue();
+            }
         }
 
         public override void OptionGUI()
         {
             GUI.color = new Color(3f, 3f, 3f, 1.0f);
             if (IsActive())
+            {
                 GUI.color = new Color(5f, 5f, 5f, 1.0f);
+            }
             using (new EditorGUILayout.VerticalScope("Box"))
             {
                 using (new EditorGUI.IndentLevelScope())
@@ -83,9 +95,9 @@ namespace UniVFX.Editor
                                 {
                                     GUI.color = new Color(1f, 1f, 1f, 1f);
 
-                                    UniVFXGUILayout.OptionSlider(ref _mat, _Param, "Hue", 0, -1, 1, _isCanvas);
-                                    UniVFXGUILayout.OptionSlider(ref _mat, _Param, "Sat", 1, -1, 1, _isCanvas);
-                                    UniVFXGUILayout.OptionSlider(ref _mat, _Param, "Val", 2, -1, 1, _isCanvas);
+                                    UniVFXGUILayout.OptionSlider(ref _mat, _Param, "Hue", index: 0, min: -1, max: 1, _isCanvas);
+                                    UniVFXGUILayout.OptionSlider(ref _mat, _Param, "Sat", index: 1, min: -1, max: 1, _isCanvas);
+                                    UniVFXGUILayout.OptionSlider(ref _mat, _Param, "Val", index: 2, min: -1, max: 1, _isCanvas);
                                 }
                             }
                         }
@@ -98,7 +110,9 @@ namespace UniVFX.Editor
         public override void CollectCustomData(ref List<List<string>> useCustomDataList)
         {
             if (!IsActive())
+            {
                 return;
+            }
             useCustomDataList[(int)_mat.GetVector(_Param + "_Data").x].Add("Hue");
             useCustomDataList[(int)_mat.GetVector(_Param + "_Data").y].Add("Sat");
             useCustomDataList[(int)_mat.GetVector(_Param + "_Data").z].Add("Val");
@@ -121,7 +135,9 @@ namespace UniVFX.Editor
         {
             var code = new List<string>();
             if (!IsActive())
+            {
                 return code;
+            }
 
             var paramX = UniVFXGUILayout.VertexDataToVectorCode(_mat, _Param, 0, _isCanvas, refactOption);
             var paramY = UniVFXGUILayout.VertexDataToVectorCode(_mat, _Param, 1, _isCanvas, refactOption);
@@ -143,7 +159,9 @@ namespace UniVFX.Editor
             {
                 var paramData = _mat.GetVector(_Param + "_Data");
                 if(paramData.x == 0 || paramData.y == 0 || paramData.z == 0)
+                {
                     code.Add(_Param + "(\"" + _Param.Replace("_", "") + "\", Vector) = (1,0,0,0)");
+                }
             }
             return code;
         }
@@ -151,7 +169,9 @@ namespace UniVFX.Editor
         {
             var code = new List<string>();
             if (!IsActive())
+            {
                 return code;
+            }
 
             var paramX = UniVFXGUILayout.VertexDataToVectorCode(_mat, _Param, 0, _isCanvas, refactOption);
             var paramY = UniVFXGUILayout.VertexDataToVectorCode(_mat, _Param, 1, _isCanvas, refactOption);
@@ -173,7 +193,9 @@ namespace UniVFX.Editor
             {
                 var paramData = _mat.GetVector(_Param + "_Data");
                 if(paramData.x == 0 || paramData.y == 0 || paramData.z == 0)
+                {
                     code.Add("half4 " + _Param + ";");
+                }
             }
             return code;
         }
@@ -206,7 +228,9 @@ namespace UniVFX.Editor
         {
             var code = new List<string>();
             if (!IsActive())
+            {
                 return code;
+            }
 
 
             var param = "param_HSVShift";
@@ -226,9 +250,13 @@ namespace UniVFX.Editor
             code.Add("float3 " + param + " = float3(" + paramX + ", " + paramY + ", " + paramZ + ");");
 
             if (MaskTexture.IsActive(_mat) && _mat.GetInt(MaskTexture._TargetHSVShift) == 1)
+            {
                 code.Add(param + " *= " + MaskTexture._ResultValue + ";");
+            }
             if (SurfaceFade.IsActive(_mat) && _mat.GetInt(SurfaceFade._TargetHSVShift) == 1)
+            {
                 code.Add(param + " *= 1 - " + SurfaceFade._ResultValue + ";");
+            }
 
             code.Add("half4 hsv_k = half4(0.0, -0.3333, 0.6666, -1.0);");
             code.Add("half4 hsv_p = lerp(half4(col.b, col.g, hsv_k.w, hsv_k.z), half4(col.y, col.z, hsv_k.x, hsv_k.y), step(col.b, col.g));");

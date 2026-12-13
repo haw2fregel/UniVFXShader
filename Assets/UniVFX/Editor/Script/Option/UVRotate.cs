@@ -45,14 +45,18 @@ namespace UniVFX.Editor
         {
             max += HeatValue();
             if(IsActive())
+            {
                 value += HeatValue();
+            }
         }
 
         public override void OptionGUI()
         {
             GUI.color = new Color(3f, 3f, 3f, 1.0f);
             if (IsActive())
+            {
                 GUI.color = new Color(5f, 5f, 5f, 1.0f);
+            }
             using (new EditorGUILayout.VerticalScope("Box"))
             {
                 using (new EditorGUI.IndentLevelScope())
@@ -70,7 +74,7 @@ namespace UniVFX.Editor
                                 using (new EditorGUI.IndentLevelScope())
                                 {
                                     GUI.color = new Color(1f, 1f, 1f, 1f);
-                                    UniVFXGUILayout.OptionSlider(ref _mat, _Rotate, "Rotate", 0, 360, _isCanvas);
+                                    UniVFXGUILayout.OptionSlider(ref _mat, _Rotate, "Rotate", min: 0, max: 360, _isCanvas);
                                 }
                             }
                         }
@@ -82,7 +86,9 @@ namespace UniVFX.Editor
         public override void CollectCustomData(ref List<List<string>> useCustomDataList)
         {
             if (!IsActive())
+            {
                 return;
+            }
             useCustomDataList[(int)_mat.GetFloat(_Rotate + "_Data")].Add("Rotate");
         }
 
@@ -98,7 +104,9 @@ namespace UniVFX.Editor
         public override void VaridateCustomData()
         {
             if (!IsActive())
+            {
                 return;
+            }
             UniVFXGUILayout.VaridateCustomDataInt(ref _mat, _Rotate, _isCanvas);
         }
 
@@ -106,7 +114,9 @@ namespace UniVFX.Editor
         {
             var code = new List<string>();
             if (!IsActive())
+            {
                 return code;
+            }
 
             var rotate = UniVFXGUILayout.VertexDataToFloatCode(_mat, _Rotate, _isCanvas, refactOption);
             var isInvalid = rotate == "0" && refactOption.HasFlag(RefactOption.PropertiesToFixedValue);
@@ -125,7 +135,9 @@ namespace UniVFX.Editor
             else
             {
                 if(_mat.GetInt(_Rotate + "_Data") == 0)
+                {
                     code.Add(_Rotate + "(\"" + _Rotate.Replace("_", "") + "\", float) = 1");
+                }
             }
 
             return code;
@@ -134,7 +146,9 @@ namespace UniVFX.Editor
         {
             var code = new List<string>();
             if (!IsActive())
+            {
                 return code;
+            }
 
             var rotate = UniVFXGUILayout.VertexDataToFloatCode(_mat, _Rotate, _isCanvas, refactOption);
             var isInvalid = rotate == "0" && refactOption.HasFlag(RefactOption.PropertiesToFixedValue);
@@ -153,7 +167,9 @@ namespace UniVFX.Editor
             else
             {
                 if(_mat.GetInt(_Rotate + "_Data") == 0)
+                {
                     code.Add("half " + _Rotate + ";");
+                }
             }
 
             return code;
@@ -172,7 +188,9 @@ namespace UniVFX.Editor
         {
             var code = new List<string>();
             if (!IsActive())
+            {
                 return code;
+            }
 
             var rotate = UniVFXGUILayout.VertexDataToFloatCode(_mat, _Rotate, _isCanvas, refactOption);
             var isInvalid = rotate == "0" && refactOption.HasFlag(RefactOption.PropertiesToFixedValue);

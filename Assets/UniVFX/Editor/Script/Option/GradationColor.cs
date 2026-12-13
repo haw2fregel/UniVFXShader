@@ -37,10 +37,14 @@ namespace UniVFX.Editor
             if (active)
             {
                 if(!_mat.IsKeywordEnabled(_IsActive)) 
+                {
                     _mat.EnableKeyword(_IsActive);
+                }
             }else{
                 if(_mat.IsKeywordEnabled(_IsActive)) 
+                {
                     _mat.DisableKeyword(_IsActive);
+                }
             }
         }
 
@@ -49,10 +53,14 @@ namespace UniVFX.Editor
             if (active)
             {
                 if(!mat.IsKeywordEnabled(_IsActive)) 
+                {
                     mat.EnableKeyword(_IsActive);
+                }
             }else{
                 if(mat.IsKeywordEnabled(_IsActive)) 
+                {
                     mat.DisableKeyword(_IsActive);
+                }
             }
         }
 
@@ -65,14 +73,18 @@ namespace UniVFX.Editor
         {
             max += HeatValue();
             if(IsActive())
+            {
                 value += HeatValue();
+            }
         }
 
         public override void OptionGUI()
         {
             GUI.color = new Color(3f, 3f, 3f, 1.0f);
             if (IsActive())
+            {
                 GUI.color = new Color(5f, 5f, 5f, 1.0f);
+            }
             using (new EditorGUILayout.VerticalScope("Box"))
             {
                 using (new EditorGUI.IndentLevelScope())
@@ -108,7 +120,9 @@ namespace UniVFX.Editor
         public override void CollectCustomData(ref List<List<string>> useCustomDataList)
         {
             if (!IsActive())
+            {
                 return;
+            }
             useCustomDataList[(int)_mat.GetVector(_UV + "Transform_Data").x].Add("GradationUV Tile X");
             useCustomDataList[(int)_mat.GetVector(_UV + "Transform_Data").y].Add("GradationUV Tile Y");
             useCustomDataList[(int)_mat.GetVector(_UV + "Transform_Data").z].Add("GradationUV Offset X");
@@ -118,7 +132,9 @@ namespace UniVFX.Editor
         public override void CollectCustomColorData(ref List<List<string>> useCustomDataList)
         {
             if (!IsActive())
+            {
                 return;
+            }
             useCustomDataList[_mat.GetInt(_Color00 + "_Data")].Add("Gradation Color00");
             useCustomDataList[_mat.GetInt(_Color01 + "_Data")].Add("Gradation Color01");
             useCustomDataList[_mat.GetInt(_Color10 + "_Data")].Add("Gradation Color10");
@@ -128,7 +144,9 @@ namespace UniVFX.Editor
         public override void CollectUVChannel(ref List<List<string>> useUVChannelList)
         {
             if (!IsActive())
+            {
                 return;
+            }
             useUVChannelList[_mat.GetInt(_UV + "Transform_Index")].Add("Gradation");
         }
 
@@ -146,7 +164,9 @@ namespace UniVFX.Editor
         {
             var code = new List<string>();
             if (!IsActive())
+            {
                 return code;
+            }
 
             var isFixedValue = refactOption.HasFlag(RefactOption.PropertiesToFixedValue);
             
@@ -158,16 +178,26 @@ namespace UniVFX.Editor
             else
             {
                 if (_mat.GetInt(_Color00 + "_Data") == 0)
+                {
                     code.Add(_Color00 + "(\"" + _Color00.Replace("_", "") + "\", Color) = (1,1,1,1)");
+                }
                 if (_mat.GetInt(_Color01 + "_Data") == 0)
+                {
                     code.Add(_Color01 + "(\"" + _Color01.Replace("_", "") + "\", Color) = (1,1,1,1)");
+                }
                 if (_mat.GetInt(_Color10 + "_Data") == 0)
+                {
                     code.Add(_Color10 + "(\"" + _Color10.Replace("_", "") + "\", Color) = (1,1,1,1)");
+                }
                 if (_mat.GetInt(_Color11 + "_Data") == 0)
+                {
                     code.Add(_Color11 + "(\"" + _Color11.Replace("_", "") + "\", Color) = (1,1,1,1)");
+                }
                 var transformData = _mat.GetVector(_UV + "Transform_Data");
                 if(transformData.x == 0 || transformData.y == 0 || transformData.z == 0 || transformData.w == 0)
+                {
                     code.Add(_UV + "Transform(\"" + _UV.Replace("_", "") + "Transform\", Vector) = (1,1,0,0)");
+                }
             }
             return code;
         }
@@ -175,7 +205,9 @@ namespace UniVFX.Editor
         {
             var code = new List<string>();
             if (!IsActive())
+            {
                 return code;
+            }
 
             var isFixedValue = refactOption.HasFlag(RefactOption.PropertiesToFixedValue);
             
@@ -188,15 +220,25 @@ namespace UniVFX.Editor
             {
                 var transformData = _mat.GetVector(_UV + "Transform_Data");
                 if(transformData.x == 0 || transformData.y == 0 || transformData.z == 0 || transformData.w == 0)
+                {
                     code.Add("float4 " + _UV + "Transform;");
+                }
                 if (_mat.GetInt(_Color00 + "_Data") == 0)
+                {
                     code.Add("half4 " + _Color00 + ";");
+                }
                 if (_mat.GetInt(_Color01 + "_Data") == 0)
+                {
                     code.Add("half4 " + _Color01 + ";");
+                }
                 if (_mat.GetInt(_Color10 + "_Data") == 0)
+                {
                     code.Add("half4 " + _Color10 + ";");
+                }
                 if (_mat.GetInt(_Color11 + "_Data") == 0)
+                {
                     code.Add("half4 " + _Color11 + ";");
+                }
             }
             return code;
         }
@@ -209,7 +251,9 @@ namespace UniVFX.Editor
         {
             var code = new List<string>();
             if (!IsActive())
+            {
                 return code;
+            }
             
             code.Add("float2 uv_Gradation");
             return code;
@@ -223,7 +267,9 @@ namespace UniVFX.Editor
         {
             var code = new List<string>();
             if (!IsActive())
+            {
                 return code;
+            }
 
             var uvName = UniVFXGUILayout.GetVertUVName(_mat.GetInt(_UV + "Transform_Index"), _mat, _isCanvas);
             var transform = "st_Gradation";
@@ -264,7 +310,9 @@ namespace UniVFX.Editor
         {
             var code = new List<string>();
             if (!IsActive())
+            {
                 return code;
+            }
 
             var color00 = UniVFXGUILayout.VertexDataToColorCode(_mat, _Color00, true, _isCanvas, refactOption);
             var color01 = UniVFXGUILayout.VertexDataToColorCode(_mat, _Color01, true, _isCanvas, refactOption);
@@ -296,13 +344,17 @@ namespace UniVFX.Editor
 
             }
             if (UVDistortion.IsActive(_mat) && _mat.GetInt(UVDistortion._TargetGradation) == 1)
+            {
                 code.Add(uv + " += " + UVDistortion._ResultValue + ";");
+            }
             code.Add("half4 gradationColor0 = lerp(" + color00 + ", " + color10 + ", " + uv + ".x);");
             code.Add("half4 gradationColor1 = lerp(" + color01 + ", " + color11 + ", " + uv + ".x);");
             code.Add("half4 gradationColor = lerp(gradationColor0, gradationColor1, " + uv + ".y);");
             code.Add("half4 " + color + " = gradationColor;");
             if (MaskTexture.IsActive(_mat) && _mat.GetInt(MaskTexture._TargetGradation) == 1)
+            {
                 code.Add(color + ".a *= " + MaskTexture._ResultValue + ";");
+            }
             switch (_BlendModeOption[blendMode])
             {
                 case "Overwrite":

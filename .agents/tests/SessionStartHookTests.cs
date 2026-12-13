@@ -232,6 +232,8 @@ public sealed class SessionStartHookTests
             Dictionary<string, string?> env = new Dictionary<string, string?>(StringComparer.Ordinal)
             {
                 ["DOTNET_CLI_HOME"] = emptyCliHome,
+                // 一時ホームのツールディレクトリをユーザーの PATH に登録しない。
+                ["DOTNET_ADD_GLOBAL_TOOLS_TO_PATH"] = "false",
             };
 
             foreach (string command in commands)

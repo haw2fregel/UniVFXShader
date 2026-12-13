@@ -19,7 +19,9 @@ namespace UniVFX.Editor
         Gradient HeatGradation()
         {
             if (_heatGradation != null)
+            {
                 return _heatGradation;
+            }
 
             _heatGradation = new Gradient();
 
@@ -47,7 +49,9 @@ namespace UniVFX.Editor
         {
             material.shader = newShader;
             if(!material.IsKeywordEnabled("_SURFACE_TYPE_TRANSPARENT"))
+            {
                 material.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
+            }
         }
 
         // MARK: OnGUI
@@ -55,7 +59,9 @@ namespace UniVFX.Editor
         {
             Material material = materialEditor.target as Material;
             if (material == null)
+            {
                 return;
+            }
             Undo.RecordObject(material, "UniVFX Change");
 
             var tex = FindProperty("_MainTex", properties).textureValue;
@@ -65,21 +71,23 @@ namespace UniVFX.Editor
             if (_options == null)
             {
                 _options = new List<UniVFXOption>();
-                _options.Add(new MainTexture(true, true));
-                _options.Add(new MaskTexture(true, true));
-                _options.Add(new BlendTexture(true, true));
-                _options.Add(new GradationColor(true, true));
-                _options.Add(new Dissolve(true, true));
-                _options.Add(new UVDistortion(true, true));
-                _options.Add(new UVBend(true, true));
-                _options.Add(new UVRotate(true, true));
-                _options.Add(new UVFripBook(true, true));
-                _options.Add(new HSVShift(true, true));
-                _options.Add(new Time(true, true));
-                _options.Add(new SurfaceOptionCanvas(true, true));
+                _options.Add(new MainTexture(isCanvas: true, isBRP: true));
+                _options.Add(new MaskTexture(isCanvas: true, isBRP: true));
+                _options.Add(new BlendTexture(isCanvas: true, isBRP: true));
+                _options.Add(new GradationColor(isCanvas: true, isBRP: true));
+                _options.Add(new Dissolve(isCanvas: true, isBRP: true));
+                _options.Add(new UVDistortion(isCanvas: true, isBRP: true));
+                _options.Add(new UVBend(isCanvas: true, isBRP: true));
+                _options.Add(new UVRotate(isCanvas: true, isBRP: true));
+                _options.Add(new UVFripBook(isCanvas: true, isBRP: true));
+                _options.Add(new HSVShift(isCanvas: true, isBRP: true));
+                _options.Add(new Time(isCanvas: true, isBRP: true));
+                _options.Add(new SurfaceOptionCanvas(isCanvas: true, isBRP: true));
             }
             foreach (var option in _options)
+            {
                 option.SetMaterial(material);
+            }
             var useVertexDataList = new List<List<string>>();
             for (int i = 0; i < Enum.GetValues(typeof(CanvasVertexData)).Length; i++)
             {
@@ -124,7 +132,9 @@ namespace UniVFX.Editor
                 int heat = 0;
                 int heatMax = 0;
                 foreach (var option in _options)
+                {
                     option.GetHeatValue(ref heat, ref heatMax);
+                }
                 var heatRate = (float)heat / (float)heatMax;
                 var heatRect = rect;
                 heatRect.width *= heatRate;
@@ -202,7 +212,10 @@ namespace UniVFX.Editor
         public void ConvertUniqueShader(MaterialEditor materialEditor)
         {
             Material material = materialEditor.target as Material;
-            if (material == null) return;
+            if (material == null)
+            {
+                return;
+            }
             var path = UniVFXUniqueShaderPathUtility.ResolveOutputPath(material, "Canvas");
             var dir = System.IO.Path.GetDirectoryName(path);
 
@@ -256,7 +269,9 @@ namespace UniVFX.Editor
             }
                 
             if (useVertexDataList[17].Count >= 1 || useVertexDataList[18].Count >= 1 || useVertexDataList[19].Count >= 1 || useVertexDataList[20].Count >= 1)
+            {
                 shaderCode += "        [NoScaleOffset]" + Time._Tex + "(\"" + Time._Tex.Replace("_", "") + "\", 2D) = \"white\" {}\n";
+            }
             shaderCode += "        [HideInInspector]_StencilComp (\"Stencil Comparison\", Float) = 8\n";
             shaderCode += "        [HideInInspector]_Stencil (\"Stencil ID\", Float) = 0\n";
             shaderCode += "        [HideInInspector]_StencilOp (\"Stencil Operation\", Float) = 0\n";
@@ -338,7 +353,9 @@ namespace UniVFX.Editor
             shaderCode += "            SamplerState SamplerState_Linear_Mirror;\n";
             shaderCode += "            SamplerState SamplerState_Linear_MirrorOnce;\n";
             if (useVertexDataList[17].Count >= 1 || useVertexDataList[18].Count >= 1 || useVertexDataList[19].Count >= 1 || useVertexDataList[20].Count >= 1)
+            {
                 shaderCode += "            Texture2D " + Time._Tex + ";\n";
+            }
 
             // Texture定義をここに追加
             foreach (var option in _options)
@@ -417,7 +434,9 @@ namespace UniVFX.Editor
             {
                 shaderCode += "                float4 time = _Time * " + (_refactOption.HasFlag(RefactOption.PropertiesToFixedValue) ? material.GetFloat(Time._Speed).ToString(CultureInfo.InvariantCulture) : Time._Speed) + ";\n";
                 if (useVertexDataList[17].Count >= 1 || useVertexDataList[18].Count >= 1 || useVertexDataList[19].Count >= 1 || useVertexDataList[20].Count >= 1)
+                {
                     shaderCode += "                float4 timeMap = " + Time._Tex + ".SampleLevel(SamplerState_Linear_Clamp, frac(time.yy), 0);\n";
+                }
             }
 
             // 頂点シェーダー早期実行する処理をここに追加
@@ -467,7 +486,9 @@ namespace UniVFX.Editor
             {
                 shaderCode += "                float4 time = _Time * " + (_refactOption.HasFlag(RefactOption.PropertiesToFixedValue) ? material.GetFloat(Time._Speed).ToString(CultureInfo.InvariantCulture) : Time._Speed) + ";\n";
                 if (useVertexDataList[17].Count >= 1 || useVertexDataList[18].Count >= 1 || useVertexDataList[19].Count >= 1 || useVertexDataList[20].Count >= 1)
+                {
                     shaderCode += "                float4 timeMap = " + Time._Tex + ".Sample(SamplerState_Linear_Clamp, frac(time.yy));\n";
+                }
             }
 
             // フラグメントシェーダーの早期実行処理をここに追加

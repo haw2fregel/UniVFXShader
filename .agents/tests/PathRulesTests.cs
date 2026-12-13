@@ -619,11 +619,14 @@ public sealed class PathRulesTests
             string otherDrivePath = OtherDriveVirtualPath(repoRoot);
             string[] resolved = Array.ConvertAll(
                 paths,
-                p => p switch
+                p =>
                 {
-                    "<outside>" => outsidePath,
-                    "<other-drive>" => otherDrivePath,
-                    _ => p,
+                    if (p == "<outside>")
+                    {
+                        return outsidePath;
+                    }
+
+                    return p == "<other-drive>" ? otherDrivePath : p;
                 });
 
             (int exitCode, string stdout, string stderr) = RunRules(repoRoot, resolved);

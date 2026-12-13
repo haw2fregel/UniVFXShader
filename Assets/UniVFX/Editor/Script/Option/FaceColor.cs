@@ -45,14 +45,18 @@ namespace UniVFX.Editor
         {
             max += HeatValue();
             if(IsActive())
+            {
                 value += HeatValue();
+            }
         }
 
         public override void OptionGUI()
         {
             GUI.color = new Color(3f, 3f, 3f, 1.0f);
             if (IsActive())
+            {
                 GUI.color = new Color(5f, 5f, 5f, 1.0f);
+            }
             using (new EditorGUILayout.VerticalScope("Box"))
             {
                 using (new EditorGUI.IndentLevelScope())
@@ -89,7 +93,9 @@ namespace UniVFX.Editor
         public override void CollectCustomColorData(ref List<List<string>> useCustomDataList)
         {
             if (!IsActive())
+            {
                 return;
+            }
             useCustomDataList[_mat.GetInt(_FrontColor + "_Data")].Add("FrontFace Color");
             useCustomDataList[_mat.GetInt(_BackColor + "_Data")].Add("BackFace Color");
         }
@@ -108,7 +114,9 @@ namespace UniVFX.Editor
         {
             var code = new List<string>();
             if (!IsActive())
+            {
                 return code;
+            }
             var isFixedValue = refactOption.HasFlag(RefactOption.PropertiesToFixedValue);
 
             if(isFixedValue)
@@ -118,9 +126,13 @@ namespace UniVFX.Editor
             else
             {
                 if (_mat.GetInt(_FrontColor + "_Data") == 0)
+                {
                     code.Add(_FrontColor + "(\"" + _FrontColor.Replace("_", "") + "\", Color) = (1,1,1,1)");
+                }
                 if (_mat.GetInt(_BackColor + "_Data") == 0)
+                {
                     code.Add(_BackColor + "(\"" + _BackColor.Replace("_", "") + "\", Color) = (1,1,1,1)");
+                }
             }
             return code;
         }
@@ -128,7 +140,9 @@ namespace UniVFX.Editor
         {
             var code = new List<string>();
             if (!IsActive())
+            {
                 return code;
+            }
 
             var isFixedValue = refactOption.HasFlag(RefactOption.PropertiesToFixedValue);
 
@@ -139,9 +153,13 @@ namespace UniVFX.Editor
             else
             {
                 if (_mat.GetInt(_FrontColor + "_Data") == 0)
+                {
                     code.Add("half4 " + _FrontColor + ";");
+                }
                 if (_mat.GetInt(_BackColor + "_Data") == 0)
+                {
                     code.Add("half4 " + _BackColor + ";");
+                }
             }
             return code;
         }
@@ -174,7 +192,9 @@ namespace UniVFX.Editor
         {
             var code = new List<string>();
             if (!IsActive())
+            {
                 return code;
+            }
 
             var frontColor = UniVFXGUILayout.VertexDataToColorCode(_mat, _FrontColor, true, _isCanvas, refactOption);
             var backColor = UniVFXGUILayout.VertexDataToColorCode(_mat, _BackColor, true, _isCanvas, refactOption);

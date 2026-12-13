@@ -50,14 +50,18 @@ namespace UniVFX.Editor
         {
             max += HeatValue();
             if(IsActive())
+            {
                 value += HeatValue();
+            }
         }
 
         public override void OptionGUI()
         {
             GUI.color = new Color(3f, 3f, 3f, 1.0f);
             if (IsActive())
+            {
                 GUI.color = new Color(5f, 5f, 5f, 1.0f);
+            }
             using (new EditorGUILayout.VerticalScope("Box"))
             {
                 using (new EditorGUI.IndentLevelScope())
@@ -77,7 +81,7 @@ namespace UniVFX.Editor
                                     GUI.color = new Color(1f, 1f, 1f, 1f);
                                     UniVFXGUILayout.OptionTextureField(ref _mat, _Tex, "Texture");
                                     UniVFXGUILayout.OptionColorField(ref _mat, _Color, "Color", _isCanvas);
-                                    UniVFXGUILayout.OptionSlider(ref _mat, _Intensity, "Intensity", 0, 1, _isCanvas);
+                                    UniVFXGUILayout.OptionSlider(ref _mat, _Intensity, "Intensity", min: 0, max: 1, _isCanvas);
                                     UniVFXGUILayout.OptionPopupField(ref _mat, _BlendMode, "Blend Mode", _BlendModeOption);
                                     UniVFXGUILayout.UVGUILayout(ref _mat, ref _viewUVGUI, _UV, _isCanvas);
                                 }
@@ -92,7 +96,9 @@ namespace UniVFX.Editor
         public override void CollectCustomData(ref List<List<string>> useCustomDataList)
         {
             if (!IsActive())
+            {
                 return;
+            }
             useCustomDataList[(int)_mat.GetVector(_UV + "Transform_Data").x].Add("BlendUV Tile X");
             useCustomDataList[(int)_mat.GetVector(_UV + "Transform_Data").y].Add("BlendUV Tile Y");
             useCustomDataList[(int)_mat.GetVector(_UV + "Transform_Data").z].Add("BlendUV Offset X");
@@ -103,14 +109,18 @@ namespace UniVFX.Editor
         public override void CollectCustomColorData(ref List<List<string>> useCustomDataList)
         {
             if (!IsActive())
+            {
                 return;
+            }
             useCustomDataList[_mat.GetInt(_Color + "_Data")].Add("BlendTex Color");
         }
 
         public override void CollectUVChannel(ref List<List<string>> useUVChannelList)
         {
             if (!IsActive())
+            {
                 return;
+            }
             useUVChannelList[_mat.GetInt(_UV + "Transform_Index")].Add(_Tex);
         }
 
@@ -127,7 +137,9 @@ namespace UniVFX.Editor
         {
             var code = new List<string>();
             if (!IsActive())
+            {
                 return code;
+            }
 
             var intensity = UniVFXGUILayout.VertexDataToFloatCode(_mat, _Intensity, _isCanvas, refactOption);
             var isInvalid = intensity == "0" && refactOption.HasFlag(RefactOption.PropertiesToFixedValue);
@@ -156,9 +168,13 @@ namespace UniVFX.Editor
             else
             {
                 if (_mat.GetInt(_Color + "_Data") == 0)
+                {
                     code.Add(_Color + "(\"" + _Color.Replace("_", "") + "\", Color) = (1,1,1,1)");
+                }
                 if(_mat.GetInt(_Intensity + "_Data") == 0)
+                {
                     code.Add(_Intensity + "(\"" + _Intensity.Replace("_", "") + "\", float) = 1");
+                }
                 
                 if (isTextureNone)
                 {
@@ -168,7 +184,9 @@ namespace UniVFX.Editor
                 {
                     var transformData = _mat.GetVector(_UV + "Transform_Data");
                     if(transformData.x == 0 || transformData.y == 0 || transformData.z == 0 || transformData.w == 0)
+                    {
                         code.Add(_UV + "Transform(\"" + _UV.Replace("_", "") + "Transform\", Vector) = (1,1,0,0)");
+                    }
                 }
             }
             
@@ -178,7 +196,9 @@ namespace UniVFX.Editor
         {
             var code = new List<string>();
             if (!IsActive())
+            {
                 return code;
+            }
 
             var intensity = UniVFXGUILayout.VertexDataToFloatCode(_mat, _Intensity, _isCanvas, refactOption);
             var isInvalid = intensity == "0" && refactOption.HasFlag(RefactOption.PropertiesToFixedValue);
@@ -204,13 +224,19 @@ namespace UniVFX.Editor
                 {
                     var transformData = _mat.GetVector(_UV + "Transform_Data");
                     if(transformData.x == 0 || transformData.y == 0 || transformData.z == 0 || transformData.w == 0)
+                    {
                         code.Add("float4 " + _UV + "Transform;");
+                    }
                 }
 
                 if (_mat.GetInt(_Color + "_Data") == 0)
+                {
                     code.Add("half4 " + _Color + ";");
+                }
                 if(_mat.GetInt(_Intensity + "_Data") == 0)
+                {
                     code.Add("half " + _Intensity + ";");
+                }
             }
             
             
@@ -220,7 +246,9 @@ namespace UniVFX.Editor
         {
             var code = new List<string>();
             if (!IsActive())
+            {
                 return code;
+            }
 
             var intensity = UniVFXGUILayout.VertexDataToFloatCode(_mat, _Intensity, _isCanvas, refactOption);
             var isInvalid = intensity == "0" && refactOption.HasFlag(RefactOption.PropertiesToFixedValue);
@@ -254,7 +282,9 @@ namespace UniVFX.Editor
         {
             var code = new List<string>();
             if (!IsActive())
+            {
                 return code;
+            }
 
             var intensity = UniVFXGUILayout.VertexDataToFloatCode(_mat, _Intensity, _isCanvas, refactOption);
             var isInvalid = intensity == "0" && refactOption.HasFlag(RefactOption.PropertiesToFixedValue);
@@ -287,7 +317,9 @@ namespace UniVFX.Editor
         {
             var code = new List<string>();
             if (!IsActive())
+            {
                 return code;
+            }
 
             var intensity = UniVFXGUILayout.VertexDataToFloatCode(_mat, _Intensity, _isCanvas, refactOption);
             var isInvalid = intensity == "0" && refactOption.HasFlag(RefactOption.PropertiesToFixedValue);
@@ -348,7 +380,9 @@ namespace UniVFX.Editor
         {
             var code = new List<string>();
             if (!IsActive())
+            {
                 return code;
+            }
 
             var intensity = UniVFXGUILayout.VertexDataToFloatCode(_mat, _Intensity, _isCanvas, refactOption);
             var isInvalid = intensity == "0" && refactOption.HasFlag(RefactOption.PropertiesToFixedValue);
@@ -395,9 +429,13 @@ namespace UniVFX.Editor
 
                 }
                 if(UVDistortion.IsActive(_mat) && _mat.GetInt(UVDistortion._TargetBlendTex) == 1)
+                {
                     code.Add(uv + " += " + UVDistortion._ResultValue + ";");
+                }
                 if (UVParallax.IsActive(_mat) && _mat.GetInt(UVParallax._TargetBlendTex) == 1)
+                {
                     code.Add(uv + " += " + UVParallax._ResultValue + ";");
+                }
                 if(_isBRP)
                 {
                     code.Add("half4 " + tex + " = " + _Tex + ".Sample(" + sampler + ", " + uv + ");");
@@ -408,13 +446,21 @@ namespace UniVFX.Editor
                 }
             }
             if(color != "half4(1.000, 1.000, 1.000, 1.000)")
+            {
                 code.Add(tex + " *= " + color + ";");
+            }
             if(intensity != "1")
+            {
                 code.Add(tex + ".a *= " + intensity + ";");
+            }
             if (MaskTexture.IsActive(_mat) && _mat.GetInt(MaskTexture._TargetBlendTex) == 1)
+            {
                 code.Add(tex + ".a *= " + MaskTexture._ResultValue + ";");
+            }
             if (SurfaceFade.IsActive(_mat) && _mat.GetInt(SurfaceFade._TargetBlendTex) == 1)
+            {
                 code.Add(tex + ".a *= " + SurfaceFade._ResultValue + ";");
+            }
             switch (_BlendModeOption[blendMode])
             {
                 case "Overwrite":

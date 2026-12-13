@@ -32,7 +32,9 @@ namespace UniVFX.Editor
         {
             max += HeatValue();
             if (IsActive())
+            {
                 value += HeatValue();
+            }
         }
 
         public override void OptionGUI()
@@ -52,7 +54,7 @@ namespace UniVFX.Editor
                             using (new EditorGUI.IndentLevelScope())
                             {
                                 GUI.color = new Color(1f, 1f, 1f, 1f);
-                                UniVFXGUILayout.Slider(ref _mat, _AlphaClip, "Alpha Clip", 0, 1);
+                                UniVFXGUILayout.Slider(ref _mat, _AlphaClip, "Alpha Clip", min: 0, max: 1);
                             }
                         }
                     }

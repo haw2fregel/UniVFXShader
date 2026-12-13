@@ -47,14 +47,18 @@ namespace UniVFX.Editor
         {
             max += HeatValue();
             if(IsActive())
+            {
                 value += HeatValue();
+            }
         }
 
         public override void OptionGUI()
         {
             GUI.color = new Color(3f, 3f, 3f, 1.0f);
             if (IsActive())
+            {
                 GUI.color = new Color(5f, 5f, 5f, 1.0f);
+            }
             using (new EditorGUILayout.VerticalScope("Box"))
             {
                 using (new EditorGUI.IndentLevelScope())
@@ -72,8 +76,8 @@ namespace UniVFX.Editor
                                 using (new EditorGUI.IndentLevelScope())
                                 {
                                     GUI.color = new Color(1f, 1f, 1f, 1f);
-                                    var row = UniVFXGUILayout.IntSlider(ref _mat, _Row, "Row", 1, 8);
-                                    var column = UniVFXGUILayout.IntSlider(ref _mat, _Column, "Column", 1, 8);
+                                    var row = UniVFXGUILayout.IntSlider(ref _mat, _Row, "Row", min: 1, max: 8);
+                                    var column = UniVFXGUILayout.IntSlider(ref _mat, _Column, "Column", min: 1, max: 8);
                                     UniVFXGUILayout.OptionIntSlider(ref _mat, _Index, "Index", 0, row * column - 1, _isCanvas);
                                 }
                             }
@@ -87,7 +91,9 @@ namespace UniVFX.Editor
         public override void CollectCustomData(ref List<List<string>> useCustomDataList)
         {
             if (!IsActive())
+            {
                 return;
+            }
             useCustomDataList[(int)_mat.GetInt(_Index + "_Data")].Add("FripBook Index");
         }
 
@@ -110,7 +116,9 @@ namespace UniVFX.Editor
         {
             var code = new List<string>();
             if (!IsActive())
+            {
                 return code;
+            }
 
             var row = _mat.GetInt(_Row).ToString();
             var column = _mat.GetInt(_Column).ToString();
@@ -130,7 +138,9 @@ namespace UniVFX.Editor
             else
             {
                 if(_mat.GetInt(_Index + "_Data") == 0)
+                {
                     code.Add(_Index + "(\"" + _Index.Replace("_", "") + "\", float) = 1");
+                }
             }
 
 
@@ -140,7 +150,9 @@ namespace UniVFX.Editor
         {
             var code = new List<string>();
             if (!IsActive())
+            {
                 return code;
+            }
 
             var row = _mat.GetInt(_Row).ToString();
             var column = _mat.GetInt(_Column).ToString();
@@ -160,7 +172,9 @@ namespace UniVFX.Editor
             else
             {
                 if(_mat.GetInt(_Index + "_Data") == 0)
+                {
                     code.Add("half " + _Index + ";");
+                }
             }
 
             return code;
@@ -179,7 +193,9 @@ namespace UniVFX.Editor
         {
             var code = new List<string>();
             if (!IsActive())
+            {
                 return code;
+            }
 
             var index = UniVFXGUILayout.VertexDataToFloatCode(_mat, _Index, _isCanvas, refactOption);
             var row = _mat.GetInt(_Row).ToString();

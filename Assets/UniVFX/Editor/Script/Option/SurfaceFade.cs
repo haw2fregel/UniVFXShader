@@ -47,10 +47,14 @@ namespace UniVFX.Editor
             if (active)
             {
                 if(!_mat.IsKeywordEnabled(_IsActive)) 
+                {
                     _mat.EnableKeyword(_IsActive);
+                }
             }else{
                 if(_mat.IsKeywordEnabled(_IsActive)) 
+                {
                     _mat.DisableKeyword(_IsActive);
+                }
             }
         }
 
@@ -59,10 +63,14 @@ namespace UniVFX.Editor
             if (active)
             {
                 if(!mat.IsKeywordEnabled(_IsActive)) 
+                {
                     mat.EnableKeyword(_IsActive);
+                }
             }else{
                 if(mat.IsKeywordEnabled(_IsActive)) 
+                {
                     mat.DisableKeyword(_IsActive);
+                }
             }
         }
         public override int HeatValue()
@@ -74,14 +82,18 @@ namespace UniVFX.Editor
         {
             max += HeatValue();
             if(IsActive())
+            {
                 value += HeatValue();
+            }
         }
 
         public override void OptionGUI()
         {
             GUI.color = new Color(3f, 3f, 3f, 1.0f);
             if (IsActive())
+            {
                 GUI.color = new Color(5f, 5f, 5f, 1.0f);
+            }
             using (new EditorGUILayout.VerticalScope("Box"))
             {
                 using (new EditorGUI.IndentLevelScope())
@@ -103,15 +115,15 @@ namespace UniVFX.Editor
                                     var frenel = UniVFXGUILayout.OptionBoolField(ref _mat, _Frenel, "Frenel");
                                     if(frenel)
                                     {
-                                        UniVFXGUILayout.OptionSlider(ref _mat, _Pow, "Power", 0.001f, 50, _isCanvas);
+                                        UniVFXGUILayout.OptionSlider(ref _mat, _Pow, "Power", min: 0.001f, max: 50, _isCanvas);
                                         UniVFXGUILayout.OptionBoolField(ref _mat, _Reverce, "Reverce");
                                     }
 
                                     var type = UniVFXGUILayout.OptionPopupField(ref _mat, _Type, "Position Fade Type", _TypeOption);
                                     if (type < 3)
                                     {
-                                        UniVFXGUILayout.OptionSlider(ref _mat, _FadeIn, "FadeIn", -10, 10, _isCanvas);
-                                        UniVFXGUILayout.OptionSlider(ref _mat, _FadeOut, "FadeOut", -10, 10, _isCanvas);
+                                        UniVFXGUILayout.OptionSlider(ref _mat, _FadeIn, "FadeIn", min: -10, max: 10, _isCanvas);
+                                        UniVFXGUILayout.OptionSlider(ref _mat, _FadeOut, "FadeOut", min: -10, max: 10, _isCanvas);
                                     }
 
                                     
@@ -139,7 +151,9 @@ namespace UniVFX.Editor
                                                 EditorGUI.HelpBox(rect, "Please BlendTexture Active", MessageType.Warning);
                                                 rect.xMin = rect.xMax - 70;
                                                 if (GUI.Button(rect, "Fix now"))
+                                                {
                                                     BlendTexture.SetActive(_mat, true);
+                                                }
                                                 EditorGUILayout.GetControlRect();
                                             }
 
@@ -151,7 +165,9 @@ namespace UniVFX.Editor
                                                 EditorGUI.HelpBox(rect, "Please Distortion Active", MessageType.Warning);
                                                 rect.xMin = rect.xMax - 70;
                                                 if (GUI.Button(rect, "Fix now"))
+                                                {
                                                     UVDistortion.SetActive(_mat, true);
+                                                }
                                                 EditorGUILayout.GetControlRect();
                                             }
 
@@ -163,7 +179,9 @@ namespace UniVFX.Editor
                                                 EditorGUI.HelpBox(rect, "Please Dissolve Active", MessageType.Warning);
                                                 rect.xMin = rect.xMax - 70;
                                                 if (GUI.Button(rect, "Fix now"))
+                                                {
                                                     Dissolve.SetActive(_mat, true);
+                                                }
                                                 EditorGUILayout.GetControlRect();
                                             }
 
@@ -175,7 +193,9 @@ namespace UniVFX.Editor
                                                 EditorGUI.HelpBox(rect, "Please HSVShift Active", MessageType.Warning);
                                                 rect.xMin = rect.xMax - 70;
                                                 if (GUI.Button(rect, "Fix now"))
+                                                {
                                                     HSVShift.SetActive(_mat, true);
+                                                }
                                                 EditorGUILayout.GetControlRect();
                                             }
 
@@ -193,7 +213,9 @@ namespace UniVFX.Editor
         public override void CollectCustomData(ref List<List<string>> useCustomDataList)
         {
             if (!IsActive())
+            {
                 return;
+            }
             useCustomDataList[_mat.GetInt(_Pow + "_Data")].Add("Frenel Power");
             useCustomDataList[_mat.GetInt(_FadeIn + "_Data")].Add("Surface FadeIn");
             useCustomDataList[_mat.GetInt(_FadeOut + "_Data")].Add("Surface FadeOut");
@@ -211,7 +233,9 @@ namespace UniVFX.Editor
         public override void VaridateCustomData()
         {
             if (!IsActive())
+            {
                 return;
+            }
             UniVFXGUILayout.VaridateCustomDataInt(ref _mat, _Pow, _isCanvas);
             UniVFXGUILayout.VaridateCustomDataInt(ref _mat, _FadeIn, _isCanvas);
             UniVFXGUILayout.VaridateCustomDataInt(ref _mat, _FadeOut, _isCanvas);
@@ -233,7 +257,9 @@ namespace UniVFX.Editor
         {
             var code = new List<string>();
             if (!IsActive())
+            {
                 return code;
+            }
 
             var isInvalid = IsTargetNone();
             var isFixedValue = refactOption.HasFlag(RefactOption.PropertiesToFixedValue);
@@ -251,11 +277,17 @@ namespace UniVFX.Editor
             else
             {
                 if(_mat.GetInt(_FadeIn + "_Data") == 0)
+                {
                     code.Add(_FadeIn + "(\"" + _FadeIn.Replace("_", "") + "\", float) = 0");
+                }
                 if(_mat.GetInt(_FadeOut + "_Data") == 0)
+                {
                     code.Add(_FadeOut + "(\"" + _FadeOut.Replace("_", "") + "\", float) = 0");
+                }
                 if(_mat.GetInt(_Pow + "_Data") == 0 && _mat.GetInt(_Frenel) == 1)
+                {
                     code.Add(_Pow + "(\"" + _Pow.Replace("_", "") + "\", float) = 0");
+                }
             }
             return code;
         }
@@ -263,7 +295,9 @@ namespace UniVFX.Editor
         {
             var code = new List<string>();
             if (!IsActive())
+            {
                 return code;
+            }
 
             var isInvalid = IsTargetNone();
             var isFixedValue = refactOption.HasFlag(RefactOption.PropertiesToFixedValue);
@@ -281,11 +315,17 @@ namespace UniVFX.Editor
             else
             {
                 if(_mat.GetInt(_FadeIn + "_Data") == 0)
+                {
                     code.Add("half " + _FadeIn + ";");
+                }
                 if(_mat.GetInt(_FadeOut + "_Data") == 0)
+                {
                     code.Add("half " + _FadeOut + ";");
+                }
                 if(_mat.GetInt(_Pow + "_Data") == 0 && _mat.GetInt(_Frenel) == 1)
+                {
                     code.Add("half " + _Pow + ";");
+                }
             }
 
             return code;
@@ -294,12 +334,16 @@ namespace UniVFX.Editor
         {
             var code = new List<string>();
             if (!IsActive())
+            {
                 return code;
+            }
 
             if (_TypeOption[_mat.GetInt(_Type)] == "SoftParticle")
             {
                 if(_isBRP)
+                {
                     code.Add("sampler2D _CameraDepthTexture;");
+                }
             }
             return code;
         }
@@ -307,7 +351,9 @@ namespace UniVFX.Editor
         {
             var code = new List<string>();
             if (!IsActive())
+            {
                 return code;
+            }
 
             if(_isBRP)
             {
@@ -329,7 +375,9 @@ namespace UniVFX.Editor
         {
             var code = new List<string>();
             if (!IsActive())
+            {
                 return code;
+            }
 
             if(_isBRP)
             {
@@ -352,7 +400,9 @@ namespace UniVFX.Editor
         {
             var code = new List<string>();
             if (!IsActive())
+            {
                 return code;
+            }
 
             var isInvalid = IsTargetNone();
 
@@ -383,7 +433,9 @@ namespace UniVFX.Editor
                 
                 AddFresnelPowCode(code, pow, refactOption);
                 if (_mat.GetInt(_Reverce) == 1)
+                {
                     code.Add("rimFade = 1 - rimFade;");
+                }
                 code.Add(_ResultValue + " = rimFade;");
             }
             
@@ -431,7 +483,9 @@ namespace UniVFX.Editor
             }
 
             if (MaskTexture.IsActive(_mat) && _mat.GetInt(MaskTexture._TargetSurfaceFade) == 1)
+            {
                 code.Add(_ResultValue + "= 1 - (1 - " + _ResultValue + ") * " + MaskTexture._ResultValue + ";");
+            }
 
             code.Add("");
             return code;
@@ -440,13 +494,19 @@ namespace UniVFX.Editor
         {
             var code = new List<string>();
             if (!IsActive())
+            {
                 return code;
+            }
 
             code.Add("//SurfaceFade");
             if (_mat.GetInt(_TargetFinalColor) == 1)
+            {
                 code.Add("col.rgb *= " + _ResultValue + ";");
+            }
             if (_mat.GetInt(_TargetFinalAlpha) == 1)
+            {
                 code.Add("col.a *= " + _ResultValue + ";");
+            }
             
             return code;
         }

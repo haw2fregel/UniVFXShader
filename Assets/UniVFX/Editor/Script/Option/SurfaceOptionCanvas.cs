@@ -37,7 +37,9 @@ namespace UniVFX.Editor
         {
             max += HeatValue();
             if (IsActive())
+            {
                 value += HeatValue();
+            }
         }
 
         public override void OptionGUI()
@@ -65,7 +67,7 @@ namespace UniVFX.Editor
                                     UniVFXGUILayout.OptionPopupField(ref _mat, _DstBlendAlpha, "Dst Blend Alpha", _BlendMode);
                                 }
                                 UniVFXGUILayout.OptionKeywordField(ref _mat, _AlphaClipActive, "Alpha Clip");
-                                UniVFXGUILayout.Slider(ref _mat, _AlphaClip, "Alpha Clip", 0.001f, 1);
+                                UniVFXGUILayout.Slider(ref _mat, _AlphaClip, "Alpha Clip", min: 0.001f, max: 1);
                             }
                         }
                     }

@@ -20,7 +20,9 @@ namespace UniVFX.Editor
         Gradient HeatGradation()
         {
             if (_heatGradation != null)
+            {
                 return _heatGradation;
+            }
 
             _heatGradation = new Gradient();
 
@@ -48,7 +50,9 @@ namespace UniVFX.Editor
         {
             material.shader = newShader;
             if(!material.IsKeywordEnabled("_SURFACE_TYPE_TRANSPARENT"))
+            {
                 material.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
+            }
         }
 
         // MARK: OnGUI
@@ -56,33 +60,37 @@ namespace UniVFX.Editor
         {
             Material material = materialEditor.target as Material;
             if (material == null)
+            {
                 return;
+            }
             Undo.RecordObject(material, "UniVFX Change");
 
             // MARK: Setup
             if (_options == null)
             {
                 _options = new List<UniVFXOption>();
-                _options.Add(new MainTexture(false, false));
-                _options.Add(new MaskTexture(false, false));
-                _options.Add(new BlendTexture(false, false));
-                _options.Add(new GradationColor(false, false));
-                _options.Add(new Dissolve(false, false));
-                _options.Add(new UVDistortion(false, false));
-                _options.Add(new UVBend(false, false));
-                _options.Add(new UVParallax(false, false));
-                _options.Add(new UVRotate(false, false));
-                _options.Add(new UVFripBook(false, false));
-                _options.Add(new HSVShift(false, false));
-                _options.Add(new SurfaceFade(false, false));
-                _options.Add(new FakeLight(false, false));
-                _options.Add(new VertexAnimation(false, false));
-                _options.Add(new FaceColor(false, false));
-                _options.Add(new Time(false, false));
-                _options.Add(new SurfaceOptionTransparent(false, false));
+                _options.Add(new MainTexture(isCanvas: false, isBRP: false));
+                _options.Add(new MaskTexture(isCanvas: false, isBRP: false));
+                _options.Add(new BlendTexture(isCanvas: false, isBRP: false));
+                _options.Add(new GradationColor(isCanvas: false, isBRP: false));
+                _options.Add(new Dissolve(isCanvas: false, isBRP: false));
+                _options.Add(new UVDistortion(isCanvas: false, isBRP: false));
+                _options.Add(new UVBend(isCanvas: false, isBRP: false));
+                _options.Add(new UVParallax(isCanvas: false, isBRP: false));
+                _options.Add(new UVRotate(isCanvas: false, isBRP: false));
+                _options.Add(new UVFripBook(isCanvas: false, isBRP: false));
+                _options.Add(new HSVShift(isCanvas: false, isBRP: false));
+                _options.Add(new SurfaceFade(isCanvas: false, isBRP: false));
+                _options.Add(new FakeLight(isCanvas: false, isBRP: false));
+                _options.Add(new VertexAnimation(isCanvas: false, isBRP: false));
+                _options.Add(new FaceColor(isCanvas: false, isBRP: false));
+                _options.Add(new Time(isCanvas: false, isBRP: false));
+                _options.Add(new SurfaceOptionTransparent(isCanvas: false, isBRP: false));
             }
             foreach (var option in _options)
+            {
                 option.SetMaterial(material);
+            }
             var useVertexDataList = new List<List<string>>();
             for (int i = 0; i < Enum.GetValues(typeof(VertexData)).Length; i++)
             {
@@ -127,7 +135,9 @@ namespace UniVFX.Editor
                 int heat = 0;
                 int heatMax = 0;
                 foreach (var option in _options)
+                {
                     option.GetHeatValue(ref heat, ref heatMax);
+                }
                 var heatRate = (float)heat / (float)heatMax;
                 var heatRect = rect;
                 heatRect.width *= heatRate;
@@ -218,9 +228,13 @@ namespace UniVFX.Editor
             var particleSystemSo = new SerializedObject(_ps);
 
             foreach (var item in useVertexDataList)
+            {
                 item.RemoveAt(0);
+            }
             foreach (var item in useVertexColorDataList)
+            {
                 item.RemoveAt(0);
+            }
 
             var isUseCustomVertex0 = useVertexDataList[(int)VertexData.TEXCOORD1X].Count + useVertexDataList[(int)VertexData.TEXCOORD1Y].Count + useVertexDataList[(int)VertexData.TEXCOORD1Z].Count + useVertexDataList[(int)VertexData.TEXCOORD1W].Count > 0;
             var isUseCustomColor0 = useVertexColorDataList[(int)VertexColorData.TEXCOORD1].Count > 0;
@@ -241,40 +255,60 @@ namespace UniVFX.Editor
                 particleSystemSo.FindProperty("CustomDataModule.mode0").intValue = 1;
 
                 if (useVertexDataList[(int)VertexData.TEXCOORD1X].Count > 0)
+                {
                     particleSystemSo.FindProperty("CustomDataModule.vectorComponentCount0").intValue = 1;
+                }
                 if (useVertexDataList[(int)VertexData.TEXCOORD1Y].Count > 0)
+                {
                     particleSystemSo.FindProperty("CustomDataModule.vectorComponentCount0").intValue = 2;
+                }
                 if (useVertexDataList[(int)VertexData.TEXCOORD1Z].Count > 0)
+                {
                     particleSystemSo.FindProperty("CustomDataModule.vectorComponentCount0").intValue = 3;
+                }
                 if (useVertexDataList[(int)VertexData.TEXCOORD1W].Count > 0)
+                {
                     particleSystemSo.FindProperty("CustomDataModule.vectorComponentCount0").intValue = 4;
+                }
             }
             else
             {
                 particleSystemSo.FindProperty("CustomDataModule.mode0").intValue = 0;
             }
             if (isUseCustomColor0)
+            {
                 particleSystemSo.FindProperty("CustomDataModule.mode0").intValue = 2;
+            }
 
             if (isUseCustomVertex1)
             {
                 particleSystemSo.FindProperty("CustomDataModule.mode1").intValue = 1;
 
                 if (useVertexDataList[(int)VertexData.TEXCOORD2X].Count > 0)
+                {
                     particleSystemSo.FindProperty("CustomDataModule.vectorComponentCount1").intValue = 1;
+                }
                 if (useVertexDataList[(int)VertexData.TEXCOORD2Y].Count > 0)
+                {
                     particleSystemSo.FindProperty("CustomDataModule.vectorComponentCount1").intValue = 2;
+                }
                 if (useVertexDataList[(int)VertexData.TEXCOORD2Z].Count > 0)
+                {
                     particleSystemSo.FindProperty("CustomDataModule.vectorComponentCount1").intValue = 3;
+                }
                 if (useVertexDataList[(int)VertexData.TEXCOORD2W].Count > 0)
+                {
                     particleSystemSo.FindProperty("CustomDataModule.vectorComponentCount1").intValue = 4;
+                }
             }
             else
             {
                 particleSystemSo.FindProperty("CustomDataModule.mode1").intValue = 0;
             }
             if (isUseCustomColor1)
+            {
                 particleSystemSo.FindProperty("CustomDataModule.mode1").intValue = 2;
+            }
 
             particleSystemSo.FindProperty("CustomDataModule.vectorLabel0_0").stringValue = string.Join("/", useVertexDataList[(int)VertexData.TEXCOORD1X]);
             particleSystemSo.FindProperty("CustomDataModule.vectorLabel0_1").stringValue = string.Join("/", useVertexDataList[(int)VertexData.TEXCOORD1Y]);
@@ -308,7 +342,10 @@ namespace UniVFX.Editor
         public void ConvertUniqueShader(MaterialEditor materialEditor)
         {
             Material material = materialEditor.target as Material;
-            if (material == null) return;
+            if (material == null)
+            {
+                return;
+            }
             var path = UniVFXUniqueShaderPathUtility.ResolveOutputPath(material, "Transparent");
             var dir = System.IO.Path.GetDirectoryName(path);
 
@@ -361,7 +398,9 @@ namespace UniVFX.Editor
                 }
             }
             if (useVertexDataList[21].Count >= 1 || useVertexDataList[22].Count >= 1 || useVertexDataList[23].Count >= 1 || useVertexDataList[24].Count >= 1)
+            {
                 shaderCode += "        [NoScaleOffset]" + Time._Tex + "(\"" + Time._Tex.Replace("_", "") + "\", 2D) = \"white\" {}\n";
+            }
             shaderCode += "    }\n";
             shaderCode += "    SubShader\n";
             shaderCode += "    {\n";
@@ -425,7 +464,9 @@ namespace UniVFX.Editor
             shaderCode += "            SAMPLER(SamplerState_Linear_Mirror);\n";
             shaderCode += "            SAMPLER(SamplerState_Linear_MirrorOnce);\n";
             if (useVertexDataList[21].Count >= 1 || useVertexDataList[22].Count >= 1 || useVertexDataList[23].Count >= 1 || useVertexDataList[24].Count >= 1)
+            {
                 shaderCode += "            TEXTURE2D(" + Time._Tex + ");\n";
+            }
 
             // Texture定義をここに追加
             foreach (var option in _options)
@@ -441,9 +482,13 @@ namespace UniVFX.Editor
             shaderCode += "            {\n";
             shaderCode += "                float4 vertex : POSITION;\n";
             if(useUVChannelList[5].Count >= 1 || VertexAnimation.IsActive(material) || SurfaceFade.IsActive(material) || FakeLight.IsActive(material) || UVParallax.IsActive(material))
+            {
                 shaderCode += "                float3 normal : NORMAL;\n";
+            }
             if(VertexAnimation.IsActive(material) || UVParallax.IsActive(material))            
+            {
                 shaderCode += "                float4 tangent : TANGENT;\n";
+            }
             shaderCode += "                float4 texCoord0 : TEXCOORD0;\n";
             shaderCode += "                float4 texCoord1 : TEXCOORD1;\n";
             shaderCode += "                float4 texCoord2 : TEXCOORD2;\n";
@@ -503,20 +548,30 @@ namespace UniVFX.Editor
             shaderCode += "\n";
 
             if (useUVChannelList[1].Count >= 1 || useUVChannelList[2].Count >= 1 || useUVChannelList[3].Count >= 1 || SurfaceFade.IsActive(material) || FakeLight.IsActive(material) || UVParallax.IsActive(material))
+            {
                 shaderCode += "                float3 worldPos = TransformObjectToWorld(v.vertex.xyz);\n";
+            }
             if (useUVChannelList[4].Count >= 1)
             {
                 shaderCode += "                float4 screenPos = ComputeScreenPos(TransformObjectToHClip(v.vertex.xyz));\n";
                 shaderCode += "                screenPos.xy = screenPos.xy / screenPos.w;\n";
             }
             if (useUVChannelList[5].Count >= 1)
+            {
                 shaderCode += "                float3 viewNormal = TransformWorldToViewDir(TransformObjectToWorldDir(v.normal.xyz)) + 0.5;\n";
+            }
             if (SurfaceFade.IsActive(material) || FakeLight.IsActive(material) || UVParallax.IsActive(material))
+            {
                 shaderCode += "                o.worldPos = worldPos;\n";
+            }
             if (SurfaceFade.IsActive(material) || FakeLight.IsActive(material) || UVParallax.IsActive(material))
+            {
                 shaderCode += "                o.normal = v.normal;\n";
+            }
             if (UVParallax.IsActive(material))
+            {
                 shaderCode += "                o.tangent = v.tangent;\n";
+            }
             shaderCode += "\n";
 
             if (useVertexDataList[13].Count >= 1 || useVertexDataList[14].Count >= 1 || useVertexDataList[15].Count >= 1 || useVertexDataList[16].Count >= 1 ||
@@ -525,7 +580,9 @@ namespace UniVFX.Editor
             {
                 shaderCode += "                float4 time = _Time * " + (_refactOption.HasFlag(RefactOption.PropertiesToFixedValue) ? material.GetFloat(Time._Speed).ToString(CultureInfo.InvariantCulture) : Time._Speed) + ";\n";
                 if (useVertexDataList[21].Count >= 1 || useVertexDataList[22].Count >= 1 || useVertexDataList[23].Count >= 1 || useVertexDataList[24].Count >= 1)
+                {
                     shaderCode += "                float4 timeMap = SAMPLE_TEXTURE2D_LOD(" + Time._Tex + ", SamplerState_Linear_Clamp, frac(time.yy), 0);\n";
+                }
             }
 
             // 頂点シェーダー早期実行する処理をここに追加
@@ -550,7 +607,9 @@ namespace UniVFX.Editor
 
             shaderCode += "                o.positionCS = TransformObjectToHClip(v.vertex.xyz);\n";
             if (SurfaceFade.IsActive(material) || FakeLight.IsActive(material) || UVParallax.IsActive(material))
+            {
                 shaderCode += "                o.worldPos = TransformObjectToWorld(v.vertex.xyz);\n";
+            }
             shaderCode += "                return o;\n";
             shaderCode += "            }\n";
             shaderCode += "\n";
@@ -585,14 +644,19 @@ namespace UniVFX.Editor
             {
                 shaderCode += "                float4 time = _Time * " + (_refactOption.HasFlag(RefactOption.PropertiesToFixedValue) ? material.GetFloat(Time._Speed).ToString(CultureInfo.InvariantCulture) : Time._Speed) + ";\n";
                 if (useVertexDataList[21].Count >= 1 || useVertexDataList[22].Count >= 1 || useVertexDataList[23].Count >= 1 || useVertexDataList[24].Count >= 1)
+                {
                     shaderCode += "                float4 timeMap = SAMPLE_TEXTURE2D(" + Time._Tex + ", SamplerState_Linear_Clamp, frac(time.yy));\n";
+                }
             }
 
             // フラグメントシェーダーの早期実行処理をここに追加（Mask -> SurfaceFade -> その他の順で依存を満たす）
             shaderCode += "//早期計算\n";
             foreach (var option in _options)
             {
-                if (option is not MaskTexture && option is not SurfaceFade) continue;
+                if (option is not MaskTexture && option is not SurfaceFade)
+                {
+                    continue;
+                }
                 foreach (var code in option.GetFragmentHeadCode(_refactOption))
                 {
                     shaderCode += "                " + code + "\n";
@@ -600,7 +664,10 @@ namespace UniVFX.Editor
             }
             foreach (var option in _options)
             {
-                if (option is MaskTexture || option is SurfaceFade) continue;
+                if (option is MaskTexture || option is SurfaceFade)
+                {
+                    continue;
+                }
                 foreach (var code in option.GetFragmentHeadCode(_refactOption))
                 {
                     shaderCode += "                " + code + "\n";
@@ -611,12 +678,18 @@ namespace UniVFX.Editor
             shaderCode += "//メイン計算\n";
             foreach (var option in _options)
             {
-                if (option is FakeLight) continue;
+                if (option is FakeLight)
+                {
+                    continue;
+                }
                 if (option is Dissolve)
                 {
                     foreach (var flOption in _options)
                     {
-                        if (flOption is not FakeLight) continue;
+                        if (flOption is not FakeLight)
+                        {
+                            continue;
+                        }
                         foreach (var code in flOption.GetFragmentCode(_refactOption))
                         {
                             shaderCode += "                " + code + "\n";
