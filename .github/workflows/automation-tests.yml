@@ -1,6 +1,9 @@
 name: Automation tests
 on:
   push:
+    branches:
+      - main
+      - 'v*'
     paths:
       - '.agents/tools/automation/**'
       - '.agents/tests/**'
@@ -22,6 +25,10 @@ on:
       - '.claude-plugin/**'
       - '.codex/hooks.json'
       - '.github/workflows/automation-tests.yml'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 permissions:
   contents: read
