@@ -47,14 +47,18 @@ namespace UniVFX.Editor
         {
             max += HeatValue();
             if(IsActive())
+            {
                 value += HeatValue();
+            }
         }
 
         public override void OptionGUI()
         {
             GUI.color = new Color(3f, 3f, 3f, 1.0f);
             if (IsActive())
+            {
                 GUI.color = new Color(5f, 5f, 5f, 1.0f);
+            }
             using (new EditorGUILayout.VerticalScope("Box"))
             {
                 using (new EditorGUI.IndentLevelScope())
@@ -73,10 +77,10 @@ namespace UniVFX.Editor
                                 {
                                     GUI.color = new Color(1f, 1f, 1f, 1f);
                                     UniVFXGUILayout.OptionTextureField(ref _mat, _Tex, "Texture");
-                                    UniVFXGUILayout.OptionSlider(ref _mat, _Param, "X", 0, -1, 1, _isCanvas);
-                                    UniVFXGUILayout.OptionSlider(ref _mat, _Param, "Y", 1, -1, 1, _isCanvas);
-                                    UniVFXGUILayout.OptionSlider(ref _mat, _Param, "Z", 2, -1, 1, _isCanvas);
-                                    UniVFXGUILayout.OptionSlider(ref _mat, _Param, "Intensity", 3, -1, 1, _isCanvas);
+                                    UniVFXGUILayout.OptionSlider(ref _mat, _Param, "X", index: 0, min: -1, max: 1, _isCanvas);
+                                    UniVFXGUILayout.OptionSlider(ref _mat, _Param, "Y", index: 1, min: -1, max: 1, _isCanvas);
+                                    UniVFXGUILayout.OptionSlider(ref _mat, _Param, "Z", index: 2, min: -1, max: 1, _isCanvas);
+                                    UniVFXGUILayout.OptionSlider(ref _mat, _Param, "Intensity", index: 3, min: -1, max: 1, _isCanvas);
                                     UniVFXGUILayout.UVGUILayoutVert(ref _mat, ref _viewUVGUI, _UV, _isCanvas);
                                 }
                             }
@@ -90,7 +94,9 @@ namespace UniVFX.Editor
         public override void CollectCustomData(ref List<List<string>> useCustomDataList)
         {
             if (!IsActive())
+            {
                 return;
+            }
             useCustomDataList[(int)_mat.GetVector(_UV + "Transform_Data").x].Add("VertexAnim Tile X");
             useCustomDataList[(int)_mat.GetVector(_UV + "Transform_Data").y].Add("VertexAnim Tile Y");
             useCustomDataList[(int)_mat.GetVector(_UV + "Transform_Data").z].Add("VertexAnim Offset X");
@@ -110,7 +116,9 @@ namespace UniVFX.Editor
         public override void CollectUVChannel(ref List<List<string>> useUVChannelList)
         {
             if (!IsActive())
+            {
                 return;
+            }
             useUVChannelList[_mat.GetInt(_UV + "Transform_Index")].Add(_Tex);
         }
 
@@ -126,7 +134,9 @@ namespace UniVFX.Editor
         {
             var code = new List<string>();
             if (!IsActive())
+            {
                 return code;
+            }
 
             var paramX = UniVFXGUILayout.VertexDataToVectorCode(_mat, _Param, 0, _isCanvas, refactOption);
             var paramY = UniVFXGUILayout.VertexDataToVectorCode(_mat, _Param, 1, _isCanvas, refactOption);
@@ -159,7 +169,9 @@ namespace UniVFX.Editor
             {
                 var paramData = _mat.GetVector(_Param + "_Data");
                 if(paramData.x == 0 || paramData.y == 0 || paramData.z == 0 || paramData.w == 0)
+                {
                     code.Add(_Param + "(\"" + _Param.Replace("_", "") + "\", Vector) = (1,0,0,0)");
+                }
                 
                 if (isTextureNone)
                 {
@@ -169,7 +181,9 @@ namespace UniVFX.Editor
                 {
                     var transformData = _mat.GetVector(_UV + "Transform_Data");
                     if(transformData.x == 0 || transformData.y == 0 || transformData.z == 0 || transformData.w == 0)
+                    {
                         code.Add(_UV + "Transform(\"" + _UV.Replace("_", "") + "Transform\", Vector) = (1,1,0,0)");
+                    }
                 }
             }
 
@@ -179,7 +193,9 @@ namespace UniVFX.Editor
         {
             var code = new List<string>();
             if (!IsActive())
+            {
                 return code;
+            }
 
             var paramX = UniVFXGUILayout.VertexDataToVectorCode(_mat, _Param, 0, _isCanvas, refactOption);
             var paramY = UniVFXGUILayout.VertexDataToVectorCode(_mat, _Param, 1, _isCanvas, refactOption);
@@ -204,7 +220,9 @@ namespace UniVFX.Editor
             {
                 var paramData = _mat.GetVector(_Param + "_Data");
                 if(paramData.x == 0 || paramData.y == 0 || paramData.z == 0 || paramData.w == 0)
+                {
                     code.Add("half4 " + _Param + ";");
+                }
                 
                 if (isTextureNone)
                 {
@@ -214,7 +232,9 @@ namespace UniVFX.Editor
                 {
                     var transformData = _mat.GetVector(_UV + "Transform_Data");
                     if(transformData.x == 0 || transformData.y == 0 || transformData.z == 0 || transformData.w == 0)
+                    {
                         code.Add("float4 " + _UV + "Transform;");
+                    }
                 }
             }
 
@@ -224,7 +244,9 @@ namespace UniVFX.Editor
         {
             var code = new List<string>();
             if (!IsActive())
+            {
                 return code;
+            }
 
             var paramX = UniVFXGUILayout.VertexDataToVectorCode(_mat, _Param, 0, _isCanvas, refactOption);
             var paramY = UniVFXGUILayout.VertexDataToVectorCode(_mat, _Param, 1, _isCanvas, refactOption);
@@ -272,7 +294,9 @@ namespace UniVFX.Editor
         {
             var code = new List<string>();
             if (!IsActive())
+            {
                 return code;
+            }
 
             var paramX = UniVFXGUILayout.VertexDataToVectorCode(_mat, _Param, 0, _isCanvas, refactOption);
             var paramY = UniVFXGUILayout.VertexDataToVectorCode(_mat, _Param, 1, _isCanvas, refactOption);

@@ -36,10 +36,14 @@ namespace UniVFX.Editor
             if (active)
             {
                 if(!_mat.IsKeywordEnabled(_IsActive)) 
+                {
                     _mat.EnableKeyword(_IsActive);
+                }
             }else{
                 if(_mat.IsKeywordEnabled(_IsActive)) 
+                {
                     _mat.DisableKeyword(_IsActive);
+                }
             }
         }
 
@@ -48,10 +52,14 @@ namespace UniVFX.Editor
             if (active)
             {
                 if(!mat.IsKeywordEnabled(_IsActive)) 
+                {
                     mat.EnableKeyword(_IsActive);
+                }
             }else{
                 if(mat.IsKeywordEnabled(_IsActive)) 
+                {
                     mat.DisableKeyword(_IsActive);
+                }
             }
         }
 
@@ -64,14 +72,18 @@ namespace UniVFX.Editor
         {
             max += HeatValue();
             if(IsActive())
+            {
                 value += HeatValue();
+            }
         }
 
         public override void OptionGUI()
         {
             GUI.color = new Color(3f, 3f, 3f, 1.0f);
             if (IsActive())
+            {
                 GUI.color = new Color(5f, 5f, 5f, 1.0f);
+            }
             using (new EditorGUILayout.VerticalScope("Box"))
             {
                 using (new EditorGUI.IndentLevelScope())
@@ -90,7 +102,7 @@ namespace UniVFX.Editor
                                 {
                                     GUI.color = new Color(1f, 1f, 1f, 1f);
                                     UniVFXGUILayout.OptionTextureField(ref _mat, _Tex, "Texture");
-                                    UniVFXGUILayout.OptionSlider(ref _mat, _Intensity, "Intensity", -1, 1, _isCanvas);
+                                    UniVFXGUILayout.OptionSlider(ref _mat, _Intensity, "Intensity", min: -1, max: 1, _isCanvas);
                                     _viewTargetGUI = EditorGUILayout.Foldout(_viewTargetGUI, "Target");
                                     if (_viewTargetGUI)
                                     {
@@ -115,7 +127,9 @@ namespace UniVFX.Editor
         public override void CollectCustomData(ref List<List<string>> useCustomDataList)
         {
             if (!IsActive())
+            {
                 return;
+            }
             useCustomDataList[(int)_mat.GetFloat(_Intensity + "_Data")].Add("Parallax Intensity");
         }
 
@@ -138,7 +152,9 @@ namespace UniVFX.Editor
         {
             var code = new List<string>();
             if (!IsActive())
+            {
                 return code;
+            }
 
             var intensity = UniVFXGUILayout.VertexDataToFloatCode(_mat, _Intensity, _isCanvas, refactOption);
             var isTargetNone = _mat.GetInt(_TargetMainTex) == 0 && _mat.GetInt(_TargetBlendTex) == 0 && _mat.GetInt(_TargetDissolveTex) == 0;
@@ -168,7 +184,9 @@ namespace UniVFX.Editor
             else
             {
                 if(_mat.GetInt(_Intensity + "_Data") == 0)
+                {
                     code.Add(_Intensity + "(\"" + _Intensity.Replace("_", "") + "\", float) = 1");
+                }
             }
 
             return code;
@@ -177,7 +195,9 @@ namespace UniVFX.Editor
         {
             var code = new List<string>();
             if (!IsActive())
+            {
                 return code;
+            }
 
             var intensity = UniVFXGUILayout.VertexDataToFloatCode(_mat, _Intensity, _isCanvas, refactOption);
             var isTargetNone = _mat.GetInt(_TargetMainTex) == 0 && _mat.GetInt(_TargetBlendTex) == 0 && _mat.GetInt(_TargetDissolveTex) == 0;
@@ -199,7 +219,9 @@ namespace UniVFX.Editor
             else
             {
                 if(_mat.GetInt(_Intensity + "_Data") == 0)
+                {
                     code.Add("half " + _Intensity + ";");
+                }
             }
             return code;
         }
@@ -207,7 +229,9 @@ namespace UniVFX.Editor
         {
             var code = new List<string>();
             if (!IsActive())
+            {
                 return code;
+            }
 
             var intensity = UniVFXGUILayout.VertexDataToFloatCode(_mat, _Intensity, _isCanvas, refactOption);
             var isTargetNone = _mat.GetInt(_TargetMainTex) == 0 && _mat.GetInt(_TargetBlendTex) == 0 && _mat.GetInt(_TargetDissolveTex) == 0;
@@ -256,7 +280,9 @@ namespace UniVFX.Editor
         {
             var code = new List<string>();
             if (!IsActive())
+            {
                 return code;
+            }
 
             var intensity = UniVFXGUILayout.VertexDataToFloatCode(_mat, _Intensity, _isCanvas, refactOption);
             var isTargetNone = _mat.GetInt(_TargetMainTex) == 0 && _mat.GetInt(_TargetBlendTex) == 0 && _mat.GetInt(_TargetDissolveTex) == 0;
@@ -296,7 +322,9 @@ namespace UniVFX.Editor
             code.Add(tex + ".x -= 0.5;");
             code.Add("float2 parallax = tangentSpaceViewDirection.xy * " + tex + ".x * " + intensity + " / tangentSpaceViewDirection.z;");
             if (MaskTexture.IsActive(_mat) && _mat.GetInt(MaskTexture._TargetParallax) == 1)
+            {
                 code.Add( "parallax *= " + MaskTexture._ResultValue + ";");
+            }
 
             code.Add("float2 " + _ResultValue + " = parallax;");
             code.Add("");

@@ -49,7 +49,9 @@ namespace UniVFX.Editor
         {
             max += HeatValue();
             if (IsActive())
+            {
                 value += HeatValue();
+            }
         }
 
         public override void OptionGUI()

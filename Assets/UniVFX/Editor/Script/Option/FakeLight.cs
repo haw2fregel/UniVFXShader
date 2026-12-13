@@ -36,10 +36,14 @@ namespace UniVFX.Editor
             if (active)
             {
                 if(!_mat.IsKeywordEnabled(_IsActive)) 
+                {
                     _mat.EnableKeyword(_IsActive);
+                }
             }else{
                 if(_mat.IsKeywordEnabled(_IsActive)) 
+                {
                     _mat.DisableKeyword(_IsActive);
+                }
             }
         }
 
@@ -48,10 +52,14 @@ namespace UniVFX.Editor
             if (active)
             {
                 if(!mat.IsKeywordEnabled(_IsActive)) 
+                {
                     mat.EnableKeyword(_IsActive);
+                }
             }else{
                 if(mat.IsKeywordEnabled(_IsActive)) 
+                {
                     mat.DisableKeyword(_IsActive);
+                }
             }
         }
 
@@ -64,14 +72,18 @@ namespace UniVFX.Editor
         {
             max += HeatValue();
             if(IsActive())
+            {
                 value += HeatValue();
+            }
         }
 
         public override void OptionGUI()
         {
             GUI.color = new Color(3f, 3f, 3f, 1.0f);
             if (IsActive())
+            {
                 GUI.color = new Color(5f, 5f, 5f, 1.0f);
+            }
             using (new EditorGUILayout.VerticalScope("Box"))
             {
                 using (new EditorGUI.IndentLevelScope())
@@ -90,7 +102,7 @@ namespace UniVFX.Editor
                                 {
                                     GUI.color = new Color(1f, 1f, 1f, 1f);
                                     UniVFXGUILayout.OptionTextureField(ref _mat, _Tex, "Texture");
-                                    UniVFXGUILayout.OptionSlider(ref _mat, _Intensity, "Intensity", 0, 5, _isCanvas);
+                                    UniVFXGUILayout.OptionSlider(ref _mat, _Intensity, "Intensity", min: 0, max: 5, _isCanvas);
                                     UniVFXGUILayout.OptionColorField(ref _mat, _LightColor, "Light Color", _isCanvas);
                                     UniVFXGUILayout.OptionColorField(ref _mat, _ShadowColor, "Shadow Color", _isCanvas);
                                     EditorGUILayout.Space();
@@ -98,16 +110,16 @@ namespace UniVFX.Editor
                                     var type = UniVFXGUILayout.OptionPopupField(ref _mat, _Type, "Light Type", _TypeOption);
                                     if (type == 0)
                                     {
-                                        UniVFXGUILayout.OptionSlider(ref _mat, _Param, "X", 0, -1, 1, _isCanvas);
-                                        UniVFXGUILayout.OptionSlider(ref _mat, _Param, "Y", 1, -1, 1, _isCanvas);
-                                        UniVFXGUILayout.OptionSlider(ref _mat, _Param, "Z", 2, -1, 1, _isCanvas);
+                                        UniVFXGUILayout.OptionSlider(ref _mat, _Param, "X", index: 0, min: -1, max: 1, _isCanvas);
+                                        UniVFXGUILayout.OptionSlider(ref _mat, _Param, "Y", index: 1, min: -1, max: 1, _isCanvas);
+                                        UniVFXGUILayout.OptionSlider(ref _mat, _Param, "Z", index: 2, min: -1, max: 1, _isCanvas);
                                     }
                                     else
                                     {
-                                        UniVFXGUILayout.OptionSlider(ref _mat, _Param, "X", 0, -10, 10, _isCanvas);
-                                        UniVFXGUILayout.OptionSlider(ref _mat, _Param, "Y", 1, -10, 10, _isCanvas);
-                                        UniVFXGUILayout.OptionSlider(ref _mat, _Param, "Z", 2, -10, 10, _isCanvas);
-                                        UniVFXGUILayout.OptionSlider(ref _mat, _Param, "Distance", 3, 0.001f, 10, _isCanvas);
+                                        UniVFXGUILayout.OptionSlider(ref _mat, _Param, "X", index: 0, min: -10, max: 10, _isCanvas);
+                                        UniVFXGUILayout.OptionSlider(ref _mat, _Param, "Y", index: 1, min: -10, max: 10, _isCanvas);
+                                        UniVFXGUILayout.OptionSlider(ref _mat, _Param, "Z", index: 2, min: -10, max: 10, _isCanvas);
+                                        UniVFXGUILayout.OptionSlider(ref _mat, _Param, "Distance", index: 3, min: 0.001f, max: 10, _isCanvas);
                                     }
                                 }
                             }
@@ -121,7 +133,9 @@ namespace UniVFX.Editor
         public override void CollectCustomData(ref List<List<string>> useCustomDataList)
         {
             if (!IsActive())
+            {
                 return;
+            }
             useCustomDataList[(int)_mat.GetVector(_Param + "_Data").x].Add("FakeLight X");
             useCustomDataList[(int)_mat.GetVector(_Param + "_Data").y].Add("FakeLight Y");
             useCustomDataList[(int)_mat.GetVector(_Param + "_Data").z].Add("FakeLight Z");
@@ -132,7 +146,9 @@ namespace UniVFX.Editor
         public override void CollectCustomColorData(ref List<List<string>> useCustomDataList)
         {
             if (!IsActive())
+            {
                 return;
+            }
             useCustomDataList[_mat.GetInt(_LightColor + "_Data")].Add("FakeLight Color");
             useCustomDataList[_mat.GetInt(_ShadowColor + "_Data")].Add("FakeShadow Color");
         }
@@ -153,7 +169,9 @@ namespace UniVFX.Editor
         {
             var code = new List<string>();
             if (!IsActive())
+            {
                 return code;
+            }
 
             var isFixedValue = refactOption.HasFlag(RefactOption.PropertiesToFixedValue);
             var isTextureNone = _mat.GetTexture(_Tex) == null && refactOption.HasFlag(RefactOption.NoneTextureToFixedValue);
@@ -174,14 +192,22 @@ namespace UniVFX.Editor
             else
             {
                 if (_mat.GetInt(_LightColor + "_Data") == 0)
+                {
                     code.Add("[HDR]" + _LightColor + "(\"" + _LightColor.Replace("_", "") + "\", Color) = (1,1,1,1)");
+                }
                 if (_mat.GetInt(_ShadowColor + "_Data") == 0)
+                {
                     code.Add(_ShadowColor + "(\"" + _ShadowColor.Replace("_", "") + "\", Color) = (1,1,1,1)");
+                }
                 if(_mat.GetInt(_Intensity + "_Data") == 0)
+                {
                     code.Add(_Intensity + "(\"" + _Intensity.Replace("_", "") + "\", float) = 1");
+                }
                 var paramData = _mat.GetVector(_Param + "_Data");
                 if(paramData.x == 0 || paramData.y == 0 || paramData.z == 0 || paramData.w == 0)
+                {
                     code.Add(_Param + "(\"" + _Param.Replace("_", "") + "\", Vector) = (1,0,0,0)");
+                }
             }
             
             return code;
@@ -190,7 +216,9 @@ namespace UniVFX.Editor
         {
             var code = new List<string>();
             if (!IsActive())
+            {
                 return code;
+            }
 
             var isFixedValue = refactOption.HasFlag(RefactOption.PropertiesToFixedValue);
             
@@ -202,14 +230,22 @@ namespace UniVFX.Editor
             else
             {
                 if (_mat.GetInt(_LightColor + "_Data") == 0)
+                {
                     code.Add("half4 " + _LightColor + ";");
+                }
                 if (_mat.GetInt(_ShadowColor + "_Data") == 0)
+                {
                     code.Add("half4 " + _ShadowColor + ";");
+                }
                 if(_mat.GetInt(_Intensity + "_Data") == 0)
+                {
                     code.Add("half " + _Intensity + ";");
+                }
                 var paramData = _mat.GetVector(_Param + "_Data");
                 if(paramData.x == 0 || paramData.y == 0 || paramData.z == 0 || paramData.w == 0)
+                {
                     code.Add("half4 " + _Param + ";");
+                }
             }
             return code;
         }
@@ -262,7 +298,9 @@ namespace UniVFX.Editor
             var code = new List<string>();
 
             if (!IsActive())
+            {
                 return code;
+            }
 
             var intensity = UniVFXGUILayout.VertexDataToFloatCode(_mat, _Intensity, _isCanvas, refactOption);
             var isTextureNone = _mat.GetTexture(_Tex) == null && refactOption.HasFlag(RefactOption.NoneTextureToFixedValue);
@@ -307,7 +345,9 @@ namespace UniVFX.Editor
             code.Add("float fakeLightIntensity = saturate(" + intensity + " * attan);");
 
             if (MaskTexture.IsActive(_mat) && _mat.GetInt(MaskTexture._TargetFakeLight) == 1)
+            {
                 code.Add("fakeLightIntensity *= " + MaskTexture._ResultValue + ";");
+            }
 
             if (_isBRP)
             {

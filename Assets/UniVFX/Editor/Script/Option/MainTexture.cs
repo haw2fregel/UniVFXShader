@@ -37,14 +37,18 @@ namespace UniVFX.Editor
         {
             max += HeatValue();
             if (IsActive())
+            {
                 value += HeatValue();
+            }
         }
 
         public override void OptionGUI()
         {
             GUI.color = new Color(3f, 3f, 3f, 1.0f);
             if (IsActive())
+            {
                 GUI.color = new Color(5f, 5f, 5f, 1.0f);
+            }
             using (new EditorGUILayout.VerticalScope("Box"))
             {
                 using (new EditorGUI.IndentLevelScope())
@@ -59,7 +63,10 @@ namespace UniVFX.Editor
                             using (new EditorGUI.IndentLevelScope())
                             {
                                 GUI.color = new Color(1f, 1f, 1f, 1f);
-                                if(!_isCanvas) UniVFXGUILayout.OptionTextureField(ref _mat, _Tex, "Texture");
+                                if(!_isCanvas)
+                                {
+                                    UniVFXGUILayout.OptionTextureField(ref _mat, _Tex, "Texture");
+                                }
                                 UniVFXGUILayout.OptionColorField(ref _mat, _Color, "Color", _isCanvas);
                                 UniVFXGUILayout.OptionBoolField(ref _mat, _ColorMultiple, "Color Multiple");
                                 UniVFXGUILayout.OptionBoolField(ref _mat, _AlphaMultiple, "Alpha Multiple");
@@ -119,7 +126,9 @@ namespace UniVFX.Editor
             else
             {
                 if (_mat.GetInt(_Color + "_Data") == 0)
+                {
                     code.Add(_Color + "(\"" + _Color.Replace("_", "") + "\", Color) = (1,1,1,1)");
+                }
                 
                 if (isTextureNone)
                 {
@@ -129,7 +138,9 @@ namespace UniVFX.Editor
                 {
                     var transformData = _mat.GetVector(_UV + "Transform_Data");
                     if(transformData.x == 0 || transformData.y == 0 || transformData.z == 0 || transformData.w == 0)
+                    {
                         code.Add(_UV + "Transform(\"" + _UV.Replace("_", "") + "Transform\", Vector) = (1,1,0,0)");
+                    }
                 }
             }
             return code;
@@ -156,11 +167,15 @@ namespace UniVFX.Editor
                 {
                     var transformData = _mat.GetVector(_UV + "Transform_Data");
                     if(transformData.x == 0 || transformData.y == 0 || transformData.z == 0 || transformData.w == 0)
+                    {
                         code.Add("float4 " + _UV + "Transform;");
+                    }
                 }
 
                 if (_mat.GetInt(_Color + "_Data") == 0)
+                {
                     code.Add("half4 " + _Color + ";");
+                }
             }
 
             
@@ -309,9 +324,13 @@ namespace UniVFX.Editor
 
                 }
                 if (UVDistortion.IsActive(_mat) && _mat.GetInt(UVDistortion._TargetMainTex) == 1)
+                {
                     code.Add(uv + " += " + UVDistortion._ResultValue + ";");
+                }
                 if (UVParallax.IsActive(_mat) && _mat.GetInt(UVParallax._TargetMainTex) == 1)
+                {
                     code.Add(uv + " += " + UVParallax._ResultValue + ";");
+                }
 
                 if(_isBRP)
                 {
@@ -323,13 +342,21 @@ namespace UniVFX.Editor
                 }
             }
             if (MaskTexture.IsActive(_mat) && _mat.GetInt(MaskTexture._TargetMainTex) == 1)
+            {
                 code.Add(tex + " *= " + MaskTexture._ResultValue + ";");
+            }
             if (SurfaceFade.IsActive(_mat) && _mat.GetInt(SurfaceFade._TargetMainTex) == 1)
+            {
                 code.Add(tex + " *= " + SurfaceFade._ResultValue + ";");
+            }
             if (colorMultiple && color != "half4(1.000, 1.000, 1.000, 1.000)")
+            {
                 code.Add(tex + ".rgb *= " + color + ".rgb;");
+            }
             if (alphaMultiple && color != "half4(1.000, 1.000, 1.000, 1.000)")
+            {
                 code.Add(tex + ".a *= " + color + ".a;");
+            }
             code.Add("col = " + tex + ";");
             code.Add("");
             return code;

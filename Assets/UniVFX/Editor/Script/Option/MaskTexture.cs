@@ -59,14 +59,18 @@ namespace UniVFX.Editor
         {
             max += HeatValue();
             if (IsActive())
+            {
                 value += HeatValue();
+            }
         }
 
         public override void OptionGUI()
         {
             GUI.color = new Color(3f, 3f, 3f, 1.0f);
             if (IsActive())
+            {
                 GUI.color = new Color(5f, 5f, 5f, 1.0f);
+            }
             using (new EditorGUILayout.VerticalScope("Box"))
             {
                 using (new EditorGUI.IndentLevelScope())
@@ -86,7 +90,7 @@ namespace UniVFX.Editor
                                     GUI.color = new Color(1f, 1f, 1f, 1f);
 
                                     UniVFXGUILayout.OptionTextureField(ref _mat, _Tex, "Texture");
-                                    UniVFXGUILayout.OptionSlider(ref _mat, _Offset, "Value Offset", -2, 2, _isCanvas);
+                                    UniVFXGUILayout.OptionSlider(ref _mat, _Offset, "Value Offset", min: -2, max: 2, _isCanvas);
                                     UniVFXGUILayout.OptionBoolField(ref _mat, _Repeat, "Repeat");
                                     UniVFXGUILayout.UVGUILayout(ref _mat, ref _viewUVGUI, _UV, _isCanvas);
 
@@ -115,7 +119,9 @@ namespace UniVFX.Editor
                                                 EditorGUI.HelpBox(rect, "Please BlendTexture Active", MessageType.Warning);
                                                 rect.xMin = rect.xMax - 70;
                                                 if (GUI.Button(rect, "Fix now"))
+                                                {
                                                     BlendTexture.SetActive(_mat, true);
+                                                }
                                                 EditorGUILayout.GetControlRect();
                                             }
 
@@ -127,7 +133,9 @@ namespace UniVFX.Editor
                                                 EditorGUI.HelpBox(rect, "Please GradationColor Active", MessageType.Warning);
                                                 rect.xMin = rect.xMax - 70;
                                                 if (GUI.Button(rect, "Fix now"))
+                                                {
                                                     GradationColor.SetActive(_mat, true);
+                                                }
                                                 EditorGUILayout.GetControlRect();
                                             }
 
@@ -139,7 +147,9 @@ namespace UniVFX.Editor
                                                 EditorGUI.HelpBox(rect, "Please Distortion Active", MessageType.Warning);
                                                 rect.xMin = rect.xMax - 70;
                                                 if (GUI.Button(rect, "Fix now"))
+                                                {
                                                     UVDistortion.SetActive(_mat, true);
+                                                }
                                                 EditorGUILayout.GetControlRect();
                                             }
 
@@ -151,7 +161,9 @@ namespace UniVFX.Editor
                                                 EditorGUI.HelpBox(rect, "Please Dissolve Active", MessageType.Warning);
                                                 rect.xMin = rect.xMax - 70;
                                                 if (GUI.Button(rect, "Fix now"))
+                                                {
                                                     Dissolve.SetActive(_mat, true);
+                                                }
                                                 EditorGUILayout.GetControlRect();
                                             }
 
@@ -163,7 +175,9 @@ namespace UniVFX.Editor
                                                 EditorGUI.HelpBox(rect, "Please SurfaceFade Active", MessageType.Warning);
                                                 rect.xMin = rect.xMax - 70;
                                                 if (GUI.Button(rect, "Fix now"))
+                                                {
                                                     SurfaceFade.SetActive(_mat, true);
+                                                }
                                                 EditorGUILayout.GetControlRect();
                                             }
 
@@ -175,7 +189,9 @@ namespace UniVFX.Editor
                                                 EditorGUI.HelpBox(rect, "Please HSVShift Active", MessageType.Warning);
                                                 rect.xMin = rect.xMax - 70;
                                                 if (GUI.Button(rect, "Fix now"))
+                                                {
                                                     HSVShift.SetActive(_mat, true);
+                                                }
                                                 EditorGUILayout.GetControlRect();
                                             }
 
@@ -187,7 +203,9 @@ namespace UniVFX.Editor
                                                 EditorGUI.HelpBox(rect, "Please FakeLight Active", MessageType.Warning);
                                                 rect.xMin = rect.xMax - 70;
                                                 if (GUI.Button(rect, "Fix now"))
+                                                {
                                                     FakeLight.SetActive(_mat, true);
+                                                }
                                                 EditorGUILayout.GetControlRect();
                                             }
 
@@ -199,7 +217,9 @@ namespace UniVFX.Editor
                                                 EditorGUI.HelpBox(rect, "Please UVParallax Active", MessageType.Warning);
                                                 rect.xMin = rect.xMax - 70;
                                                 if (GUI.Button(rect, "Fix now"))
+                                                {
                                                     UVParallax.SetActive(_mat, true);
+                                                }
                                                 EditorGUILayout.GetControlRect();
                                             }
 
@@ -217,7 +237,9 @@ namespace UniVFX.Editor
         public override void CollectCustomData(ref List<List<string>> useCustomDataList)
         {
             if (!IsActive())
+            {
                 return;
+            }
             useCustomDataList[(int)_mat.GetVector(_UV + "Transform_Data").x].Add("MaskUV Tile X");
             useCustomDataList[(int)_mat.GetVector(_UV + "Transform_Data").y].Add("MaskUV Tile Y");
             useCustomDataList[(int)_mat.GetVector(_UV + "Transform_Data").z].Add("MaskUV Offset X");
@@ -233,14 +255,18 @@ namespace UniVFX.Editor
         public override void CollectUVChannel(ref List<List<string>> useUVChannelList)
         {
             if (!IsActive())
+            {
                 return;
+            }
             useUVChannelList[_mat.GetInt(_UV + "Transform_Index")].Add(_Tex);
         }
 
         public override void VaridateCustomData()
         {
             if (!IsActive())
+            {
                 return;
+            }
 
             UniVFXGUILayout.VaridateCustomDataVector(ref _mat, _UV + "Transform", _isCanvas);
             UniVFXGUILayout.VaridateArrayIndex(ref _mat, _UV + "Transform_Index", UniVFXGUILayout.GetUVChannelOption(_isCanvas));
@@ -251,7 +277,9 @@ namespace UniVFX.Editor
         {
             var code = new List<string>();
             if (!IsActive())
+            {
                 return code;
+            }
 
             var isInvalid = _mat.GetFloat(_TargetBlendTex) == 0 && _mat.GetFloat(_TargetGradation) == 0 && _mat.GetFloat(_TargetDistortionTex) == 0 && _mat.GetFloat(_TargetDissolveTex) == 0
                 && _mat.GetFloat(_TargetSurfaceFade) == 0 && _mat.GetFloat(_TargetHSVShift) == 0 && _mat.GetFloat(_TargetFakeLight) == 0 && _mat.GetFloat(_TargetParallax) == 0 && _mat.GetFloat(_TargetMainTex) == 0;
@@ -280,7 +308,9 @@ namespace UniVFX.Editor
             else
             {
                 if(_mat.GetInt(_Offset + "_Data") == 0)
+                {
                     code.Add(_Offset + "(\"" + _Offset.Replace("_", "") + "\", float) = 0");
+                }
                 
                 if (isTextureNone)
                 {
@@ -290,7 +320,9 @@ namespace UniVFX.Editor
                 {
                     var transformData = _mat.GetVector(_UV + "Transform_Data");
                     if(transformData.x == 0 || transformData.y == 0 || transformData.z == 0 || transformData.w == 0)
+                    {
                         code.Add(_UV + "Transform(\"" + _UV.Replace("_", "") + "Transform\", Vector) = (1,1,0,0)");
+                    }
                 }
             }
 
@@ -300,7 +332,9 @@ namespace UniVFX.Editor
         {
             var code = new List<string>();
             if (!IsActive())
+            {
                 return code;
+            }
 
             var isInvalid = _mat.GetFloat(_TargetBlendTex) == 0 && _mat.GetFloat(_TargetGradation) == 0 && _mat.GetFloat(_TargetDistortionTex) == 0 && _mat.GetFloat(_TargetDissolveTex) == 0
                 && _mat.GetFloat(_TargetSurfaceFade) == 0 && _mat.GetFloat(_TargetHSVShift) == 0 && _mat.GetFloat(_TargetFakeLight) == 0 && _mat.GetFloat(_TargetParallax) == 0 && _mat.GetFloat(_TargetMainTex) == 0;
@@ -326,11 +360,15 @@ namespace UniVFX.Editor
                 {
                     var transformData = _mat.GetVector(_UV + "Transform_Data");
                     if(transformData.x == 0 || transformData.y == 0 || transformData.z == 0 || transformData.w == 0)
+                    {
                         code.Add("float4 " + _UV + "Transform;");
+                    }
                 }
 
                 if(_mat.GetInt(_Offset + "_Data") == 0)
+                {
                     code.Add("half " + _Offset + ";");
+                }
             }
 
             return code;
@@ -339,7 +377,9 @@ namespace UniVFX.Editor
         {
             var code = new List<string>();
             if (!IsActive())
+            {
                 return code;
+            }
 
             var isInvalid = _mat.GetFloat(_TargetBlendTex) == 0 && _mat.GetFloat(_TargetGradation) == 0 && _mat.GetFloat(_TargetDistortionTex) == 0 && _mat.GetFloat(_TargetDissolveTex) == 0
                 && _mat.GetFloat(_TargetSurfaceFade) == 0 && _mat.GetFloat(_TargetHSVShift) == 0 && _mat.GetFloat(_TargetFakeLight) == 0 && _mat.GetFloat(_TargetParallax) == 0 && _mat.GetFloat(_TargetMainTex) == 0;
@@ -373,7 +413,9 @@ namespace UniVFX.Editor
         {
             var code = new List<string>();
             if (!IsActive())
+            {
                 return code;
+            }
             
             var isInvalid = _mat.GetFloat(_TargetBlendTex) == 0 && _mat.GetFloat(_TargetGradation) == 0 && _mat.GetFloat(_TargetDistortionTex) == 0 && _mat.GetFloat(_TargetDissolveTex) == 0
                 && _mat.GetFloat(_TargetSurfaceFade) == 0 && _mat.GetFloat(_TargetHSVShift) == 0 && _mat.GetFloat(_TargetFakeLight) == 0 && _mat.GetFloat(_TargetParallax) == 0 && _mat.GetFloat(_TargetMainTex) == 0;
@@ -405,7 +447,9 @@ namespace UniVFX.Editor
         {
             var code = new List<string>();
             if (!IsActive())
+            {
                 return code;
+            }
 
             var isInvalid = _mat.GetFloat(_TargetBlendTex) == 0 && _mat.GetFloat(_TargetGradation) == 0 && _mat.GetFloat(_TargetDistortionTex) == 0 && _mat.GetFloat(_TargetDissolveTex) == 0
                 && _mat.GetFloat(_TargetSurfaceFade) == 0 && _mat.GetFloat(_TargetHSVShift) == 0 && _mat.GetFloat(_TargetFakeLight) == 0 && _mat.GetFloat(_TargetParallax) == 0 && _mat.GetFloat(_TargetMainTex) == 0;
@@ -460,7 +504,9 @@ namespace UniVFX.Editor
         {
             var code = new List<string>();
             if (!IsActive())
+            {
                 return code;
+            }
 
             var isInvalid = _mat.GetFloat(_TargetBlendTex) == 0 && _mat.GetFloat(_TargetGradation) == 0 && _mat.GetFloat(_TargetDistortionTex) == 0 && _mat.GetFloat(_TargetDissolveTex) == 0
                 && _mat.GetFloat(_TargetSurfaceFade) == 0 && _mat.GetFloat(_TargetHSVShift) == 0 && _mat.GetFloat(_TargetFakeLight) == 0 && _mat.GetFloat(_TargetParallax) == 0 && _mat.GetFloat(_TargetMainTex) == 0;
@@ -517,7 +563,9 @@ namespace UniVFX.Editor
                 }
             }
             if(offset != "0")
+            {
                 code.Add(tex + " += " + offset + ";");
+            }
             if (_mat.GetInt(_Repeat) == 1)
             {
                 code.Add("half maskRepeat = abs(frac(" + tex + ".x * 0.5 + 0.5) * 2.0 - 1.0);");
