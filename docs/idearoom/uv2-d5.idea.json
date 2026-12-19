@@ -31,8 +31,15 @@
       },
       {
         "id": "uv2-d5-b3",
-        "type": "subhead",
-        "text": "内部識別子の綴り修正"
+        "type": "bullet",
+        "text": "内部識別子の綴り修正",
+        "runs": [
+          [
+            0,
+            10,
+            "bold"
+          ]
+        ]
       },
       {
         "id": "uv2-d5-b4",
@@ -62,12 +69,20 @@
             70,
             "mono"
           ]
-        ]
+        ],
+        "continued": true
       },
       {
         "id": "uv2-d5-b5",
-        "type": "subhead",
-        "text": "一括移行・再ベイクの保証範囲と配布サンプルの責務分離"
+        "type": "bullet",
+        "text": "一括移行・再ベイクの保証範囲と配布サンプルの責務分離",
+        "runs": [
+          [
+            0,
+            26,
+            "bold"
+          ]
+        ]
       },
       {
         "id": "uv2-d5-b6",
@@ -204,12 +219,20 @@
             754,
             "mono"
           ]
-        ]
+        ],
+        "continued": true
       },
       {
         "id": "uv2-d5-b7",
-        "type": "subhead",
-        "text": "自動移行の対象外"
+        "type": "bullet",
+        "text": "自動移行の対象外",
+        "runs": [
+          [
+            0,
+            8,
+            "bold"
+          ]
+        ]
       },
       {
         "id": "uv2-d5-b8",
@@ -251,7 +274,8 @@
             197,
             "mono"
           ]
-        ]
+        ],
+        "continued": true
       }
     ],
     "nodes": [

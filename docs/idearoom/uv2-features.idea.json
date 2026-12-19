@@ -190,8 +190,15 @@
       },
       {
         "id": "uv2-features-b22",
-        "type": "subhead",
-        "text": "純 HLSL 単一正本ベースの 8 シェーダー構成"
+        "type": "bullet",
+        "text": "純 HLSL 単一正本ベースの 8 シェーダー構成",
+        "runs": [
+          [
+            0,
+            25,
+            "bold"
+          ]
+        ]
       },
       {
         "id": "uv2-features-b23",
@@ -213,12 +220,20 @@
             233,
             "mono"
           ]
-        ]
+        ],
+        "continued": true
       },
       {
         "id": "uv2-features-b24",
-        "type": "subhead",
-        "text": "横断 CustomData / 標準 Particle Streams（仮想ストリーム窓・自動同期）/ 外部入力とランタイム制御コンポーネント群"
+        "type": "bullet",
+        "text": "横断 CustomData / 標準 Particle Streams（仮想ストリーム窓・自動同期）/ 外部入力とランタイム制御コンポーネント群",
+        "runs": [
+          [
+            0,
+            72,
+            "bold"
+          ]
+        ]
       },
       {
         "id": "uv2-features-b25",
@@ -445,175 +460,191 @@
             1272,
             "mono"
           ]
-        ]
+        ],
+        "continued": true
       },
       {
         "id": "uv2-features-b26",
-        "type": "text",
-        "text": "1. Particle CustomData 同期：標準の Particle Custom Vertex Streams 入力を維持したうえで、ParticleSystem.customData モジュールへ外部値や Transform.position を流し込む任意の書き込み手段として提供する（既存設定の保持および Renderer 側ストリーム不足は自動診断・修復と連携する）。",
+        "type": "bullet",
+        "text": "Particle CustomData 同期：標準の Particle Custom Vertex Streams 入力を維持したうえで、ParticleSystem.customData モジュールへ外部値や Transform.position を流し込む任意の書き込み手段として提供する（既存設定の保持および Renderer 側ストリーム不足は自動診断・修復と連携する）。",
         "runs": [
           [
-            3,
-            25,
+            0,
+            22,
             "bold"
           ],
           [
-            72,
+            69,
+            94,
+            "mono"
+          ],
+          [
+            106,
+            124,
+            "mono"
+          ]
+        ],
+        "indent": 1,
+        "ordinal": 1
+      },
+      {
+        "id": "uv2-features-b27",
+        "type": "bullet",
+        "text": "MPB 外部プロパティ入力：事前確保した外部入力用 Vector4 プロパティ枠へ MaterialPropertyBlock で入力し、TrailRenderer / LineRenderer / SkinnedMeshRenderer や頂点 CustomData 8 枠超過時の補助に対応する（MPB 併用時は SRP Batcher 対象外。既存 MPB を持つ複数マテリアル Renderer での Renderer 単位／マテリアル単位の対応範囲・既存プロパティ維持・無効化時復元は Phase 1 で確定）。",
+        "runs": [
+          [
+            0,
+            13,
+            "bold"
+          ],
+          [
+            26,
+            33,
+            "mono"
+          ],
+          [
+            42,
+            63,
+            "mono"
+          ],
+          [
+            69,
+            82,
+            "mono"
+          ],
+          [
+            85,
             97,
             "mono"
           ],
           [
-            109,
-            127,
-            "mono"
-          ]
-        ]
-      },
-      {
-        "id": "uv2-features-b27",
-        "type": "text",
-        "text": "2. MPB 外部プロパティ入力：事前確保した外部入力用 Vector4 プロパティ枠へ MaterialPropertyBlock で入力し、TrailRenderer / LineRenderer / SkinnedMeshRenderer や頂点 CustomData 8 枠超過時の補助に対応する（MPB 併用時は SRP Batcher 対象外。既存 MPB を持つ複数マテリアル Renderer での Renderer 単位／マテリアル単位の対応範囲・既存プロパティ維持・無効化時復元は Phase 1 で確定）。",
-        "runs": [
-          [
-            3,
-            16,
-            "bold"
-          ],
-          [
-            29,
-            36,
-            "mono"
-          ],
-          [
-            45,
-            66,
-            "mono"
-          ],
-          [
-            72,
-            85,
-            "mono"
-          ],
-          [
-            88,
             100,
-            "mono"
-          ],
-          [
-            103,
-            122,
+            119,
             "mono"
           ]
-        ]
+        ],
+        "indent": 1,
+        "ordinal": 2
       },
       {
         "id": "uv2-features-b28",
-        "type": "text",
-        "text": "3. Mesh CustomData 注入（Animation / スクリプト駆動）：Animator / Timeline / SetValue 等から MeshRenderer へ頂点ストリームを注入し SRP Batcher を維持する（既存 additionalVertexStreams がある場合の共存／見送り・無効化時復元は Phase 1 で確定）。",
+        "type": "bullet",
+        "text": "Mesh CustomData 注入（Animation / スクリプト駆動）：Animator / Timeline / SetValue 等から MeshRenderer へ頂点ストリームを注入し SRP Batcher を維持する（既存 additionalVertexStreams がある場合の共存／見送り・無効化時復元は Phase 1 で確定）。",
         "runs": [
           [
-            3,
-            42,
+            0,
+            39,
             "bold"
           ],
           [
-            65,
-            73,
-            "mono"
-          ],
-          [
-            78,
-            90,
-            "mono"
-          ],
-          [
-            125,
-            148,
-            "mono"
-          ]
-        ]
-      },
-      {
-        "id": "uv2-features-b29",
-        "type": "text",
-        "text": "4. SingleParticle（ParticleSystem 同期再生の単体メッシュ駆動）：「1 粒だけの ParticleSystem」を作らずに単体メッシュを駆動できるよう、親等の ParticleSystem と再生・停止・時刻スクラブを同期（単体再生も可）し、寿命管理・乱数・カーブ評価・時刻同期を共通化したうえで、反映方式を Transform Simulate（Transform 操作可の第一候補）・Mesh Simulate（Transform 維持の低頂点メッシュ向け、CPU 頂点編集で SRP Batcher 維持）・GPU Simulate（Transform 維持の高頂点メッシュ／VR SPS-I・複数カメラ Billboard 向け、シェーダー側 3D 限定 Vertex Billboard / Stretched Billboard 連動、MPB 経由時は SRP Batcher 対象外）の 3 種から選べるようにする（外部入力スロット本数・推奨頂点数基準・描画専用子 Transform 指定・内部コンポーネント境界・各方式での CustomData 受け渡し経路と SRP Batcher 維持条件・親停止種別 StopEmitting / StopEmittingAndClear と一時停止・同一再生中の乱数再利用と新規再生再抽選の境界・Mesh Simulate の Mesh.isReadable 条件と Player 不可時の案内／別方式切替・共有メッシュ非破壊分離・GPU Simulate／Billboard の Renderer.localBounds 保証方針は Phase 1 で確定）。",
-        "runs": [
-          [
-            3,
-            17,
-            "mono"
-          ],
-          [
-            3,
-            47,
-            "bold"
-          ],
-          [
-            18,
-            32,
-            "mono"
-          ],
-          [
-            56,
+            62,
             70,
             "mono"
           ],
           [
-            95,
-            109,
+            75,
+            87,
             "mono"
           ],
           [
-            170,
-            188,
-            "mono"
-          ],
-          [
-            209,
-            222,
-            "mono"
-          ],
-          [
-            272,
-            284,
-            "mono"
-          ],
-          [
-            528,
-            540,
-            "mono"
-          ],
-          [
-            543,
-            563,
-            "mono"
-          ],
-          [
-            593,
-            606,
-            "mono"
-          ],
-          [
-            609,
-            624,
-            "mono"
-          ],
-          [
-            661,
-            673,
-            "mono"
-          ],
-          [
-            686,
-            706,
+            122,
+            145,
             "mono"
           ]
-        ]
+        ],
+        "indent": 1,
+        "ordinal": 3
+      },
+      {
+        "id": "uv2-features-b29",
+        "type": "bullet",
+        "text": "SingleParticle（ParticleSystem 同期再生の単体メッシュ駆動）：「1 粒だけの ParticleSystem」を作らずに単体メッシュを駆動できるよう、親等の ParticleSystem と再生・停止・時刻スクラブを同期（単体再生も可）し、寿命管理・乱数・カーブ評価・時刻同期を共通化したうえで、反映方式を Transform Simulate（Transform 操作可の第一候補）・Mesh Simulate（Transform 維持の低頂点メッシュ向け、CPU 頂点編集で SRP Batcher 維持）・GPU Simulate（Transform 維持の高頂点メッシュ／VR SPS-I・複数カメラ Billboard 向け、シェーダー側 3D 限定 Vertex Billboard / Stretched Billboard 連動、MPB 経由時は SRP Batcher 対象外）の 3 種から選べるようにする（外部入力スロット本数・推奨頂点数基準・描画専用子 Transform 指定・内部コンポーネント境界・各方式での CustomData 受け渡し経路と SRP Batcher 維持条件・親停止種別 StopEmitting / StopEmittingAndClear と一時停止・同一再生中の乱数再利用と新規再生再抽選の境界・Mesh Simulate の Mesh.isReadable 条件と Player 不可時の案内／別方式切替・共有メッシュ非破壊分離・GPU Simulate／Billboard の Renderer.localBounds 保証方針は Phase 1 で確定）。",
+        "runs": [
+          [
+            0,
+            14,
+            "mono"
+          ],
+          [
+            0,
+            44,
+            "bold"
+          ],
+          [
+            15,
+            29,
+            "mono"
+          ],
+          [
+            53,
+            67,
+            "mono"
+          ],
+          [
+            92,
+            106,
+            "mono"
+          ],
+          [
+            167,
+            185,
+            "mono"
+          ],
+          [
+            206,
+            219,
+            "mono"
+          ],
+          [
+            269,
+            281,
+            "mono"
+          ],
+          [
+            525,
+            537,
+            "mono"
+          ],
+          [
+            540,
+            560,
+            "mono"
+          ],
+          [
+            590,
+            603,
+            "mono"
+          ],
+          [
+            606,
+            621,
+            "mono"
+          ],
+          [
+            658,
+            670,
+            "mono"
+          ],
+          [
+            683,
+            703,
+            "mono"
+          ]
+        ],
+        "indent": 1,
+        "ordinal": 4
       },
       {
         "id": "uv2-features-b30",
-        "type": "subhead",
-        "text": "VRChat 環境での動的供給経路の切り分けとアバター向けベイク補助"
+        "type": "bullet",
+        "text": "VRChat 環境での動的供給経路の切り分けとアバター向けベイク補助",
+        "runs": [
+          [
+            0,
+            34,
+            "bold"
+          ]
+        ]
       },
       {
         "id": "uv2-features-b31",
@@ -675,12 +706,20 @@
             385,
             "mono"
           ]
-        ]
+        ],
+        "continued": true
       },
       {
         "id": "uv2-features-b32",
-        "type": "subhead",
-        "text": "VRChat（Single-Pass Instanced Stereo）対応"
+        "type": "bullet",
+        "text": "VRChat（Single-Pass Instanced Stereo）対応",
+        "runs": [
+          [
+            0,
+            38,
+            "bold"
+          ]
+        ]
       },
       {
         "id": "uv2-features-b33",
@@ -707,12 +746,20 @@
             173,
             "mono"
           ]
-        ]
+        ],
+        "continued": true
       },
       {
         "id": "uv2-features-b34",
-        "type": "subhead",
-        "text": "GPU Instancing・バッチングと第 2 UV／パーツ変形 UV 共存の頂点入力整理"
+        "type": "bullet",
+        "text": "GPU Instancing・バッチングと第 2 UV／パーツ変形 UV 共存の頂点入力整理",
+        "runs": [
+          [
+            0,
+            46,
+            "bold"
+          ]
+        ]
       },
       {
         "id": "uv2-features-b35",
@@ -749,12 +796,20 @@
             318,
             "mono"
           ]
-        ]
+        ],
+        "continued": true
       },
       {
         "id": "uv2-features-b36",
-        "type": "subhead",
-        "text": "計算モジュールの関数リファクタ・数値安全性・基本品質統一と計算段階の安全最適化"
+        "type": "bullet",
+        "text": "計算モジュールの関数リファクタ・数値安全性・基本品質統一と計算段階の安全最適化",
+        "runs": [
+          [
+            0,
+            39,
+            "bold"
+          ]
+        ]
       },
       {
         "id": "uv2-features-b37",
@@ -851,7 +906,8 @@
             780,
             "mono"
           ]
-        ]
+        ],
+        "continued": true
       },
       {
         "id": "uv2-features-b38",
@@ -867,8 +923,16 @@
       },
       {
         "id": "uv2-features-b39",
-        "type": "subhead",
-        "text": "Vertex Billboard / Stretched Billboard"
+        "type": "bullet",
+        "text": "Vertex Billboard / Stretched Billboard",
+        "runs": [
+          [
+            0,
+            38,
+            "bold"
+          ]
+        ],
+        "indent": 1
       },
       {
         "id": "uv2-features-b40",
@@ -900,12 +964,21 @@
             156,
             "mono"
           ]
-        ]
+        ],
+        "continued": true
       },
       {
         "id": "uv2-features-b41",
-        "type": "subhead",
-        "text": "パーツ別頂点変形"
+        "type": "bullet",
+        "text": "パーツ別頂点変形",
+        "runs": [
+          [
+            0,
+            8,
+            "bold"
+          ]
+        ],
+        "indent": 1
       },
       {
         "id": "uv2-features-b42",
@@ -962,12 +1035,21 @@
             235,
             "mono"
           ]
-        ]
+        ],
+        "continued": true
       },
       {
         "id": "uv2-features-b43",
-        "type": "subhead",
-        "text": "2 点間曲線（ムチ）メッシュ変形"
+        "type": "bullet",
+        "text": "2 点間曲線（ムチ）メッシュ変形",
+        "runs": [
+          [
+            0,
+            16,
+            "bold"
+          ]
+        ],
+        "indent": 1
       },
       {
         "id": "uv2-features-b44",
@@ -989,7 +1071,8 @@
             269,
             "bold"
           ]
-        ]
+        ],
+        "continued": true
       },
       {
         "id": "uv2-features-b45",
@@ -1041,7 +1124,8 @@
             477,
             "mono"
           ]
-        ]
+        ],
+        "indent": 1
       },
       {
         "id": "uv2-features-b46",
@@ -1050,8 +1134,15 @@
       },
       {
         "id": "uv2-features-b47",
-        "type": "subhead",
-        "text": "単一正本 HLSL からの専用シェーダーベイク（親子 Variant 合算対応）・復帰と未ベイク／更新対象検出"
+        "type": "bullet",
+        "text": "単一正本 HLSL からの専用シェーダーベイク（親子 Variant 合算対応）・復帰と未ベイク／更新対象検出",
+        "runs": [
+          [
+            0,
+            55,
+            "bold"
+          ]
+        ]
       },
       {
         "id": "uv2-features-b48",
@@ -1163,7 +1254,8 @@
             875,
             "mono"
           ]
-        ]
+        ],
+        "continued": true
       },
       {
         "id": "uv2-features-b49",
@@ -1223,8 +1315,15 @@
       },
       {
         "id": "uv2-features-b52",
-        "type": "subhead",
-        "text": "v1→v2 一括移行・再ベイクツール"
+        "type": "bullet",
+        "text": "v1→v2 一括移行・再ベイクツール",
+        "runs": [
+          [
+            0,
+            18,
+            "bold"
+          ]
+        ]
       },
       {
         "id": "uv2-features-b53",
@@ -1316,12 +1415,20 @@
             598,
             "mono"
           ]
-        ]
+        ],
+        "continued": true
       },
       {
         "id": "uv2-features-b54",
-        "type": "subhead",
-        "text": "Particle（本体・Trails）/ Trail / Canvas の頂点・シェーダーチャンネル自動同期・診断と修復"
+        "type": "bullet",
+        "text": "Particle（本体・Trails）/ Trail / Canvas の頂点・シェーダーチャンネル自動同期・診断と修復",
+        "runs": [
+          [
+            0,
+            60,
+            "bold"
+          ]
+        ]
       },
       {
         "id": "uv2-features-b55",
@@ -1358,13 +1465,19 @@
             248,
             "mono"
           ]
-        ]
+        ],
+        "continued": true
       },
       {
         "id": "uv2-features-b56",
-        "type": "subhead",
+        "type": "bullet",
         "text": "VRChat アバター向け等のメッシュ（.mesh）／Animation（.anim）ベイク補助",
         "runs": [
+          [
+            0,
+            48,
+            "bold"
+          ],
           [
             20,
             25,
@@ -1412,7 +1525,8 @@
             178,
             "mono"
           ]
-        ]
+        ],
+        "continued": true
       },
       {
         "id": "uv2-features-b58",
@@ -1438,8 +1552,15 @@
       },
       {
         "id": "uv2-features-b60",
-        "type": "subhead",
-        "text": "Surface Type 切替と非対応区画の非表示"
+        "type": "bullet",
+        "text": "Surface Type 切替と非対応区画の非表示",
+        "runs": [
+          [
+            0,
+            25,
+            "bold"
+          ]
+        ]
       },
       {
         "id": "uv2-features-b61",
@@ -1451,7 +1572,8 @@
             31,
             "mono"
           ]
-        ]
+        ],
+        "continued": true
       },
       {
         "id": "uv2-features-b62",
@@ -1477,8 +1599,15 @@
       },
       {
         "id": "uv2-features-b63",
-        "type": "subhead",
-        "text": "Texture Picker"
+        "type": "bullet",
+        "text": "Texture Picker",
+        "runs": [
+          [
+            0,
+            14,
+            "bold"
+          ]
+        ]
       },
       {
         "id": "uv2-features-b64",
@@ -1505,13 +1634,19 @@
             173,
             "mono"
           ]
-        ]
+        ],
+        "continued": true
       },
       {
         "id": "uv2-features-b65",
-        "type": "subhead",
+        "type": "bullet",
         "text": "Canvas 対応を含む UV Editor（Edit on texture）",
         "runs": [
+          [
+            0,
+            39,
+            "bold"
+          ],
           [
             23,
             38,
@@ -1534,12 +1669,20 @@
             97,
             "mono"
           ]
-        ]
+        ],
+        "continued": true
       },
       {
         "id": "uv2-features-b67",
-        "type": "subhead",
-        "text": "公開 API ベースの自前 TimeMap 4 カーブエディタ"
+        "type": "bullet",
+        "text": "公開 API ベースの自前 TimeMap 4 カーブエディタ",
+        "runs": [
+          [
+            0,
+            31,
+            "bold"
+          ]
+        ]
       },
       {
         "id": "uv2-features-b68",
@@ -1561,7 +1704,8 @@
             59,
             "mono"
           ]
-        ]
+        ],
+        "continued": true
       },
       {
         "id": "uv2-features-b69",
@@ -1590,22 +1734,26 @@
       {
         "id": "uv2-features-b71",
         "type": "bullet",
-        "text": "Dissolve 境界・ぼかし幅・発光帯のプレビュー（MainTexture への Dissolve 適用結果表示を既定とし、単体表示切替は構想段階）"
+        "text": "Dissolve 境界・ぼかし幅・発光帯のプレビュー（MainTexture への Dissolve 適用結果表示を既定とし、単体表示切替は構想段階）",
+        "indent": 1
       },
       {
         "id": "uv2-features-b72",
         "type": "bullet",
-        "text": "テクスチャの R / G / B / A 個別チャンネル確認、UV Transform ハンドル編集、UV Flipbook 再生・シーク確認、SurfaceFade 応答グラフ、Vertex Animation 変位可視化、FakeLight / Lighting 方向操作、Distortion 変位確認（構想段階）"
+        "text": "テクスチャの R / G / B / A 個別チャンネル確認、UV Transform ハンドル編集、UV Flipbook 再生・シーク確認、SurfaceFade 応答グラフ、Vertex Animation 変位可視化、FakeLight / Lighting 方向操作、Distortion 変位確認（構想段階）",
+        "indent": 1
       },
       {
         "id": "uv2-features-b73",
         "type": "bullet",
-        "text": "CustomData / Time / AudioLink の仮入力スクラブによる停止中プレビュー（Material 実データやベイク結果には混入させない。仮入力での Slice サムネイル小窓は構想段階）"
+        "text": "CustomData / Time / AudioLink の仮入力スクラブによる停止中プレビュー（Material 実データやベイク結果には混入させない。仮入力での Slice サムネイル小窓は構想段階）",
+        "indent": 1
       },
       {
         "id": "uv2-features-b74",
         "type": "bullet",
-        "text": "Surface Option（Alpha / Additive / Premultiply 等）の設定プリセット（構想段階）"
+        "text": "Surface Option（Alpha / Additive / Premultiply 等）の設定プリセット（構想段階）",
+        "indent": 1
       },
       {
         "id": "uv2-features-b75",
@@ -1629,12 +1777,14 @@
             166,
             "mono"
           ]
-        ]
+        ],
+        "indent": 1
       },
       {
         "id": "uv2-features-b77",
         "type": "bullet",
-        "text": "素材ゼロから斬撃・オーラ・煙・衝撃波・UI 発光等を試して調整できるスタータープリセットと逆引きレシピ（Preset の Save as・適用前確認、Gradient / Curve の名前付き再利用は構想段階）"
+        "text": "素材ゼロから斬撃・オーラ・煙・衝撃波・UI 発光等を試して調整できるスタータープリセットと逆引きレシピ（Preset の Save as・適用前確認、Gradient / Curve の名前付き再利用は構想段階）",
+        "indent": 1
       },
       {
         "id": "uv2-features-b78",
@@ -1648,28 +1798,51 @@
       },
       {
         "id": "uv2-features-b80",
-        "type": "subhead",
-        "text": "Mask Texture の 2 枠化（Mask 1 / Mask 2）と Alpha 単体適用"
+        "type": "bullet",
+        "text": "Mask Texture の 2 枠化（Mask 1 / Mask 2）と Alpha 単体適用",
+        "runs": [
+          [
+            0,
+            48,
+            "bold"
+          ]
+        ]
       },
       {
         "id": "uv2-features-b81",
         "type": "text",
-        "text": "用途の異なるマスクを併用できるよう Mask Texture を 2 枠（Mask 1 / Mask 2）に拡張する（Distortion は 1 枠を維持し、各 Texture が個別にマスクテクスチャを抱える入れ子構造は採らない。利用先ごとの「なし / Mask 1 / Mask 2」選択・適用強度・設定箇所への移動導線と、シェーダー全体のサンプラー上限整合は設計時に確定）。あわせて通常 Alpha Blend での縁の黒ずみを防ぐ Alpha のみ適用モードを備える。"
+        "text": "用途の異なるマスクを併用できるよう Mask Texture を 2 枠（Mask 1 / Mask 2）に拡張する（Distortion は 1 枠を維持し、各 Texture が個別にマスクテクスチャを抱える入れ子構造は採らない。利用先ごとの「なし / Mask 1 / Mask 2」選択・適用強度・設定箇所への移動導線と、シェーダー全体のサンプラー上限整合は設計時に確定）。あわせて通常 Alpha Blend での縁の黒ずみを防ぐ Alpha のみ適用モードを備える。",
+        "continued": true
       },
       {
         "id": "uv2-features-b82",
-        "type": "subhead",
-        "text": "GradationMap（1D LUT 着色・HDR 発光）"
+        "type": "bullet",
+        "text": "GradationMap（1D LUT 着色・HDR 発光）",
+        "runs": [
+          [
+            0,
+            30,
+            "bold"
+          ]
+        ]
       },
       {
         "id": "uv2-features-b83",
         "type": "text",
-        "text": "MainTexture / BlendTexture / Dissolve の個別カラー欄での単色／Gradient 切替（MainTexture は R / G / B / A / RGB 輝度から参照選択、Blend / Dissolve の参照値と HSV Shift との前後順・Offset Wrap・輝度式は設計時に確定）と、Dissolve 発光合成後の明るさを全体再着色する最終段 GradationMap（Offset の CustomData 等による駆動に対応）。"
+        "text": "MainTexture / BlendTexture / Dissolve の個別カラー欄での単色／Gradient 切替（MainTexture は R / G / B / A / RGB 輝度から参照選択、Blend / Dissolve の参照値と HSV Shift との前後順・Offset Wrap・輝度式は設計時に確定）と、Dissolve 発光合成後の明るさを全体再着色する最終段 GradationMap（Offset の CustomData 等による駆動に対応）。",
+        "continued": true
       },
       {
         "id": "uv2-features-b84",
-        "type": "subhead",
-        "text": "Texture2DArray 対応とフレーム／スライス重みブレンド補間"
+        "type": "bullet",
+        "text": "Texture2DArray 対応とフレーム／スライス重みブレンド補間",
+        "runs": [
+          [
+            0,
+            35,
+            "bold"
+          ]
+        ]
       },
       {
         "id": "uv2-features-b85",
@@ -1761,7 +1934,8 @@
             554,
             "mono"
           ]
-        ]
+        ],
+        "continued": true
       },
       {
         "id": "uv2-features-b86",
@@ -1799,19 +1973,32 @@
       },
       {
         "id": "uv2-features-b88",
-        "type": "subhead",
-        "text": "RGBA チャンネル指定と同一条件サンプル統合"
+        "type": "bullet",
+        "text": "RGBA チャンネル指定と同一条件サンプル統合",
+        "runs": [
+          [
+            0,
+            23,
+            "bold"
+          ]
+        ]
       },
       {
         "id": "uv2-features-b89",
         "type": "text",
-        "text": "Main / Blend の RGB・Alpha 入力分離、スカラー系（Mask 1 / Mask 2 / Dissolve / Parallax / FakeLight 等）の R / G / B / A 選択、ベクトル系（Distortion / FlowMap）の X・Y チャンネル選択と、同一テクスチャ・同一変形後 UV・同一 Sampler / LOD・同一 Array Slice（番号・駆動元・補間重み）かつベイク保護・子孫 Variant 上書き対象外の条件でのサンプル共有およびベイク時のスウィズル定数化（構想段階）。"
+        "text": "Main / Blend の RGB・Alpha 入力分離、スカラー系（Mask 1 / Mask 2 / Dissolve / Parallax / FakeLight 等）の R / G / B / A 選択、ベクトル系（Distortion / FlowMap）の X・Y チャンネル選択と、同一テクスチャ・同一変形後 UV・同一 Sampler / LOD・同一 Array Slice（番号・駆動元・補間重み）かつベイク保護・子孫 Variant 上書き対象外の条件でのサンプル共有およびベイク時のスウィズル定数化（構想段階）。",
+        "continued": true
       },
       {
         "id": "uv2-features-b90",
-        "type": "subhead",
+        "type": "bullet",
         "text": "正規化空間入力 Spatial Field（1 基集約）",
         "runs": [
+          [
+            0,
+            28,
+            "bold"
+          ],
           [
             8,
             21,
@@ -1934,13 +2121,19 @@
             518,
             "mono"
           ]
-        ]
+        ],
+        "continued": true
       },
       {
         "id": "uv2-features-b92",
-        "type": "subhead",
+        "type": "bullet",
         "text": "共有スカラー入力 Composite A / B（2 枠・一方向依存）",
         "runs": [
+          [
+            0,
+            35,
+            "bold"
+          ],
           [
             9,
             24,
@@ -2088,13 +2281,19 @@
             854,
             "mono"
           ]
-        ]
+        ],
+        "continued": true
       },
       {
         "id": "uv2-features-b94",
-        "type": "subhead",
+        "type": "bullet",
         "text": "第 2 UV（Mesh.uv2）・Object / Local Position UV・オブジェクト追従 Screen UV・Particle UV 補正 3 種の追加",
         "runs": [
+          [
+            0,
+            84,
+            "bold"
+          ],
           [
             7,
             15,
@@ -2157,13 +2356,19 @@
             359,
             "mono"
           ]
-        ]
+        ],
+        "continued": true
       },
       {
         "id": "uv2-features-b96",
-        "type": "subhead",
+        "type": "bullet",
         "text": "項目別 Time Speed・チャンネル別 TimeMap Speed・個体経過秒数 Particle Time・外部時刻入力",
         "runs": [
+          [
+            0,
+            63,
+            "bold"
+          ],
           [
             43,
             56,
@@ -2271,7 +2476,8 @@
             476,
             "mono"
           ]
-        ]
+        ],
+        "continued": true
       },
       {
         "id": "uv2-features-b98",
@@ -2317,7 +2523,8 @@
             105,
             "mono"
           ]
-        ]
+        ],
+        "indent": 1
       },
       {
         "id": "uv2-features-b101",
@@ -2329,22 +2536,26 @@
             20,
             "bold"
           ]
-        ]
+        ],
+        "indent": 1
       },
       {
         "id": "uv2-features-b102",
         "type": "bullet",
-        "text": "RGBA 別 Distortion 強度（色収差・Alpha 固定内部歪み等、必要な変位 UV 数に応じた最小サンプル制御とベイク最適化）"
+        "text": "RGBA 別 Distortion 強度（色収差・Alpha 固定内部歪み等、必要な変位 UV 数に応じた最小サンプル制御とベイク最適化）",
+        "indent": 1
       },
       {
         "id": "uv2-features-b103",
         "type": "bullet",
-        "text": "VFX 向け簡易 Lit / Lighting オプション（メインライト・環境光 / Light Probe・Normal Map、発光成分を暗くしない合成、ベイク時の無効処理除去。Canvas は対象外案）"
+        "text": "VFX 向け簡易 Lit / Lighting オプション（メインライト・環境光 / Light Probe・Normal Map、発光成分を暗くしない合成、ベイク時の無効処理除去。Canvas は対象外案）",
+        "indent": 1
       },
       {
         "id": "uv2-features-b104",
         "type": "bullet",
-        "text": "SurfaceFade の Target 別反転による交差発光（既存深度サンプルの共用）および Distortion / SurfaceFade / BlendTexture の Target・合成拡張"
+        "text": "SurfaceFade の Target 別反転による交差発光（既存深度サンプルの共用）および Distortion / SurfaceFade / BlendTexture の Target・合成拡張",
+        "indent": 1
       },
       {
         "id": "uv2-features-b105",
@@ -2356,12 +2567,14 @@
             39,
             "mono"
           ]
-        ]
+        ],
+        "indent": 1
       },
       {
         "id": "uv2-features-b106",
         "type": "bullet",
-        "text": "VRChat 向け表示制御（VRC Light Volumes 連携、ミラー／カメラ別表示制御、Stencil 制御）"
+        "text": "VRChat 向け表示制御（VRC Light Volumes 連携、ミラー／カメラ別表示制御、Stencil 制御）",
+        "indent": 1
       },
       {
         "id": "uv2-features-b107",
@@ -2373,7 +2586,8 @@
             152,
             "mono"
           ]
-        ]
+        ],
+        "indent": 1
       },
       {
         "id": "uv2-features-b108",
@@ -2399,8 +2613,15 @@
       },
       {
         "id": "uv2-features-b110",
-        "type": "subhead",
-        "text": "Web ドキュメント基盤による日英ドキュメントと移行ガイド（形式未確定・構想段階）"
+        "type": "bullet",
+        "text": "Web ドキュメント基盤による日英ドキュメントと移行ガイド（形式未確定・構想段階）",
+        "runs": [
+          [
+            0,
+            41,
+            "bold"
+          ]
+        ]
       },
       {
         "id": "uv2-features-b111",
@@ -2417,12 +2638,20 @@
             129,
             "mono"
           ]
-        ]
+        ],
+        "continued": true
       },
       {
         "id": "uv2-features-b112",
-        "type": "subhead",
-        "text": "自動テスト・HDR ピクセル一致検査・ゴーグル無し検証環境での確認"
+        "type": "bullet",
+        "text": "自動テスト・HDR ピクセル一致検査・ゴーグル無し検証環境での確認",
+        "runs": [
+          [
+            0,
+            33,
+            "bold"
+          ]
+        ]
       },
       {
         "id": "uv2-features-b113",
@@ -2459,7 +2688,8 @@
             148,
             "mono"
           ]
-        ]
+        ],
+        "continued": true
       },
       {
         "id": "uv2-features-b114",

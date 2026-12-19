@@ -58,8 +58,15 @@
       },
       {
         "id": "uv2-d2-b5",
-        "type": "subhead",
-        "text": "VRChat 環境（Built-in RP / Single-Pass Instanced Stereo）"
+        "type": "bullet",
+        "text": "VRChat 環境（Built-in RP / Single-Pass Instanced Stereo）",
+        "runs": [
+          [
+            0,
+            53,
+            "bold"
+          ]
+        ]
       },
       {
         "id": "uv2-d2-b6",
@@ -76,7 +83,8 @@
             58,
             "mono"
           ]
-        ]
+        ],
+        "continued": true
       },
       {
         "id": "uv2-d2-b7",
@@ -156,8 +164,15 @@
       },
       {
         "id": "uv2-d2-b11",
-        "type": "subhead",
-        "text": "依存の最小化"
+        "type": "bullet",
+        "text": "依存の最小化",
+        "runs": [
+          [
+            0,
+            6,
+            "bold"
+          ]
+        ]
       },
       {
         "id": "uv2-d2-b12",
@@ -197,7 +212,8 @@
             173,
             "mono"
           ]
-        ]
+        ],
+        "continued": true
       }
     ],
     "nodes": [

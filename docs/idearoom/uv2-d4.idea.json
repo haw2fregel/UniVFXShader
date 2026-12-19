@@ -48,8 +48,15 @@
       },
       {
         "id": "uv2-d4-b4",
-        "type": "subhead",
-        "text": "単一正本からの特殊化バンドル・親子 Variant 合算ベイク・再ベイク識別"
+        "type": "bullet",
+        "text": "単一正本からの特殊化バンドル・親子 Variant 合算ベイク・再ベイク識別",
+        "runs": [
+          [
+            0,
+            38,
+            "bold"
+          ]
+        ]
       },
       {
         "id": "uv2-d4-b5",
@@ -171,7 +178,8 @@
             1063,
             "mono"
           ]
-        ]
+        ],
+        "continued": true
       },
       {
         "id": "uv2-d4-b6",
@@ -209,8 +217,15 @@
       },
       {
         "id": "uv2-d4-b8",
-        "type": "subhead",
-        "text": "既定出力先・GUID 保全と親子 Variant 一単位の再ベイク／復帰"
+        "type": "bullet",
+        "text": "既定出力先・GUID 保全と親子 Variant 一単位の再ベイク／復帰",
+        "runs": [
+          [
+            0,
+            36,
+            "bold"
+          ]
+        ]
       },
       {
         "id": "uv2-d4-b9",
@@ -240,7 +255,8 @@
             294,
             "mono"
           ]
-        ]
+        ],
+        "continued": true
       },
       {
         "id": "uv2-d4-b10",

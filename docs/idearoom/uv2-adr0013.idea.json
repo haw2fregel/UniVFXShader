@@ -130,9 +130,14 @@
       },
       {
         "id": "uv2-adr0013-b8",
-        "type": "subhead",
+        "type": "bullet",
         "text": "Input 区画への共有スカラー入力 2 枠（Composite A / Composite B）の配置",
         "runs": [
+          [
+            0,
+            52,
+            "bold"
+          ],
           [
             23,
             34,
@@ -185,12 +190,20 @@
             262,
             "mono"
           ]
-        ]
+        ],
+        "continued": true
       },
       {
         "id": "uv2-adr0013-b10",
-        "type": "subhead",
-        "text": "一方向依存の固定（循環参照の構造的排除）"
+        "type": "bullet",
+        "text": "一方向依存の固定（循環参照の構造的排除）",
+        "runs": [
+          [
+            0,
+            20,
+            "bold"
+          ]
+        ]
       },
       {
         "id": "uv2-adr0013-b11",
@@ -242,7 +255,8 @@
             187,
             "mono"
           ]
-        ]
+        ],
+        "continued": true
       },
       {
         "id": "uv2-adr0013-b12",
@@ -268,8 +282,16 @@
       },
       {
         "id": "uv2-adr0013-b13",
-        "type": "subhead",
-        "text": "入力候補"
+        "type": "bullet",
+        "text": "入力候補",
+        "runs": [
+          [
+            0,
+            4,
+            "bold"
+          ]
+        ],
+        "indent": 1
       },
       {
         "id": "uv2-adr0013-b14",
@@ -351,13 +373,19 @@
             443,
             "mono"
           ]
-        ]
+        ],
+        "continued": true
       },
       {
         "id": "uv2-adr0013-b15",
-        "type": "subhead",
+        "type": "bullet",
         "text": "要素別の前処理（OneMinus → 個別 Scale）",
         "runs": [
+          [
+            0,
+            28,
+            "bold"
+          ],
           [
             8,
             16,
@@ -368,7 +396,8 @@
             27,
             "mono"
           ]
-        ]
+        ],
+        "indent": 1
       },
       {
         "id": "uv2-adr0013-b16",
@@ -430,12 +459,21 @@
             148,
             "mono"
           ]
-        ]
+        ],
+        "continued": true
       },
       {
         "id": "uv2-adr0013-b17",
-        "type": "subhead",
-        "text": "合成演算と出力モード"
+        "type": "bullet",
+        "text": "合成演算と出力モード",
+        "runs": [
+          [
+            0,
+            10,
+            "bold"
+          ]
+        ],
+        "indent": 1
       },
       {
         "id": "uv2-adr0013-b18",
@@ -587,7 +625,8 @@
             370,
             "mono"
           ]
-        ]
+        ],
+        "continued": true
       },
       {
         "id": "uv2-adr0013-b19",
@@ -666,7 +705,8 @@
             292,
             "mono"
           ]
-        ]
+        ],
+        "indent": 1
       },
       {
         "id": "uv2-adr0013-b21",
@@ -768,7 +808,8 @@
             547,
             "mono"
           ]
-        ]
+        ],
+        "indent": 1
       },
       {
         "id": "uv2-adr0013-b22",
@@ -810,7 +851,8 @@
             229,
             "mono"
           ]
-        ]
+        ],
+        "indent": 1
       },
       {
         "id": "uv2-adr0013-b24",
@@ -875,7 +917,8 @@
             626,
             "mono"
           ]
-        ]
+        ],
+        "indent": 1
       },
       {
         "id": "uv2-adr0013-b25",
@@ -884,13 +927,18 @@
       },
       {
         "id": "uv2-adr0013-b26",
-        "type": "subhead",
+        "type": "bullet",
         "text": "Composite と TimeMap の双方向参照を許可し設定に応じて評価順を切り替える案",
         "runs": [
           [
             0,
             9,
             "mono"
+          ],
+          [
+            0,
+            46,
+            "bold"
           ],
           [
             12,
@@ -914,13 +962,19 @@
             39,
             "mono"
           ]
-        ]
+        ],
+        "continued": true
       },
       {
         "id": "uv2-adr0013-b28",
-        "type": "subhead",
+        "type": "bullet",
         "text": "合成後の単一 Scale・Offset のみを持ち入力別の OneMinus・Scale を持たない案",
         "runs": [
+          [
+            0,
+            51,
+            "bold"
+          ],
           [
             7,
             12,
@@ -963,7 +1017,8 @@
             91,
             "mono"
           ]
-        ]
+        ],
+        "continued": true
       },
       {
         "id": "uv2-adr0013-b30",

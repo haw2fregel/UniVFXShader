@@ -35,4 +35,4 @@ jobs:
         with:
           node-version: '22'
       - run: node .agents/tools/idearoom/sync.mjs check
-      - run: node --test .agents/tools/idearoom/sync.test.mjs
+      - run: node --test .agents/tools/idearoom/*.test.mjs

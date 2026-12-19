@@ -212,7 +212,7 @@ const IdeaDocs = (() => {
     })
     return {theme,accent,rows}
   }
-  function boardNode(n,blockIds){
+  function boardNode(n,blockIds,tables){
     record(n)
     const v={
       id:id(n.id),x:number(n.x,-1e8,1e8),y:number(n.y,-1e8,1e8),
@@ -227,16 +227,26 @@ const IdeaDocs = (() => {
     if(n.font!==undefined)v.font=number(n.font,10,128)
     if(n.ink!==undefined)v.ink=hex(n.ink)
     if(n.weight!==undefined)v.weight=number(n.weight,1,40)
-    if(!v.kind){
-      if(n.block!==undefined)v.block=paragraph(n.block,blockIds)
-      if(n.blockRow!==undefined){
-        const row=integer(n.blockRow,1,Number.MAX_SAFE_INTEGER)
-        if(v.block)v.blockRow=row
+    if(!v.kind&&n.block!==undefined)v.block=paragraph(n.block,blockIds)
+    if(n.blockRow!==undefined||n.blockRowId!==undefined){
+      let row=n.blockRow===undefined?undefined:integer(n.blockRow,1,Number.MAX_SAFE_INTEGER)
+      let rowId=n.blockRowId===undefined?undefined:id(n.blockRowId)
+      if(tables){
+        const table=tables.get(v.block)
+        check(table,'表への参照')
+        if(rowId!==undefined){
+          check(table.rowIds,'表の行 ID')
+          row=table.rowIds.indexOf(rowId)+1
+        }
+        check(row>=1&&row<table.rows.length,'表の行参照')
+        rowId=table.rowIds?.[row-1]
       }
-      if(n.figure!==undefined){
-        check(/^uv2-[a-z0-9]+\/[0-2]$/.test(str(n.figure,130)),'図解の識別子')
-        v.figure=n.figure
-      }
+      if(v.block&&row!==undefined)v.blockRow=row
+      if(v.block&&rowId!==undefined)v.blockRowId=rowId
+    }
+    if(!v.kind&&n.figure!==undefined){
+      check(/^uv2-[a-z0-9]+\/[0-2]$/.test(str(n.figure,130)),'図解の識別子')
+      v.figure=n.figure
     }
     if(v.kind==='pen'){
       v.points=list(n.points,4000).map(pt=>{
@@ -290,6 +300,11 @@ const IdeaDocs = (() => {
           check(list(r,128).length===width,'表の列数')
           return r.map(cell=>str(cell))
         })
+        if(b.rowIds!==undefined){
+          check(list(b.rowIds).length===rows.length-1,'表の行 ID の数')
+          const ids=new Set()
+          v.rowIds=Array.from(b.rowIds,key=>unique(key,ids))
+        }
         break
       }
       case 'fragment':
@@ -302,6 +317,22 @@ const IdeaDocs = (() => {
         if(b.boardPage!==undefined&&id(b.boardPage)!==pageId)v.boardPage=b.boardPage
         if(b.center&&(nids.has(id(b.center))||v.boardPage))v.center=b.center
         break
+    }
+    if(b.indent!==undefined){
+      check(v.type==='bullet'||v.type==='check','リストの階層')
+      if(integer(b.indent,0,12))v.indent=b.indent
+    }
+    if(b.ordinal!==undefined){
+      check(v.type==='bullet','番号付きリスト')
+      v.ordinal=integer(b.ordinal,1,999999999)
+    }
+    if(b.level!==undefined){
+      check(v.type==='subhead','見出しの階層')
+      if(integer(b.level,3,6)>3)v.level=b.level
+    }
+    if(b.continued!==undefined){
+      check(v.type==='text','リストの続き')
+      if(bool(b.continued))v.continued=true
     }
     return v
   }
@@ -316,7 +347,8 @@ const IdeaDocs = (() => {
       return [pair[0],pair[1]]
     })
     const blocks=list(q.blocks).map(b=>block(b,bids,nids,q.id))
-    const nodes=rawNodes.map(n=>boardNode(n,bids))
+    const tables=new Map(blocks.filter(b=>b.type==='table').map(b=>[b.id,b]))
+    const nodes=rawNodes.map(n=>boardNode(n,bids,tables))
     const m=record(q.meta??{})
     const guess=({'IDEA SKETCH':'企画','SPECIFICATION':'仕様','DESIGN STUDY':'デザイン','VFX STUDY　/　作例':'デザイン'})[q.tag]
     const cover=m.cover&&(['auto','board','paper'].includes(m.cover)||bids.has(m.cover))?m.cover:'auto'
@@ -391,12 +423,21 @@ const IdeaDocs = (() => {
     let out='',a=0
     for(const [z,key,delta] of events){
       if(z>a){
-        let s=escape(b.text.slice(a,z))
-        if(active.has('mono'))s='<code>'+s+'</code>'
+        const raw=b.text.slice(a,z)
+        let s=escape(raw)
+        if(active.has('mono')){
+          // Single-line code spans preserve literal shader identifiers and operators.
+          // Keep the escaped fallback for ambiguous delimiters, newlines and table cells.
+          s=/[\x60\n\r|]|^\s|\s$/u.test(raw)||b.text[a-1]===tick||b.text[z]===tick||out.endsWith(tick)
+            ?'<code>'+s+'</code>':tick+raw+tick
+        }
         if(active.has('italic'))s='<em>'+s+'</em>'
         if(active.has('strike'))s='<del>'+s+'</del>'
         if(active.has('underline'))s='<ins>'+s+'</ins>'
-        if(active.has('bold')||active.has('highlight')||active.has('large'))s='<strong>'+s+'</strong>'
+        if(active.has('bold')||active.has('highlight')||active.has('large')){
+          const whole=(a===0||/[\s、。・：:（(]/u.test(b.text[a-1]))&&(z===b.text.length||/[\s、。・：:）)]/u.test(b.text[z]))
+          s=whole&&!/^\s|\s$/u.test(raw)?'**'+s+'**':'<strong>'+s+'</strong>'
+        }
         out+=s
         a=z
       }
@@ -415,110 +456,113 @@ const IdeaDocs = (() => {
     return fence+'\n'+lf(text)+'\n'+fence
   }
   function diagram(nodes,edges,center){
-    const lines=center?edges.filter(e=>e.includes(center)):edges
-    const show=new Set(lines.flat())
-    if(center)show.add(center)
-    // Unconnected drawings, frames and controls have no flow to diagram.
-    const cards=nodes.filter(n=>show.has(n.id)||(!center&&!n.kind))
-    if(!cards.length)return ''
-    const ids=new Map(cards.map((n,i)=>[n.id,'n'+(i+1)]))
+    const adjacent=new Map(nodes.map(n=>[n.id,[]]))
+    for(const [from,to] of edges){
+      adjacent.get(from).push(to)
+      adjacent.get(to).push(from)
+    }
+    const groups=[],byId=new Map()
+    for(const n of nodes){
+      if(center?n.id!==center:!adjacent.get(n.id).length)continue
+      if(byId.has(n.id))continue
+      const group={cards:[],lines:[]}
+      groups.push(group)
+      const pending=[n.id]
+      byId.set(n.id,group)
+      while(pending.length){
+        for(const next of adjacent.get(pending.pop())){
+          if(byId.has(next))continue
+          byId.set(next,group)
+          pending.push(next)
+        }
+      }
+    }
+    for(const n of nodes)byId.get(n.id)?.cards.push(n)
+    for(const edge of edges)byId.get(edge[0])?.lines.push(edge)
+    return groups.map(flowchart).join('\n\n')
+  }
+  function flowchart({cards,lines}){
+    const labels=new Map()
+    for(const n of cards){
+      const title=n.title||n.label||n.text||nodeLabels[n.kind]||''
+      const label=title.slice(0,80).replace(/[^\p{L}\p{M}\p{N} ー々、。・（）_./:+=〜～~→←↔×÷％%°±−–—：，,?!？！-]/gu,' ').trim()
+      labels.set(n.id,label||'カード')
+    }
     // Very large Mermaid graphs can hit GitHub's graph limits.
     if(cards.length>100||lines.length>200)
-      return 'カード '+cards.length+' 件、接続 '+lines.length+' 件。図は IdeaRoom で開いてください。'
+      return lines.map(([a,b])=>'- '+escape(labels.get(a))+' → '+escape(labels.get(b))).join('\n')
+    const ids=new Map(cards.map((n,i)=>[n.id,'n'+(i+1)]))
     const rows=[tick.repeat(3)+'mermaid','flowchart TD']
     for(const n of cards){
-      const text=(n.title||n.label||nodeLabels[n.kind]||'').slice(0,80).replace(/[^\p{L}\p{M}\p{N} ー々、。・（）_-]/gu,' ').trim()||'カード'
-      const label='"'+text+'"'
+      const label='"'+labels.get(n.id)+'"'
       rows.push('  '+ids.get(n.id)+(n.shape==='ellipse'?'('+label+')':'['+label+']'))
     }
     for(const [a,b] of lines)rows.push('  '+ids.get(a)+' --> '+ids.get(b))
     return rows.concat(tick.repeat(3)).join('\n')
   }
-  function boardSummary(nodes,blocks){
-    const rows=[['分類','カード','内容']]
-    let strokes=0
-    for(const n of nodes){
-      if(n.kind==='pen'&&!n.text){strokes++;continue}
-      const details=[n.text]
-      const linked=blocks.get(n.block)
-      if(linked){
-        const label=linked.text.trim()||linked.rows?.[0]?.join(' ・ ')||linked.id
-        details.push('本文　'+(label.length>64?label.slice(0,63)+'…':label)+(n.blockRow?'（項目 '+n.blockRow+'）':''))
-      }
-      if(n.kind==='frame'&&n.w&&n.h)details.push(n.w+' × '+n.h+' px')
-      if(n.media)details.push(n.media.name+'（素材本体は含みません）')
-      if(n.ui)details.push((n.ui.theme==='light'?'ライト':'ダーク')+'　'+n.ui.accent+'　'+n.ui.rows.length+' 項目')
-      if(n.scene){
-        const {width,height,background,layers}=n.scene
-        details.push(width+' × '+height+' px','背景 '+(background==='none'?'透明':background),layers.length+' レイヤー')
-      }
-      rows.push([nodeLabels[n.kind]||n.label,n.kind?n.title||n.label:n.title,details.filter(Boolean).join('　')])
-    }
-    if(strokes)rows.push(['手描き','',strokes+' 本の線（図は IdeaRoom で表示）'])
-    return table(rows)
-  }
-  function sceneSummary({layers},blocks){
-    return table([['レイヤー（背面から順）','種類','左上の座標','サイズ','塗り・線','内容'],...layers.map(a=>{
-      const colors=[],details=[]
-      if(a.type!=='line'&&a.fill!=='none'){
-        colors.push(a.gradient==='none'?a.fill:a.fill+' → '+a.gradient+'（'+a.gradientAngle+'°）')
-      }
-      if(a.stroke!=='none'&&a.strokeWidth)colors.push('線 '+a.stroke+' '+a.strokeWidth+' px')
-      if(a.opacity!==1)colors.push('不透明度 '+Number((a.opacity*100).toFixed(2))+'%')
-      if(a.hidden)details.push('非表示')
-      if(a.locked)details.push('ロック')
-      if(a.rotation)details.push(a.rotation+'°')
-      if(a.shadow)details.push('影')
-      if(a.radius)details.push('角丸 '+a.radius+' px')
-      if(a.sides)details.push('頂点 '+a.sides)
-      if(a.type==='text')details.push(a.fontSize+' px',a.text)
-      if(a.type==='image')details.push(a.media.name+'（素材本体は含みません）')
-      const target=blocks.get(a.block)
-      if(target){
-        const label=target.text.trim()||target.id
-        details.push('本文　'+(label.length>64?label.slice(0,63)+'…':label))
-      }
-      return [a.name,layerLabels[a.type],a.x+', '+a.y,a.w+' × '+a.h+' px',colors.join('　'),details.join('　')]
-    })])
-  }
-  function inspectorSummary(ui,blocks){
-    return table([['項目','種類','値','設定','関連する本文'],...ui.rows.map(r=>{
-      const settings=[...(r.opts||[])]
-      if(r.min!==undefined)settings.push('最小 '+r.min)
-      if(r.max!==undefined)settings.push('最大 '+r.max)
-      if(r.step!==undefined)settings.push('刻み '+r.step)
-      const b=blocks.get(r.block)
-      let value=r.value
-      if(value==='true'||value==='false'){
-        if(r.type==='toggle')value=value==='true'?'ON':'OFF'
-        if(r.type==='group')value=value==='true'?'展開':'折りたたみ'
-      }
-      const paragraph=b?.text?.trim()
-      return [r.label,rowLabels[r.type],value,settings.join('、'),paragraph?(paragraph.length>64?paragraph.slice(0,63)+'…':paragraph):b?.id||'']
-    })])
+  function pageLink(key,i,all){
+    const adr=/(?:^|[-_])adr(\d+)$/i.exec(key)
+    const label=adr?'ADR '+adr[1]:all.length===1?'参照':'参照'+(i+1)
+    return '['+label+'](./'+slug({id:key})+'.md)'
   }
   // 同じ本文を通常の書き出しとリポジトリ用のリンク付き文書に使う。
   function renderBlocks(q,append,present){
-    const names=new Map(q.nodes.map(n=>[n.id,escape((n.title||n.label||'無題').slice(0,100))]))
-    let full=false
+    const names=new Map(q.nodes.map(n=>[n.id,(n.title||n.label||'').trim().slice(0,100)]))
     const figures=new Set()
-    for(const b of q.blocks){
+    const items=[]
+    function withLinks(b,body){
+      const links=(b.links||[]).map(pageLink)
+      const card=names.get(b.ref)
+      if(card&&!b.text.includes(card))links.unshift(escape(card))
+      if(!links.length)return body
+      const ownLine=['code','map','table','columns','design','line'].includes(b.type)
+      const suffix=links.join(' ')
+      return body?body+(ownLine?'\n\n':'　')+suffix:suffix
+    }
+    let length=0
+    function format(b,body){
+      const result=present?present(b,body):withLinks(b,body)
+      length+=result.length
+      check(length<=8388608,'Markdown の長さ')
+      return result
+    }
+    function flush(){
+      if(items.length)append(items.join('\n'))
+      items.length=0
+    }
+    for(let i=0;i<q.blocks.length;i++){
+      const b=q.blocks[i]
+      const text=textKinds.includes(b.type)?rich(b):escape(b.text)
+      if(b.type==='bullet'||b.type==='check'){
+        const prefix=b.type==='check'?'- ['+(b.done?'x':' ')+'] ':b.ordinal?b.ordinal+'. ':'- '
+        const indent='    '.repeat(b.indent||0)
+        let item=format(b,indent+prefix+text)
+        const next=q.blocks[i+1]
+        if(next?.type==='text'&&next.continued){
+          const rest=format(next,rich(next))
+          if(rest){
+            const join=!text||/[：:。、，,.！？!?；;]\s*$/u.test(b.text)||/^\s*[：:。、，,.！？!?；;]/u.test(next.text)?'':'：'
+            item+=join+rest
+          }
+          i++
+        }
+        if(item.trim()!==prefix.trim())items.push(item)
+        continue
+      }
+      flush()
       const output=[]
       const add=value=>{if(value)output.push(value)}
-      const text=textKinds.includes(b.type)?rich(b):escape(b.text)
       switch(b.type){
         case 'heading':if(text)add('## '+text);break
-        case 'subhead':if(text)add('### '+text);break
+        case 'subhead':if(text)add('#'.repeat(b.level||3)+' '+text);break
         case 'quote':if(text)add('> '+text);break
-        case 'bullet':if(text)add('- '+text);break
-        case 'check':if(text)add('- ['+(b.done?'x':' ')+'] '+text);break
-        case 'idea':add('> **'+escape(b.status)+'**　'+text);break
+        case 'idea':if(text)add('> **'+escape(b.status)+'**　'+text);break
         case 'line':add('---');break
         case 'columns':add(table([[b.cols[0],b.cols[2]],[b.cols[1],b.cols[3]]]));add(text);break
         case 'table':add(table(b.rows));add(text);break
-        case 'media':add('**'+(b.media.type.startsWith('image/')?'画像':'動画')+'**　'+escape(b.media.name)+'（素材本体は含みません）');add(text);break
-        case 'code':add(code(b.text));break
-        case 'fragment':add('**HTML・CSS の画面案**　高さ '+b.frameHeight+' px。プレビューは IdeaRoom で開いてください。');add(text);break
+        case 'media':add(escape(b.media.name));add(text);break
+        case 'code':if(b.text)add(code(b.text));break
+        case 'fragment':add(text);break
         case 'design':{
           const d=b.design
           add('**'+escape(d.title)+'**')
@@ -529,65 +573,30 @@ const IdeaDocs = (() => {
         }
         case 'map':
           if(b.boardPage){
-            add('共有ボード　'+tick+b.boardPage+tick+(b.center?'　中心カード　'+tick+b.center+tick:''))
+            add('[共有ボード](./'+slug({id:b.boardPage})+'.md)')
           }else if(!figures.has(b.center)){
             figures.add(b.center)
             add(diagram(q.nodes,q.edges,b.center))
-            if(!b.center)full=true
           }
           add(text);break
         default:add(text)
       }
-      if(present){
-        append(present(b, output.join('\n\n')))
-        continue
-      }
-      output.forEach(append)
-      if(b.ref)append('関連カード　'+names.get(b.ref))
-      if(b.links)append('関連ページ　'+b.links.map(key=>tick+key+tick).join('、'))
+      const result=format(b,output.join('\n\n'))
+      if(result)append(result)
     }
-    return full
+    flush()
+    return figures.has(undefined)
   }
   function markdown(doc){
-    const q=normalize(doc).page,m=q.meta
-    const parts=[]
-    let length=0
-    function add(s){
-      if(!s)return
-      length+=s.length
-      check(length<=8388608,'Markdown の長さ')
-      parts.push(s)
-    }
-    add('# '+escape(q.title.trim()||'無題'))
-    add('> この文書は IdeaRoom が自動生成しました。編集は IdeaRoom で行ってください。')
-    const labels=[m.project,m.type,m.version,q.tag==='PROJECT NOTES'?'':q.tag].filter(Boolean).map(escape)
-    if(q.origin)labels.push('[GitHub の原文](<'+q.origin.url+'>)')
-    add(labels.join('　·　'))
-    add(escape(m.note))
-    const full=renderBlocks(q,add)
-    if(q.nodes.length){
-      add('## ボード')
-      if(!full)add(diagram(q.nodes,q.edges))
-      const blocks=new Map(q.blocks.map(b=>[b.id,b]))
-      add(boardSummary(q.nodes,blocks))
-      for(const n of q.nodes){
-        if(n.ui?.rows.length){
-          add('### '+escape(n.title||n.label||'Inspector'))
-          add(inspectorSummary(n.ui,blocks))
-        }
-        if(n.scene?.layers.length){
-          add('### '+escape(n.title||'アートボード'))
-          add(sceneSummary(n.scene,blocks))
-        }
-      }
-    }
+    const q=normalize(doc).page
+    const parts=['# '+escape(q.title.trim()||'無題')]
+    const adr=/^ADR\s*\/\s*([A-Z-]+)\s*·\s*(\d{2}-\d{2})$/.exec(q.tag)
+    if(adr)parts.push(adr[1].toLowerCase())
+    renderBlocks(q,part=>parts.push(part))
     return finish(q.id,parts)
   }
   function finish(pageId,parts){
-    // A clipped label may end halfway through an emoji. Match the bytes
-    // that a UTF-8 writer will produce before signing the generated text.
-    const body=sourceTag(pageId)+'\n'+parts.join('\n\n').replace(/[\uD800-\uDFFF]/gu,'\uFFFD')+'\n'
-    const out=marker+'\n'+stamp(body)+'\n'+body
+    const out=parts.join('\n\n').replace(/[\uD800-\uDFFF]/gu,'\uFFFD')+'\n'
     check(new TextEncoder().encode(out).length<=8388608,'Markdown の容量（上限 8 MiB）')
     return out
   }

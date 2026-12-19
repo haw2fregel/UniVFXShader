@@ -67,6 +67,12 @@
         "text": "制作から配布まで"
       },
       {
+        "id": "bd9513e9-2716-4c85-9e67-61ce33479f6d",
+        "type": "map",
+        "text": "",
+        "center": "uv2-start-n1"
+      },
+      {
         "id": "uv2-start-b8",
         "type": "subhead",
         "text": "01　汎用で試す"
@@ -156,22 +162,6 @@
           "uv2-d2",
           "uv2-adr0003"
         ]
-      },
-      {
-        "id": "uv2-start-b20",
-        "type": "heading",
-        "text": "設計メモ"
-      },
-      {
-        "id": "uv2-start-b21",
-        "type": "text",
-        "text": "にゃにゃにゃにゃーん",
-        "placeholder": "気づいたことをここに書く…"
-      },
-      {
-        "id": "bd9513e9-2716-4c85-9e67-61ce33479f6d",
-        "type": "map",
-        "text": ""
       }
     ],
     "nodes": [

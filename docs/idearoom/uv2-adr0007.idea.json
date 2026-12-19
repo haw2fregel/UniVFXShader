@@ -53,13 +53,18 @@
       },
       {
         "id": "uv2-adr0007-b4",
-        "type": "subhead",
+        "type": "bullet",
         "text": "ParticleSystem への外部値同期需要",
         "runs": [
           [
             0,
             14,
             "mono"
+          ],
+          [
+            0,
+            24,
+            "bold"
           ]
         ]
       },
@@ -93,17 +98,23 @@
             194,
             "mono"
           ]
-        ]
+        ],
+        "continued": true
       },
       {
         "id": "uv2-adr0007-b6",
-        "type": "subhead",
+        "type": "bullet",
         "text": "additionalVertexStreams 非対応 Renderer と頂点 8 枠の上限",
         "runs": [
           [
             0,
             23,
             "mono"
+          ],
+          [
+            0,
+            47,
+            "bold"
           ]
         ]
       },
@@ -142,7 +153,8 @@
             128,
             "mono"
           ]
-        ]
+        ],
+        "continued": true
       },
       {
         "id": "uv2-adr0007-b8",
@@ -223,124 +235,132 @@
       },
       {
         "id": "uv2-adr0007-b11",
-        "type": "text",
-        "text": "1. Particle CustomData 同期コンポーネント：標準の Particle Custom Vertex Streams 入力を維持したうえで、ParticleSystem.customData モジュールへ外部値や Transform.position を流し込む任意の書き込み手段として提供する（既存チャンネル設定の保持および Renderer 側ストリーム不足の検出・修復は既存の診断・修復機能と連携する）。",
+        "type": "bullet",
+        "text": "Particle CustomData 同期コンポーネント：標準の Particle Custom Vertex Streams 入力を維持したうえで、ParticleSystem.customData モジュールへ外部値や Transform.position を流し込む任意の書き込み手段として提供する（既存チャンネル設定の保持および Renderer 側ストリーム不足の検出・修復は既存の診断・修復機能と連携する）。",
         "runs": [
           [
-            3,
-            32,
+            0,
+            29,
             "bold"
           ],
           [
-            79,
-            104,
-            "mono"
-          ],
-          [
-            116,
-            134,
-            "mono"
-          ]
-        ]
-      },
-      {
-        "id": "uv2-adr0007-b12",
-        "type": "text",
-        "text": "2. MPB 外部プロパティ入力コンポーネント：シェーダー側に事前確保した複数本の外部入力用 Vector4 プロパティ枠へ MaterialPropertyBlock で入力し、マテリアルの入力元スロット指定と組み合わせて TrailRenderer / LineRenderer / SkinnedMeshRenderer および頂点 CustomData 8 枠超過時の補助に対応する。なお、MPB を使用する Renderer は Unity の仕様上 URP の SRP Batcher 対象外となるため、MPB 非併用構成と併用構成でバッチング保証範囲を区別する。",
-        "runs": [
-          [
-            3,
-            23,
-            "bold"
-          ],
-          [
-            47,
-            54,
-            "mono"
-          ],
-          [
-            63,
-            84,
+            76,
+            101,
             "mono"
           ],
           [
             113,
-            126,
-            "mono"
-          ],
-          [
-            129,
-            141,
-            "mono"
-          ],
-          [
-            144,
-            163,
+            131,
             "mono"
           ]
-        ]
+        ],
+        "indent": 1,
+        "ordinal": 1
       },
       {
-        "id": "uv2-adr0007-b13",
-        "type": "text",
-        "text": "3. Mesh CustomData 注入コンポーネント（Animation / スクリプト駆動）：Animator / Timeline / SetValue 等から MeshRenderer へ additionalVertexStreams で頂点ストリームを注入し SRP Batcher を維持する（既存 additionalVertexStreams がある場合の共存／見送り・無効化時復元は Phase 1 で確定する）。",
+        "id": "uv2-adr0007-b12",
+        "type": "bullet",
+        "text": "MPB 外部プロパティ入力コンポーネント：シェーダー側に事前確保した複数本の外部入力用 Vector4 プロパティ枠へ MaterialPropertyBlock で入力し、マテリアルの入力元スロット指定と組み合わせて TrailRenderer / LineRenderer / SkinnedMeshRenderer および頂点 CustomData 8 枠超過時の補助に対応する。なお、MPB を使用する Renderer は Unity の仕様上 URP の SRP Batcher 対象外となるため、MPB 非併用構成と併用構成でバッチング保証範囲を区別する。",
         "runs": [
           [
-            3,
-            49,
+            0,
+            20,
             "bold"
           ],
           [
-            72,
-            80,
+            44,
+            51,
             "mono"
           ],
           [
-            85,
-            97,
+            60,
+            81,
             "mono"
           ],
           [
-            100,
+            110,
             123,
             "mono"
           ],
           [
-            158,
-            181,
+            126,
+            138,
+            "mono"
+          ],
+          [
+            141,
+            160,
             "mono"
           ]
-        ]
+        ],
+        "indent": 1,
+        "ordinal": 2
+      },
+      {
+        "id": "uv2-adr0007-b13",
+        "type": "bullet",
+        "text": "Mesh CustomData 注入コンポーネント（Animation / スクリプト駆動）：Animator / Timeline / SetValue 等から MeshRenderer へ additionalVertexStreams で頂点ストリームを注入し SRP Batcher を維持する（既存 additionalVertexStreams がある場合の共存／見送り・無効化時復元は Phase 1 で確定する）。",
+        "runs": [
+          [
+            0,
+            46,
+            "bold"
+          ],
+          [
+            69,
+            77,
+            "mono"
+          ],
+          [
+            82,
+            94,
+            "mono"
+          ],
+          [
+            97,
+            120,
+            "mono"
+          ],
+          [
+            155,
+            178,
+            "mono"
+          ]
+        ],
+        "indent": 1,
+        "ordinal": 3
       },
       {
         "id": "uv2-adr0007-b14",
-        "type": "text",
-        "text": "4. SingleParticle コンポーネント（ParticleSystem 同期再生の単体メッシュ駆動）：親等の ParticleSystem と再生・停止・時刻スクラブを同期（単体再生も可）し、寿命カーブ・ランダム・サイズ・回転・移動方向ストレッチ・CustomData を単体メッシュへ反映する（反映方式の 3 方式分離は 0009 で定義する）。",
+        "type": "bullet",
+        "text": "SingleParticle コンポーネント（ParticleSystem 同期再生の単体メッシュ駆動）：親等の ParticleSystem と再生・停止・時刻スクラブを同期（単体再生も可）し、寿命カーブ・ランダム・サイズ・回転・移動方向ストレッチ・CustomData を単体メッシュへ反映する（反映方式の 3 方式分離は 0009 で定義する）。",
         "links": [
           "uv2-adr0009"
         ],
         "runs": [
           [
-            3,
-            17,
+            0,
+            14,
             "mono"
           ],
           [
-            3,
-            55,
+            0,
+            52,
             "bold"
           ],
           [
-            26,
-            40,
+            23,
+            37,
             "mono"
           ],
           [
-            60,
-            74,
+            57,
+            71,
             "mono"
           ]
-        ]
+        ],
+        "indent": 1,
+        "ordinal": 4
       },
       {
         "id": "uv2-adr0007-b15",
@@ -373,9 +393,14 @@
       },
       {
         "id": "uv2-adr0007-b18",
-        "type": "subhead",
+        "type": "bullet",
         "text": "MPB 外部入力枠を導入せず additionalVertexStreams だけで全 Renderer を賄う案",
         "runs": [
+          [
+            0,
+            57,
+            "bold"
+          ],
           [
             15,
             38,
@@ -408,7 +433,8 @@
             77,
             "mono"
           ]
-        ]
+        ],
+        "continued": true
       },
       {
         "id": "uv2-adr0007-b20",

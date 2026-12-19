@@ -34,7 +34,8 @@
       {
         "id": "uv2-d3-b3",
         "type": "map",
-        "text": ""
+        "text": "",
+        "center": "uv2-d3-n1"
       },
       {
         "id": "uv2-d3-b4",
@@ -100,12 +101,23 @@
             "Built-in RP",
             "UniVFXBRPTransparent / UniVFXBRPOpaque / UniVFXBRPCutout / UniVFXBRPCanvas"
           ]
+        ],
+        "rowIds": [
+          "uv2-d3-b8-row1",
+          "uv2-d3-b8-row2"
         ]
       },
       {
         "id": "uv2-d3-b9",
-        "type": "subhead",
-        "text": "URP 未導入環境でのエラー防止"
+        "type": "bullet",
+        "text": "URP 未導入環境でのエラー防止",
+        "runs": [
+          [
+            0,
+            16,
+            "bold"
+          ]
+        ]
       },
       {
         "id": "uv2-d3-b10",
@@ -122,13 +134,19 @@
             152,
             "mono"
           ]
-        ]
+        ],
+        "continued": true
       },
       {
         "id": "uv2-d3-b11",
-        "type": "subhead",
+        "type": "bullet",
         "text": "旧 .shadergraph からの GUID 引き継ぎ・既定値スナップショット補完・Variant 境界維持",
         "runs": [
+          [
+            0,
+            55,
+            "bold"
+          ],
           [
             2,
             14,
@@ -251,7 +269,8 @@
             513,
             "mono"
           ]
-        ]
+        ],
+        "continued": true
       },
       {
         "id": "uv2-d3-b13",
@@ -292,189 +311,192 @@
       },
       {
         "id": "uv2-d3-b15",
-        "type": "text",
-        "text": "1. 頂点段階：CustomData / 外部入力 / 仮想ストリーム窓（標準 Particle Vertex Streams を含む）と定型ペア・未変換基本入力前処理（Particle Time、および Trails 経路での生の PercentageAlongTrail と未変換 UV0.y からの未変換 Trail 0-1 UV 成分取り出し等）の展開 →（Center / Object 評価時）Spatial Field の頂点側評価 →（個体共通入力または頂点変形用の変形前入力のみで構成される場合）Composite A / B の頂点側評価 →（時間軸・Slice・補間重み・LOD を含め個体内で同一値を読める安全条件を満たす場合）_TimeMap の頂点段階サンプリング → UV 回転・Flipbook・描画用 Particle UV 補正（InitUV への Trail 0-1 UV 適用 / 回転キャンセル / サイズ追従。Composite・TimeMap 経由を含め場所依存入力を参照する UV 生成の扱いは Phase 1 入力元マトリクスで確定）→ 基本 UV 配列初期化 →（UV Bend 無効かつ場所依存入力［UV・頂点カラー・Pixel 評価 Spatial 等、Composite・TimeMap 経由を含む］を参照しない場合）フラグメント描画機能用の UV Transform → 頂点変形（変形用 UVTransform を含むローカル微小変位の VertexAnimation、および 3D シェーダー限定の構造変形［パーツ別頂点変形 / 2 点間曲線（ムチ）メッシュ変形 / GPU Simulate 連動を含む Vertex Billboard・Stretched Billboard］。併用・排他ルール［曲線リボン展開と既存 Billboard の二重適用防止、および SingleParticle の CPU 側変形 Mesh Simulate との併用境界を含む］・変形順序・法線／接線同時更新および後段への変形後座標・ビルボード球面フェイク法線引き渡しは Phase 1 で確定）",
+        "type": "bullet",
+        "text": "頂点段階：CustomData / 外部入力 / 仮想ストリーム窓（標準 Particle Vertex Streams を含む）と定型ペア・未変換基本入力前処理（Particle Time、および Trails 経路での生の PercentageAlongTrail と未変換 UV0.y からの未変換 Trail 0-1 UV 成分取り出し等）の展開 →（Center / Object 評価時）Spatial Field の頂点側評価 →（個体共通入力または頂点変形用の変形前入力のみで構成される場合）Composite A / B の頂点側評価 →（時間軸・Slice・補間重み・LOD を含め個体内で同一値を読める安全条件を満たす場合）_TimeMap の頂点段階サンプリング → UV 回転・Flipbook・描画用 Particle UV 補正（InitUV への Trail 0-1 UV 適用 / 回転キャンセル / サイズ追従。Composite・TimeMap 経由を含め場所依存入力を参照する UV 生成の扱いは Phase 1 入力元マトリクスで確定）→ 基本 UV 配列初期化 →（UV Bend 無効かつ場所依存入力［UV・頂点カラー・Pixel 評価 Spatial 等、Composite・TimeMap 経由を含む］を参照しない場合）フラグメント描画機能用の UV Transform → 頂点変形（変形用 UVTransform を含むローカル微小変位の VertexAnimation、および 3D シェーダー限定の構造変形［パーツ別頂点変形 / 2 点間曲線（ムチ）メッシュ変形 / GPU Simulate 連動を含む Vertex Billboard・Stretched Billboard］。併用・排他ルール［曲線リボン展開と既存 Billboard の二重適用防止、および SingleParticle の CPU 側変形 Mesh Simulate との併用境界を含む］・変形順序・法線／接線同時更新および後段への変形後座標・ビルボード球面フェイク法線引き渡しは Phase 1 で確定）",
         "runs": [
           [
-            3,
-            7,
+            0,
+            4,
             "bold"
           ],
           [
-            85,
-            98,
-            "mono"
-          ],
-          [
-            117,
-            137,
-            "mono"
-          ],
-          [
-            143,
-            148,
-            "mono"
-          ],
-          [
-            156,
-            168,
-            "mono"
-          ],
-          [
-            183,
-            198,
-            "mono"
-          ],
-          [
-            203,
-            216,
-            "mono"
-          ],
-          [
-            257,
-            272,
-            "mono"
-          ],
-          [
-            326,
-            334,
-            "mono"
-          ],
-          [
-            383,
-            389,
-            "mono"
-          ],
-          [
-            393,
-            405,
-            "mono"
-          ],
-          [
-            427,
-            436,
-            "mono"
-          ],
-          [
-            437,
-            444,
-            "mono"
-          ],
-          [
-            536,
-            541,
-            "mono"
-          ],
-          [
-            545,
-            552,
-            "mono"
-          ],
-          [
-            555,
-            564,
-            "mono"
-          ],
-          [
-            565,
-            572,
-            "mono"
-          ],
-          [
-            625,
-            636,
-            "mono"
-          ],
-          [
-            650,
-            665,
-            "mono"
-          ],
-          [
-            716,
-            728,
-            "mono"
-          ],
-          [
-            815,
-            829,
-            "mono"
-          ],
-          [
-            840,
-            853,
-            "mono"
-          ]
-        ]
-      },
-      {
-        "id": "uv2-d3-b16",
-        "type": "text",
-        "text": "2. フラグメント前段（座標・マスク準備）：CustomData・（Pixel 評価時）変形後座標に基づく Spatial Field →（UV・頂点カラー・Pixel 評価 Spatial 等の場所依存入力を含み補間後に合成する場合）Composite A / B →（頂点段階条件を満たさない場合）_TimeMap の展開 →（UV Bend 有効時のみ）BendUV 実行 →（UV Bend 有効または場所依存入力［Composite・TimeMap 経由を含む］参照時）フラグメント描画機能用の UV Transform → Mask Texture（Mask 1 / Mask 2）サンプリング → SurfaceFade 計算 → UV Distortion（1 枠） / FlowMap 変位 → Parallax Mapping",
-        "runs": [
-          [
-            3,
-            21,
-            "bold"
-          ],
-          [
-            34,
-            39,
-            "mono"
-          ],
-          [
-            54,
-            67,
-            "mono"
-          ],
-          [
-            79,
-            84,
-            "mono"
-          ],
-          [
-            88,
+            82,
             95,
             "mono"
           ],
           [
-            118,
-            133,
+            114,
+            134,
             "mono"
           ],
           [
-            151,
-            159,
+            140,
+            145,
             "mono"
           ],
           [
-            212,
-            221,
+            153,
+            165,
             "mono"
           ],
           [
-            222,
-            229,
+            180,
+            195,
+            "mono"
+          ],
+          [
+            200,
+            213,
+            "mono"
+          ],
+          [
+            254,
+            269,
+            "mono"
+          ],
+          [
+            323,
+            331,
+            "mono"
+          ],
+          [
+            380,
+            386,
+            "mono"
+          ],
+          [
+            390,
+            402,
+            "mono"
+          ],
+          [
+            424,
+            433,
+            "mono"
+          ],
+          [
+            434,
+            441,
+            "mono"
+          ],
+          [
+            533,
+            538,
+            "mono"
+          ],
+          [
+            542,
+            549,
+            "mono"
+          ],
+          [
+            552,
+            561,
+            "mono"
+          ],
+          [
+            562,
+            569,
+            "mono"
+          ],
+          [
+            622,
+            633,
+            "mono"
+          ],
+          [
+            647,
+            662,
+            "mono"
+          ],
+          [
+            713,
+            725,
+            "mono"
+          ],
+          [
+            812,
+            826,
+            "mono"
+          ],
+          [
+            837,
+            850,
             "mono"
           ]
-        ]
+        ],
+        "ordinal": 1
       },
       {
-        "id": "uv2-d3-b17",
-        "type": "text",
-        "text": "3. フラグメント後段（色・Alpha 合成）：Main Texture（および個別着色）→ Blend Texture → GradationColor → FakeLight / Lighting → Dissolve → 最終着色（GradationMap / HSV Shift）→ SurfaceFade / Dither Fade 適用 → FaceColor → Premultiply Alpha（_ColorMultiplAlpha）（背景屈折の組み込み位置・パス構成は Phase 3 設計時に確定）",
+        "id": "uv2-d3-b16",
+        "type": "bullet",
+        "text": "フラグメント前段（座標・マスク準備）：CustomData・（Pixel 評価時）変形後座標に基づく Spatial Field →（UV・頂点カラー・Pixel 評価 Spatial 等の場所依存入力を含み補間後に合成する場合）Composite A / B →（頂点段階条件を満たさない場合）_TimeMap の展開 →（UV Bend 有効時のみ）BendUV 実行 →（UV Bend 有効または場所依存入力［Composite・TimeMap 経由を含む］参照時）フラグメント描画機能用の UV Transform → Mask Texture（Mask 1 / Mask 2）サンプリング → SurfaceFade 計算 → UV Distortion（1 枠） / FlowMap 変位 → Parallax Mapping",
         "runs": [
           [
-            3,
-            23,
+            0,
+            18,
             "bold"
           ],
           [
-            207,
-            225,
+            31,
+            36,
+            "mono"
+          ],
+          [
+            51,
+            64,
+            "mono"
+          ],
+          [
+            76,
+            81,
+            "mono"
+          ],
+          [
+            85,
+            92,
+            "mono"
+          ],
+          [
+            115,
+            130,
+            "mono"
+          ],
+          [
+            148,
+            156,
+            "mono"
+          ],
+          [
+            209,
+            218,
+            "mono"
+          ],
+          [
+            219,
+            226,
             "mono"
           ]
-        ]
+        ],
+        "ordinal": 2
+      },
+      {
+        "id": "uv2-d3-b17",
+        "type": "bullet",
+        "text": "フラグメント後段（色・Alpha 合成）：Main Texture（および個別着色）→ Blend Texture → GradationColor → FakeLight / Lighting → Dissolve → 最終着色（GradationMap / HSV Shift）→ SurfaceFade / Dither Fade 適用 → FaceColor → Premultiply Alpha（_ColorMultiplAlpha）（背景屈折の組み込み位置・パス構成は Phase 3 設計時に確定）",
+        "runs": [
+          [
+            0,
+            20,
+            "bold"
+          ],
+          [
+            204,
+            222,
+            "mono"
+          ]
+        ],
+        "ordinal": 3
       },
       {
         "id": "uv2-d3-b18",
@@ -555,7 +577,8 @@
             353,
             "mono"
           ]
-        ]
+        ],
+        "indent": 1
       },
       {
         "id": "uv2-d3-b22",
@@ -577,12 +600,21 @@
             106,
             "mono"
           ]
-        ]
+        ],
+        "indent": 1
       },
       {
         "id": "uv2-d3-b23",
-        "type": "subhead",
-        "text": "Particle 標準 Vertex Streams の仮想ストリーム窓と自動同期"
+        "type": "bullet",
+        "text": "Particle 標準 Vertex Streams の仮想ストリーム窓と自動同期",
+        "runs": [
+          [
+            0,
+            41,
+            "bold"
+          ]
+        ],
+        "indent": 1
       },
       {
         "id": "uv2-d3-b24",
@@ -724,7 +756,8 @@
             810,
             "mono"
           ]
-        ]
+        ],
+        "continued": true
       },
       {
         "id": "uv2-d3-b25",
@@ -771,183 +804,192 @@
             266,
             "mono"
           ]
-        ]
+        ],
+        "indent": 1
       },
       {
         "id": "uv2-d3-b26",
-        "type": "text",
-        "text": "1. Particle CustomData 同期：標準の Particle Custom Vertex Streams 入力を維持したうえで、ParticleSystem.customData モジュールへ外部値や Transform.position を流し込む任意の書き込み手段として提供する（既存設定の保持および ParticleSystemRenderer 側ストリーム不足は自動診断・修復と連携する）。",
+        "type": "bullet",
+        "text": "Particle CustomData 同期：標準の Particle Custom Vertex Streams 入力を維持したうえで、ParticleSystem.customData モジュールへ外部値や Transform.position を流し込む任意の書き込み手段として提供する（既存設定の保持および ParticleSystemRenderer 側ストリーム不足は自動診断・修復と連携する）。",
         "runs": [
           [
-            3,
-            25,
+            0,
+            22,
             "bold"
           ],
           [
-            72,
-            97,
-            "mono"
-          ],
-          [
-            109,
-            127,
-            "mono"
-          ],
-          [
-            161,
-            183,
-            "mono"
-          ]
-        ]
-      },
-      {
-        "id": "uv2-d3-b27",
-        "type": "text",
-        "text": "2. MPB 外部プロパティ入力：シェーダー側に事前確保した複数本の外部入力用 Vector4 プロパティ枠へ MaterialPropertyBlock で入力し、マテリアルの入力元スロット指定と組み合わせて TrailRenderer / LineRenderer / SkinnedMeshRenderer や頂点 CustomData 8 枠超過時の補助に対応する（既存 MPB を持つ複数マテリアル Renderer での Renderer 単位／マテリアル単位の扱いと既存プロパティ維持条件は Phase 1 で確定）。",
-        "runs": [
-          [
-            3,
-            16,
-            "bold"
-          ],
-          [
-            40,
-            47,
-            "mono"
-          ],
-          [
-            56,
-            77,
+            69,
+            94,
             "mono"
           ],
           [
             106,
-            119,
+            124,
             "mono"
           ],
           [
-            122,
-            134,
-            "mono"
-          ],
-          [
-            137,
-            156,
+            158,
+            180,
             "mono"
           ]
-        ]
+        ],
+        "indent": 2,
+        "ordinal": 1
       },
       {
-        "id": "uv2-d3-b28",
-        "type": "text",
-        "text": "3. Mesh CustomData 注入（Animation / スクリプト駆動）：Animator / Timeline / SetValue 等から MeshRenderer へ additionalVertexStreams で頂点ストリームを注入し SRP Batcher を維持する（既存 additionalVertexStreams がある場合の共存／見送り・無効化時復元は Phase 1 で確定）。",
+        "id": "uv2-d3-b27",
+        "type": "bullet",
+        "text": "MPB 外部プロパティ入力：シェーダー側に事前確保した複数本の外部入力用 Vector4 プロパティ枠へ MaterialPropertyBlock で入力し、マテリアルの入力元スロット指定と組み合わせて TrailRenderer / LineRenderer / SkinnedMeshRenderer や頂点 CustomData 8 枠超過時の補助に対応する（既存 MPB を持つ複数マテリアル Renderer での Renderer 単位／マテリアル単位の扱いと既存プロパティ維持条件は Phase 1 で確定）。",
         "runs": [
           [
-            3,
-            42,
+            0,
+            13,
             "bold"
           ],
           [
-            65,
-            73,
+            37,
+            44,
             "mono"
           ],
           [
-            78,
-            90,
+            53,
+            74,
             "mono"
           ],
           [
-            93,
+            103,
             116,
             "mono"
           ],
           [
-            151,
-            174,
+            119,
+            131,
+            "mono"
+          ],
+          [
+            134,
+            153,
             "mono"
           ]
-        ]
+        ],
+        "indent": 2,
+        "ordinal": 2
+      },
+      {
+        "id": "uv2-d3-b28",
+        "type": "bullet",
+        "text": "Mesh CustomData 注入（Animation / スクリプト駆動）：Animator / Timeline / SetValue 等から MeshRenderer へ additionalVertexStreams で頂点ストリームを注入し SRP Batcher を維持する（既存 additionalVertexStreams がある場合の共存／見送り・無効化時復元は Phase 1 で確定）。",
+        "runs": [
+          [
+            0,
+            39,
+            "bold"
+          ],
+          [
+            62,
+            70,
+            "mono"
+          ],
+          [
+            75,
+            87,
+            "mono"
+          ],
+          [
+            90,
+            113,
+            "mono"
+          ],
+          [
+            148,
+            171,
+            "mono"
+          ]
+        ],
+        "indent": 2,
+        "ordinal": 3
       },
       {
         "id": "uv2-d3-b29",
-        "type": "text",
-        "text": "4. SingleParticle（ParticleSystem 同期再生の単体メッシュ駆動）：親等の ParticleSystem と再生・停止・時刻スクラブを同期（単体再生も可）し、寿命管理・乱数・カーブ評価・時刻同期を共通化したうえで、反映方式を Transform Simulate（描画対象 Transform を操作できる場合の第一候補）・Mesh Simulate（Transform 維持の低頂点メッシュ向け・CPU 頂点編集で SRP Batcher 維持）・GPU Simulate（Transform 維持の高頂点メッシュ／VR SPS-I・複数カメラ Billboard 向け・3D 限定の Vertex Billboard / Stretched Billboard 連動） の 3 種から選択する（経緯: 0009。各方式で形状更新とは別に CustomData をどの経路で渡しどの条件で SRP Batcher を維持するか、親停止種別 StopEmitting / StopEmittingAndClear・一時停止・同一再生中の乱数再利用と新規再生再抽選の境界、Mesh Simulate の Mesh.isReadable 条件・Player で読めないメッシュの案内や別方式への切替条件・共有メッシュ非破壊のインスタンス分離、GPU Simulate／Billboard の描画判定用 Renderer.localBounds 保証方針は Phase 1 で確定）。",
+        "type": "bullet",
+        "text": "SingleParticle（ParticleSystem 同期再生の単体メッシュ駆動）：親等の ParticleSystem と再生・停止・時刻スクラブを同期（単体再生も可）し、寿命管理・乱数・カーブ評価・時刻同期を共通化したうえで、反映方式を Transform Simulate（描画対象 Transform を操作できる場合の第一候補）・Mesh Simulate（Transform 維持の低頂点メッシュ向け・CPU 頂点編集で SRP Batcher 維持）・GPU Simulate（Transform 維持の高頂点メッシュ／VR SPS-I・複数カメラ Billboard 向け・3D 限定の Vertex Billboard / Stretched Billboard 連動） の 3 種から選択する（経緯: 0009。各方式で形状更新とは別に CustomData をどの経路で渡しどの条件で SRP Batcher を維持するか、親停止種別 StopEmitting / StopEmittingAndClear・一時停止・同一再生中の乱数再利用と新規再生再抽選の境界、Mesh Simulate の Mesh.isReadable 条件・Player で読めないメッシュの案内や別方式への切替条件・共有メッシュ非破壊のインスタンス分離、GPU Simulate／Billboard の描画判定用 Renderer.localBounds 保証方針は Phase 1 で確定）。",
         "links": [
           "uv2-adr0009"
         ],
         "runs": [
           [
-            3,
-            17,
+            0,
+            14,
             "mono"
           ],
           [
-            3,
-            47,
+            0,
+            44,
             "bold"
           ],
           [
-            18,
-            32,
+            15,
+            29,
             "mono"
           ],
           [
-            52,
-            66,
+            49,
+            63,
             "mono"
           ],
           [
-            127,
-            145,
+            124,
+            142,
             "mono"
           ],
           [
-            127,
-            350,
+            124,
+            347,
             "bold"
           ],
           [
-            176,
-            189,
+            173,
+            186,
             "mono"
           ],
           [
-            239,
-            251,
+            236,
+            248,
             "mono"
           ],
           [
-            435,
+            432,
+            444,
+            "mono"
+          ],
+          [
             447,
+            467,
             "mono"
           ],
           [
-            450,
-            470,
+            496,
+            509,
             "mono"
           ],
           [
-            499,
             512,
+            527,
             "mono"
           ],
           [
-            515,
-            530,
+            580,
+            592,
             "mono"
           ],
           [
-            583,
-            595,
-            "mono"
-          ],
-          [
-            613,
-            633,
+            610,
+            630,
             "mono"
           ]
-        ]
+        ],
+        "indent": 2,
+        "ordinal": 4
       },
       {
         "id": "uv2-d3-b30",
@@ -1018,12 +1060,21 @@
             394,
             "mono"
           ]
-        ]
+        ],
+        "indent": 1
       },
       {
         "id": "uv2-d3-b31",
-        "type": "subhead",
-        "text": "3D 頂点変形（パーツ別変形・2 点間曲線変形）の保証境界"
+        "type": "bullet",
+        "text": "3D 頂点変形（パーツ別変形・2 点間曲線変形）の保証境界",
+        "runs": [
+          [
+            0,
+            29,
+            "bold"
+          ]
+        ],
+        "indent": 1
       },
       {
         "id": "uv2-d3-b32",
@@ -1060,11 +1111,12 @@
             413,
             "mono"
           ]
-        ]
+        ],
+        "continued": true
       },
       {
         "id": "uv2-d3-b33",
-        "type": "subhead",
+        "type": "bullet",
         "text": "FakeLight（Point）の基準点統一と正規化空間入力 Spatial Field",
         "runs": [
           [
@@ -1073,11 +1125,17 @@
             "mono"
           ],
           [
+            0,
+            44,
+            "bold"
+          ],
+          [
             31,
             44,
             "mono"
           ]
-        ]
+        ],
+        "indent": 1
       },
       {
         "id": "uv2-d3-b34",
@@ -1243,19 +1301,26 @@
             838,
             "mono"
           ]
-        ]
+        ],
+        "continued": true
       },
       {
         "id": "uv2-d3-b35",
-        "type": "subhead",
+        "type": "bullet",
         "text": "共有スカラー入力 Composite A / B（2 枠・一方向依存）",
         "runs": [
+          [
+            0,
+            35,
+            "bold"
+          ],
           [
             9,
             24,
             "mono"
           ]
-        ]
+        ],
+        "indent": 1
       },
       {
         "id": "uv2-d3-b36",
@@ -1400,12 +1465,20 @@
             878,
             "mono"
           ]
-        ]
+        ],
+        "continued": true
       },
       {
         "id": "uv2-d3-b37",
-        "type": "subhead",
-        "text": "色空間・数値安全性（NaN / 0 除算防止）と精度統一"
+        "type": "bullet",
+        "text": "色空間・数値安全性（NaN / 0 除算防止）と精度統一",
+        "runs": [
+          [
+            0,
+            28,
+            "bold"
+          ]
+        ]
       },
       {
         "id": "uv2-d3-b38",
@@ -1452,12 +1525,20 @@
             225,
             "mono"
           ]
-        ]
+        ],
+        "continued": true
       },
       {
         "id": "uv2-d3-b39",
-        "type": "subhead",
-        "text": "バリアント・サンプラー枠整理と計算段階の安全な最適化"
+        "type": "bullet",
+        "text": "バリアント・サンプラー枠整理と計算段階の安全な最適化",
+        "runs": [
+          [
+            0,
+            26,
+            "bold"
+          ]
+        ]
       },
       {
         "id": "uv2-d3-b40",
@@ -1508,7 +1589,8 @@
             366,
             "mono"
           ]
-        ]
+        ],
+        "continued": true
       }
     ],
     "nodes": [

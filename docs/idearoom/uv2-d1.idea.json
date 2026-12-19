@@ -32,8 +32,15 @@
       },
       {
         "id": "uv2-d1-b3",
-        "type": "subhead",
-        "text": "専用シェーダーへのベイクを標準前提とする（Bake-First）"
+        "type": "bullet",
+        "text": "専用シェーダーへのベイクを標準前提とする（Bake-First）",
+        "runs": [
+          [
+            0,
+            32,
+            "bold"
+          ]
+        ]
       },
       {
         "id": "uv2-d1-b4",
@@ -48,12 +55,20 @@
             103,
             "bold"
           ]
-        ]
+        ],
+        "continued": true
       },
       {
         "id": "uv2-d1-b5",
-        "type": "subhead",
-        "text": "HLSL 単一正本（Single Source HLSL）で汎用版とベイク版を構成する"
+        "type": "bullet",
+        "text": "HLSL 単一正本（Single Source HLSL）で汎用版とベイク版を構成する",
+        "runs": [
+          [
+            0,
+            43,
+            "bold"
+          ]
+        ]
       },
       {
         "id": "uv2-d1-b6",
@@ -73,22 +88,38 @@
             44,
             "mono"
           ]
-        ]
+        ],
+        "continued": true
       },
       {
         "id": "uv2-d1-b7",
-        "type": "subhead",
-        "text": "一方向の処理パイプラインと非入れ子のテクスチャ構造を維持する"
+        "type": "bullet",
+        "text": "一方向の処理パイプラインと非入れ子のテクスチャ構造を維持する",
+        "runs": [
+          [
+            0,
+            30,
+            "bold"
+          ]
+        ]
       },
       {
         "id": "uv2-d1-b8",
         "type": "text",
-        "text": "既存の機能構成・処理順序・操作感を維持したまま改修する。表現拡張は既存の処理順序と一方向の依存関係に収まる機能を対象とし、後段の計算結果を前段へ戻す循環配線や任意の機能ノード接続は持ち込まない。また、数値オプション（回転・タイリング・スクロール等）は各 Texture に持たせられる一方、テクスチャ自体を抱える機能（Mask や Distortion）を各 Texture の内部に入れ子では持たせず、共有枠（Mask は 2 枠、Distortion は 1 枠）を参照する構造に保つ。"
+        "text": "既存の機能構成・処理順序・操作感を維持したまま改修する。表現拡張は既存の処理順序と一方向の依存関係に収まる機能を対象とし、後段の計算結果を前段へ戻す循環配線や任意の機能ノード接続は持ち込まない。また、数値オプション（回転・タイリング・スクロール等）は各 Texture に持たせられる一方、テクスチャ自体を抱える機能（Mask や Distortion）を各 Texture の内部に入れ子では持たせず、共有枠（Mask は 2 枠、Distortion は 1 枠）を参照する構造に保つ。",
+        "continued": true
       },
       {
         "id": "uv2-d1-b9",
-        "type": "subhead",
-        "text": "Animation 等からの動的制御は CustomData / 外部入力スロットへ集約する"
+        "type": "bullet",
+        "text": "Animation 等からの動的制御は CustomData / 外部入力スロットへ集約する",
+        "runs": [
+          [
+            0,
+            46,
+            "bold"
+          ]
+        ]
       },
       {
         "id": "uv2-d1-b10",
@@ -148,12 +179,20 @@
             366,
             "mono"
           ]
-        ]
+        ],
+        "continued": true
       },
       {
         "id": "uv2-d1-b11",
-        "type": "subhead",
-        "text": "Material Inspector で制作と環境向け仕上げを完結させる"
+        "type": "bullet",
+        "text": "Material Inspector で制作と環境向け仕上げを完結させる",
+        "runs": [
+          [
+            0,
+            36,
+            "bold"
+          ]
+        ]
       },
       {
         "id": "uv2-d1-b12",
@@ -170,7 +209,8 @@
             211,
             "mono"
           ]
-        ]
+        ],
+        "continued": true
       },
       {
         "id": "uv2-d1-b13",

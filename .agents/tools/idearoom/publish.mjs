@@ -37,29 +37,38 @@ const otherDocs = [
   '.agents/rules/tests.md', '.agents/rules/univfx-impl.md', '.agents/tools/automation/README.md',
 ]
 const paths = new Map([
-  ...[...articles.keys(), ...otherDocs].map(file => [file, file]),
+  ...[...articles.keys(), ...otherDocs, ...chapters.map(id => target.get(id))].map(file => [file, file]),
   ...decisions.map(file => [file.slice(0, 4), 'docs/decisions/' + file]),
 ])
 
 // パスは信頼済みの対応表からのみ解決し、コードや図の中の文字列は変更しない。
-const pattern = [...paths.keys()].sort((a, b) => b.length - a.length)
-  .map(key => key.replaceAll('.', '\\.')).join('|')
-const refs = new RegExp('<code>.*?</code>|(?<![A-Za-z0-9_./])(' + pattern + ')(?![A-Za-z0-9_/])', 'gu')
-const relative = (file, to) => path.relative(path.dirname(file), to) + (to.endsWith('/') ? '/' : '')
+const escapedPaths = new Map([...paths].map(([key, to]) => [IdeaDocs.escape(key), to]))
+const pattern = [...escapedPaths.keys()].sort((a, b) => b.length - a.length)
+  .map(key => key.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')
+const refs = new RegExp('(?<!\\\\)\\x60[^\\x60\\r\\n]*\\x60|<code>.*?</code>|(?<![A-Za-z0-9_./])(' + pattern + ')(?![A-Za-z0-9_/]|\\\\[_#]|\\.[A-Za-z0-9])', 'gu')
+function relative(file, to) {
+  if (to.startsWith(file + '#')) return to.slice(file.length)
+  const value = path.relative(path.dirname(file), to)
+  return to.endsWith('/') ? (value || '.') + '/' : value
+}
 const link = (file, to, label) => '[' + label + '](' + relative(file, to) + ')'
 const pageMD = id => 'docs/idearoom/' + id + '.md'
 
 function paragraph(file, page, pages, block, body) {
-  if (block.type === 'code' || block.type === 'map') return body
   const ids = block.links ?? []
   if (page.id === 'uv2-design' && ids.length === 1 && chapters.includes(ids[0]) && block.type === 'text') {
     return '- [' + body + '](#' + ids[0] + ')'
   }
   const used = new Set()
-  const text = body.replace(refs, (match, key) => {
+  if (block.type === 'map' && block.boardPage) {
+    const to = pageMD(block.boardPage)
+    body = body.replace('(./' + block.boardPage + '.md)', '(' + relative(file, to) + ')')
+    used.add(to)
+  }
+  const text = block.type === 'code' || block.type === 'map' ? body : body.replace(refs, (match, key) => {
     if (!key) return match
     if (/^\d{4}$/.test(key) && !ids.includes('uv2-adr' + key)) return match
-    const to = paths.get(key)
+    const to = escapedPaths.get(key)
     used.add(to)
     if (key === 'docs/decisions/') used.add(pageMD('uv2-decisions'))
     return link(file, to, key)
@@ -71,21 +80,20 @@ function paragraph(file, page, pages, block, body) {
   }
   if (!rest.length) return text
   if (block.type === 'text' && text === '関連する設計判断') return '**' + text + '**　' + rest.join(' / ')
-  return text + '\n\n関連　' + rest.join(' / ')
+  if (['code', 'map', 'table', 'columns', 'design', 'line'].includes(block.type)) {
+    return (text ? text + '\n\n' : '') + '関連　' + rest.join(' / ')
+  }
+  return text + '（関連　' + rest.join(' / ') + '）'
 }
 
-// 既存の設計書には本文を掲載。ボード・レイヤー詳細は各ページの標準出力に集約。
 export function publish(file, ids, pages) {
   const root = pages.get(ids[0])
   const rows = ['# ' + IdeaDocs.escape(root.title)]
   const adr = /^ADR\s*\/\s*([A-Z-]+)\s*·\s*(\d{2}-\d{2})$/.exec(root.tag)
   if (root.id.startsWith('uv2-adr')) {
     if (!adr) throw new Error(root.id + ' の判断ステータス・日付を確認してください')
-    rows.push('- ' + adr[1].toLowerCase() + '\n- @' + adr[2])
+    rows.push(adr[1].toLowerCase())
   }
-  rows.push('> IdeaRoom から自動生成　·　' +
-    link(file, '.agents/tools/idearoom/README.md', '編集手順') + '　·　' +
-    link(file, pageMD(root.id), 'ボードと本文'))
   for (const id of ids) {
     const page = pages.get(id)
     if (chapters.includes(id)) {
@@ -98,7 +106,7 @@ export function publish(file, ids, pages) {
       // 章に含まれる図や関連情報も、対応する節の中から読めるようにする。
       const start = body.findIndex(s => s.startsWith('## '))
       const heading = start === -1 ? '## ' + IdeaDocs.escape(page.title) : body.splice(start, 1)[0]
-      rows.push(heading, link(file, pageMD(id), 'この章のボード'))
+      rows.push(heading)
     }
     rows.push(...body)
   }

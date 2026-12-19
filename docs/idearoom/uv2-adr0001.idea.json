@@ -275,13 +275,21 @@
       },
       {
         "id": "uv2-adr0001-b11",
-        "type": "subhead",
-        "text": "Shader Graph を維持したまま VRChat 対応と機能拡張を行う案"
+        "type": "bullet",
+        "text": "Shader Graph を維持したまま VRChat 対応と機能拡張を行う案",
+        "runs": [
+          [
+            0,
+            39,
+            "bold"
+          ]
+        ]
       },
       {
         "id": "uv2-adr0001-b12",
         "type": "text",
-        "text": "Built-in RP プロジェクトへ不要な Shader Graph パッケージ導入を強いるうえ、SPS-I・Procedural Instancing・Pass 構成・バリアント削減を細かく制御できず、専用ベイクシェーダー（手書き ShaderLab 出力）との実装二重管理が解消しないため採用しない。"
+        "text": "Built-in RP プロジェクトへ不要な Shader Graph パッケージ導入を強いるうえ、SPS-I・Procedural Instancing・Pass 構成・バリアント削減を細かく制御できず、専用ベイクシェーダー（手書き ShaderLab 出力）との実装二重管理が解消しないため採用しない。",
+        "continued": true
       },
       {
         "id": "uv2-adr0001-b13",

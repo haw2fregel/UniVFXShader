@@ -121,79 +121,92 @@
       },
       {
         "id": "uv2-adr0009-b9",
-        "type": "text",
-        "text": "1. Transform Simulate：描画対象の Transform を操作できる場合の第一候補（描画専用の子 Transform 指定も検討）。頂点編集やシェーダー側の追加変形を必要としない。",
+        "type": "bullet",
+        "text": "Transform Simulate：描画対象の Transform を操作できる場合の第一候補（描画専用の子 Transform 指定も検討）。頂点編集やシェーダー側の追加変形を必要としない。",
         "runs": [
           [
-            3,
-            21,
+            0,
+            18,
             "bold"
           ],
           [
-            3,
-            21,
+            0,
+            18,
             "mono"
           ],
           [
-            28,
-            37,
+            25,
+            34,
             "mono"
           ],
           [
-            59,
-            68,
+            56,
+            65,
             "mono"
           ]
-        ]
+        ],
+        "indent": 1,
+        "ordinal": 1
       },
       {
         "id": "uv2-adr0009-b10",
-        "type": "text",
-        "text": "2. Mesh Simulate：Transform を維持したい低頂点数メッシュ向け。CPU で頂点を編集し、SRP Batcher 互換を維持する。",
+        "type": "bullet",
+        "text": "Mesh Simulate：Transform を維持したい低頂点数メッシュ向け。CPU で頂点を編集し、SRP Batcher 互換を維持する。",
         "runs": [
           [
-            3,
-            16,
+            0,
+            13,
             "bold"
           ],
           [
-            3,
-            16,
+            0,
+            13,
             "mono"
           ],
           [
-            17,
-            26,
+            14,
+            23,
             "mono"
           ]
-        ]
+        ],
+        "indent": 1,
+        "ordinal": 2
       },
       {
         "id": "uv2-adr0009-b11",
-        "type": "text",
-        "text": "3. GPU Simulate：Transform を維持したい高頂点数メッシュ、および VR 両目ステレオ（SPS-I）・複数カメラごとの Billboard が必要な場合向け。シェーダー側の 3D 限定 Vertex Billboard / Stretched Billboard と連動する（MPB 経由で駆動する場合は SRP Batcher 対象外となる）。",
+        "type": "bullet",
+        "text": "GPU Simulate：Transform を維持したい高頂点数メッシュ、および VR 両目ステレオ（SPS-I）・複数カメラごとの Billboard が必要な場合向け。シェーダー側の 3D 限定 Vertex Billboard / Stretched Billboard と連動する（MPB 経由で駆動する場合は SRP Batcher 対象外となる）。",
         "runs": [
           [
-            3,
-            15,
+            0,
+            12,
             "bold"
           ],
           [
-            3,
-            15,
+            0,
+            12,
             "mono"
           ],
           [
-            16,
-            25,
+            13,
+            22,
             "mono"
           ]
-        ]
+        ],
+        "indent": 1,
+        "ordinal": 3
       },
       {
         "id": "uv2-adr0009-b12",
-        "type": "subhead",
-        "text": "Phase 1 で確定する詳細境界"
+        "type": "bullet",
+        "text": "Phase 1 で確定する詳細境界",
+        "runs": [
+          [
+            0,
+            17,
+            "bold"
+          ]
+        ]
       },
       {
         "id": "uv2-adr0009-b13",
@@ -230,7 +243,8 @@
             276,
             "mono"
           ]
-        ]
+        ],
+        "continued": true
       },
       {
         "id": "uv2-adr0009-b14",

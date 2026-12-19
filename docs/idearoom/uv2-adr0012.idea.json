@@ -100,9 +100,14 @@
       },
       {
         "id": "uv2-adr0012-b6",
-        "type": "subhead",
+        "type": "bullet",
         "text": "Input 区画への Spatial Field 1 基集約と 0..1 正規化",
         "runs": [
+          [
+            0,
+            40,
+            "bold"
+          ],
           [
             11,
             24,
@@ -145,12 +150,21 @@
             101,
             "mono"
           ]
-        ]
+        ],
+        "continued": true
       },
       {
         "id": "uv2-adr0012-b8",
-        "type": "subhead",
-        "text": "形状モード（3 種）"
+        "type": "bullet",
+        "text": "形状モード（3 種）",
+        "runs": [
+          [
+            0,
+            10,
+            "bold"
+          ]
+        ],
+        "indent": 1
       },
       {
         "id": "uv2-adr0012-b9",
@@ -187,12 +201,21 @@
             146,
             "mono"
           ]
-        ]
+        ],
+        "continued": true
       },
       {
         "id": "uv2-adr0012-b10",
-        "type": "subhead",
-        "text": "評価基準（2 種）"
+        "type": "bullet",
+        "text": "評価基準（2 種）",
+        "runs": [
+          [
+            0,
+            9,
+            "bold"
+          ]
+        ],
+        "indent": 1
       },
       {
         "id": "uv2-adr0012-b11",
@@ -232,19 +255,26 @@
             243,
             "mono"
           ]
-        ]
+        ],
+        "continued": true
       },
       {
         "id": "uv2-adr0012-b12",
-        "type": "subhead",
+        "type": "bullet",
         "text": "動的駆動対応の正規化レンジ（Start → End）",
         "runs": [
+          [
+            0,
+            26,
+            "bold"
+          ],
           [
             14,
             25,
             "mono"
           ]
-        ]
+        ],
+        "indent": 1
       },
       {
         "id": "uv2-adr0012-b13",
@@ -311,7 +341,8 @@
             233,
             "mono"
           ]
-        ]
+        ],
+        "continued": true
       },
       {
         "id": "uv2-adr0012-b14",
@@ -375,7 +406,8 @@
             201,
             "mono"
           ]
-        ]
+        ],
+        "indent": 1
       },
       {
         "id": "uv2-adr0012-b16",
@@ -442,7 +474,8 @@
             272,
             "mono"
           ]
-        ]
+        ],
+        "indent": 1
       },
       {
         "id": "uv2-adr0012-b17",

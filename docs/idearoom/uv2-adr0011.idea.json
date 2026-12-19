@@ -76,8 +76,15 @@
       },
       {
         "id": "uv2-adr0011-b6",
-        "type": "subhead",
-        "text": "パーツ別頂点変形（3D シェーダー対象・Canvas 対象外）の採用"
+        "type": "bullet",
+        "text": "パーツ別頂点変形（3D シェーダー対象・Canvas 対象外）の採用",
+        "runs": [
+          [
+            0,
+            34,
+            "bold"
+          ]
+        ]
       },
       {
         "id": "uv2-adr0011-b7",
@@ -149,12 +156,20 @@
             273,
             "mono"
           ]
-        ]
+        ],
+        "continued": true
       },
       {
         "id": "uv2-adr0011-b8",
-        "type": "subhead",
-        "text": "2 点間曲線（ムチ）メッシュ変形（3D シェーダー対象・Canvas 対象外）の採用"
+        "type": "bullet",
+        "text": "2 点間曲線（ムチ）メッシュ変形（3D シェーダー対象・Canvas 対象外）の採用",
+        "runs": [
+          [
+            0,
+            42,
+            "bold"
+          ]
+        ]
       },
       {
         "id": "uv2-adr0011-b9",
@@ -181,12 +196,20 @@
             280,
             "bold"
           ]
-        ]
+        ],
+        "continued": true
       },
       {
         "id": "uv2-adr0011-b10",
-        "type": "subhead",
-        "text": "頂点変形パイプラインと対象 Renderer 保証境界"
+        "type": "bullet",
+        "text": "頂点変形パイプラインと対象 Renderer 保証境界",
+        "runs": [
+          [
+            0,
+            27,
+            "bold"
+          ]
+        ]
       },
       {
         "id": "uv2-adr0011-b11",
@@ -263,13 +286,19 @@
             604,
             "mono"
           ]
-        ]
+        ],
+        "continued": true
       },
       {
         "id": "uv2-adr0011-b12",
-        "type": "subhead",
+        "type": "bullet",
         "text": "VRChat アバター向け .mesh / .anim ベイク補助の採用",
         "runs": [
+          [
+            0,
+            36,
+            "bold"
+          ],
           [
             14,
             19,
@@ -322,19 +351,26 @@
             249,
             "mono"
           ]
-        ]
+        ],
+        "continued": true
       },
       {
         "id": "uv2-adr0011-b14",
-        "type": "subhead",
+        "type": "bullet",
         "text": ".anim 出力の方式別判定と VRChat レイヤー制約",
         "runs": [
           [
             0,
             5,
             "mono"
+          ],
+          [
+            0,
+            29,
+            "bold"
           ]
-        ]
+        ],
+        "indent": 1
       },
       {
         "id": "uv2-adr0011-b15",
@@ -371,7 +407,8 @@
             129,
             "mono"
           ]
-        ]
+        ],
+        "continued": true
       },
       {
         "id": "uv2-adr0011-b16",

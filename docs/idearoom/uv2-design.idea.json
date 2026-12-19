@@ -139,6 +139,15 @@
             "旧 v1.1.1 時点の利用者向け仕様（v2.0.0 で Web ドキュメント等へ刷新・廃止予定）",
             "DOCUMENTATION.md"
           ]
+        ],
+        "rowIds": [
+          "uv2-design-b12-row1",
+          "uv2-design-b12-row2",
+          "uv2-design-b12-row3",
+          "uv2-design-b12-row4",
+          "uv2-design-b12-row5",
+          "uv2-design-b12-row6",
+          "uv2-design-b12-row7"
         ]
       }
     ],

@@ -77,8 +77,15 @@
       },
       {
         "id": "uv2-adr0006-b6",
-        "type": "subhead",
-        "text": "コンパイル時条件と実行時条件を区別したマクロ境界"
+        "type": "bullet",
+        "text": "コンパイル時条件と実行時条件を区別したマクロ境界",
+        "runs": [
+          [
+            0,
+            24,
+            "bold"
+          ]
+        ]
       },
       {
         "id": "uv2-adr0006-b7",
@@ -115,12 +122,20 @@
             253,
             "mono"
           ]
-        ]
+        ],
+        "continued": true
       },
       {
         "id": "uv2-adr0006-b8",
-        "type": "subhead",
-        "text": "C# ベイク生成器の責務限定・Renderer 供給入力の保持・自己完結バンドル"
+        "type": "bullet",
+        "text": "C# ベイク生成器の責務限定・Renderer 供給入力の保持・自己完結バンドル",
+        "runs": [
+          [
+            0,
+            40,
+            "bold"
+          ]
+        ]
       },
       {
         "id": "uv2-adr0006-b9",
@@ -182,7 +197,8 @@
             288,
             "mono"
           ]
-        ]
+        ],
+        "continued": true
       },
       {
         "id": "uv2-adr0006-b10",
@@ -215,9 +231,14 @@
       },
       {
         "id": "uv2-adr0006-b13",
-        "type": "subhead",
+        "type": "bullet",
         "text": "生成した専用 .shader からパッケージ内の .hlsl を #include するだけで済ませる案",
         "runs": [
+          [
+            0,
+            52,
+            "bold"
+          ],
           [
             7,
             14,
@@ -255,7 +276,8 @@
             104,
             "mono"
           ]
-        ]
+        ],
+        "continued": true
       },
       {
         "id": "uv2-adr0006-b15",

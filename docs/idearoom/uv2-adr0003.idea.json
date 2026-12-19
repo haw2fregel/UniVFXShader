@@ -141,9 +141,14 @@
       },
       {
         "id": "uv2-adr0003-b9",
-        "type": "subhead",
+        "type": "bullet",
         "text": "既定出力先を Assets/UniVFX/Generated にする案",
         "runs": [
+          [
+            0,
+            35,
+            "bold"
+          ],
           [
             7,
             30,
@@ -181,7 +186,8 @@
             190,
             "mono"
           ]
-        ]
+        ],
+        "continued": true
       },
       {
         "id": "uv2-adr0003-b11",

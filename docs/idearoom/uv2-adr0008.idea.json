@@ -235,7 +235,8 @@
             109,
             "bold"
           ]
-        ]
+        ],
+        "indent": 1
       },
       {
         "id": "uv2-adr0008-b12",
@@ -252,7 +253,8 @@
             58,
             "mono"
           ]
-        ]
+        ],
+        "indent": 1
       },
       {
         "id": "uv2-adr0008-b13",
@@ -282,12 +284,20 @@
             181,
             "mono"
           ]
-        ]
+        ],
+        "indent": 1
       },
       {
         "id": "uv2-adr0008-b14",
-        "type": "subhead",
-        "text": "v1→v2 移行時の扱い"
+        "type": "bullet",
+        "text": "v1→v2 移行時の扱い",
+        "runs": [
+          [
+            0,
+            12,
+            "bold"
+          ]
+        ]
       },
       {
         "id": "uv2-adr0008-b15",
@@ -329,7 +339,8 @@
             255,
             "mono"
           ]
-        ]
+        ],
+        "continued": true
       },
       {
         "id": "uv2-adr0008-b16",

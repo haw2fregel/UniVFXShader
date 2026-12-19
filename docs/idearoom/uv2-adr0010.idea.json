@@ -176,8 +176,15 @@
       },
       {
         "id": "uv2-adr0010-b6",
-        "type": "subhead",
-        "text": "単一選択の維持と定型ペアへの限定"
+        "type": "bullet",
+        "text": "単一選択の維持と定型ペアへの限定",
+        "runs": [
+          [
+            0,
+            16,
+            "bold"
+          ]
+        ]
       },
       {
         "id": "uv2-adr0010-b7",
@@ -344,12 +351,20 @@
             821,
             "mono"
           ]
-        ]
+        ],
+        "continued": true
       },
       {
         "id": "uv2-adr0010-b8",
-        "type": "subhead",
-        "text": "仮想ストリーム窓と自動同期（Streams 管理ゼロ）"
+        "type": "bullet",
+        "text": "仮想ストリーム窓と自動同期（Streams 管理ゼロ）",
+        "runs": [
+          [
+            0,
+            27,
+            "bold"
+          ]
+        ]
       },
       {
         "id": "uv2-adr0010-b9",
@@ -391,12 +406,21 @@
             298,
             "mono"
           ]
-        ]
+        ],
+        "continued": true
       },
       {
         "id": "uv2-adr0010-b10",
-        "type": "subhead",
-        "text": "本体／Trails 独立同期と非対応構成の診断"
+        "type": "bullet",
+        "text": "本体／Trails 独立同期と非対応構成の診断",
+        "runs": [
+          [
+            0,
+            23,
+            "bold"
+          ]
+        ],
+        "indent": 1
       },
       {
         "id": "uv2-adr0010-b11",
@@ -458,12 +482,21 @@
             625,
             "mono"
           ]
-        ]
+        ],
+        "continued": true
       },
       {
         "id": "uv2-adr0010-b12",
-        "type": "subhead",
-        "text": "v1 物理番号からの移行時復元"
+        "type": "bullet",
+        "text": "v1 物理番号からの移行時復元",
+        "runs": [
+          [
+            0,
+            15,
+            "bold"
+          ]
+        ],
+        "indent": 1
       },
       {
         "id": "uv2-adr0010-b13",
@@ -485,13 +518,19 @@
             81,
             "mono"
           ]
-        ]
+        ],
+        "continued": true
       },
       {
         "id": "uv2-adr0010-b14",
-        "type": "subhead",
+        "type": "bullet",
         "text": "最低対応バージョンの 2022.3.22f1 明記",
         "runs": [
+          [
+            0,
+            25,
+            "bold"
+          ],
           [
             11,
             22,
@@ -532,12 +571,20 @@
             212,
             "mono"
           ]
-        ]
+        ],
+        "continued": true
       },
       {
         "id": "uv2-adr0010-b16",
-        "type": "subhead",
-        "text": "計算段階のベイク時最適化の限定方針"
+        "type": "bullet",
+        "text": "計算段階のベイク時最適化の限定方針",
+        "runs": [
+          [
+            0,
+            17,
+            "bold"
+          ]
+        ]
       },
       {
         "id": "uv2-adr0010-b17",
@@ -554,7 +601,8 @@
             157,
             "mono"
           ]
-        ]
+        ],
+        "continued": true
       },
       {
         "id": "uv2-adr0010-b18",

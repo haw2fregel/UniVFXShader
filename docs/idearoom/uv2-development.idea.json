@@ -82,6 +82,12 @@
             "Unity 6000.7 以降（対応モジュール提供版）",
             "デスクトップ向け Experimental CoreCLR Desktop Player ビルドでのランタイムスクリプト動作確認"
           ]
+        ],
+        "rowIds": [
+          "uv2-development-b4-row1",
+          "uv2-development-b4-row2",
+          "uv2-development-b4-row3",
+          "uv2-development-b4-row4"
         ]
       },
       {
@@ -118,8 +124,15 @@
       },
       {
         "id": "uv2-development-b7",
-        "type": "subhead",
-        "text": "専用シェーダー出力先"
+        "type": "bullet",
+        "text": "専用シェーダー出力先",
+        "runs": [
+          [
+            0,
+            10,
+            "bold"
+          ]
+        ]
       },
       {
         "id": "uv2-development-b8",
@@ -139,7 +152,8 @@
             94,
             "mono"
           ]
-        ]
+        ],
+        "continued": true
       },
       {
         "id": "uv2-development-b9",
@@ -187,8 +201,15 @@
       },
       {
         "id": "uv2-development-b12",
-        "type": "subhead",
-        "text": "ゴーグル無しでの SPS-I・描画確認"
+        "type": "bullet",
+        "text": "ゴーグル無しでの SPS-I・描画確認",
+        "runs": [
+          [
+            0,
+            19,
+            "bold"
+          ]
+        ]
       },
       {
         "id": "uv2-development-b13",
@@ -205,7 +226,8 @@
             92,
             "mono"
           ]
-        ]
+        ],
+        "continued": true
       },
       {
         "id": "uv2-development-b14",
@@ -219,8 +241,15 @@
       },
       {
         "id": "uv2-development-b16",
-        "type": "subhead",
-        "text": "GitHub"
+        "type": "bullet",
+        "text": "GitHub",
+        "runs": [
+          [
+            0,
+            6,
+            "bold"
+          ]
+        ]
       },
       {
         "id": "uv2-development-b17",
@@ -252,7 +281,8 @@
             130,
             "mono"
           ]
-        ]
+        ],
+        "continued": true
       },
       {
         "id": "uv2-development-b18",

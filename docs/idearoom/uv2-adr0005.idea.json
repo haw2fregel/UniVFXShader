@@ -158,8 +158,15 @@
       },
       {
         "id": "uv2-adr0005-b11",
-        "type": "subhead",
-        "text": "環境別の動的制御経路と Animation 駆動向け CustomData コンポーネントの追加"
+        "type": "bullet",
+        "text": "環境別の動的制御経路と Animation 駆動向け CustomData コンポーネントの追加",
+        "runs": [
+          [
+            0,
+            48,
+            "bold"
+          ]
+        ]
       },
       {
         "id": "uv2-adr0005-b12",
@@ -186,12 +193,20 @@
             424,
             "mono"
           ]
-        ]
+        ],
+        "continued": true
       },
       {
         "id": "uv2-adr0005-b13",
-        "type": "subhead",
-        "text": "Renderer 種別ごとの受け渡し経路の整理"
+        "type": "bullet",
+        "text": "Renderer 種別ごとの受け渡し経路の整理",
+        "runs": [
+          [
+            0,
+            23,
+            "bold"
+          ]
+        ]
       },
       {
         "id": "uv2-adr0005-b14",
@@ -213,7 +228,8 @@
             141,
             "mono"
           ]
-        ]
+        ],
+        "continued": true
       },
       {
         "id": "uv2-adr0005-b15",
