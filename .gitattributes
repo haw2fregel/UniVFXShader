@@ -1,3 +1,6 @@
 * text=auto eol=lf
 *.bat text eol=crlf
 *.cmd text eol=crlf
+
+# 変更内容は正本の差分で確認する。生成したページのプレビューは省略可能。
+docs/idearoom/*.md linguist-generated=true

@@ -1,0 +1,301 @@
+{
+  "schema": "idearoom.page/v1",
+  "page": {
+    "id": "uv2-start",
+    "title": "UniVFXShader 2.0",
+    "tag": "PROJECT GUIDE   /   V2.0.0",
+    "theme": "#6949dd",
+    "band": true,
+    "serif": false,
+    "meta": {
+      "project": "UniVFXShader 2.0",
+      "type": "企画",
+      "version": "2.0.0",
+      "parent": "",
+      "cover": "board",
+      "note": "制作から配布までの流れと、判断の根拠をたどる。"
+    },
+    "blocks": [
+      {
+        "id": "uv2-start-b1",
+        "type": "text",
+        "text": "汎用シェーダーで作り込み、専用シェーダーに焼いて使う。 調整中の自由度を保ちながら、実行時には必要な計算だけを残す。",
+        "runs": [
+          [
+            0,
+            27,
+            "bold"
+          ]
+        ]
+      },
+      {
+        "id": "uv2-start-b2",
+        "type": "subhead",
+        "text": "リングの発光を一周させるには？"
+      },
+      {
+        "id": "uv2-start-b3",
+        "type": "text",
+        "text": "粒の時間から横方向の UV を引く。ひとつの式が、発光・色・消え方をどうつなぐか、Inspector の試作で見てみよう。",
+        "links": [
+          "uv2-composite"
+        ]
+      },
+      {
+        "id": "uv2-start-b4",
+        "type": "heading",
+        "text": "設計を読む"
+      },
+      {
+        "id": "uv2-start-b5",
+        "type": "text",
+        "text": "全体の仕様、決定の経緯、これからの作業をそれぞれのページにまとめた。",
+        "links": [
+          "uv2-design",
+          "uv2-decisions",
+          "uv2-roadmap"
+        ]
+      },
+      {
+        "id": "uv2-start-b6",
+        "type": "quote",
+        "text": "v2.0.0 ブランチの設計をもとにした案内。元のロードマップでは Phase 0 完了、Phase 1 着手前。ここでの編集は GitHub には反映されない。"
+      },
+      {
+        "id": "uv2-start-b7",
+        "type": "heading",
+        "text": "制作から配布まで"
+      },
+      {
+        "id": "bd9513e9-2716-4c85-9e67-61ce33479f6d",
+        "type": "map",
+        "text": "",
+        "center": "uv2-start-n1"
+      },
+      {
+        "id": "uv2-start-b8",
+        "type": "subhead",
+        "text": "01　汎用で試す"
+      },
+      {
+        "id": "uv2-start-b9",
+        "type": "text",
+        "text": "URP と Built-in RP に各4種のシェーダーを用意する。まず Inspector で調整し、実行中に変えたい値を分けておく。",
+        "ref": "uv2-start-n1",
+        "links": [
+          "uv2-features",
+          "uv2-adr0001"
+        ]
+      },
+      {
+        "id": "uv2-start-b10",
+        "type": "subhead",
+        "text": "02　入力を決める"
+      },
+      {
+        "id": "uv2-start-b11",
+        "type": "text",
+        "text": "粒ごとに違う値は CustomData や標準ストリームから。メッシュ上の場所で変わる値は Spatial Field や未変換の UV から取り出す。",
+        "ref": "uv2-start-n2",
+        "links": [
+          "uv2-adr0010",
+          "uv2-adr0012",
+          "uv2-adr0013"
+        ]
+      },
+      {
+        "id": "uv2-start-b12",
+        "type": "subhead",
+        "text": "03　変形と描画"
+      },
+      {
+        "id": "uv2-start-b13",
+        "type": "text",
+        "text": "変形後の画素位置で求めた値を、変形前の頂点へ戻すことはできない。使いたい入力と評価する段階を対にして考える。",
+        "ref": "uv2-start-n3",
+        "links": [
+          "uv2-d3",
+          "uv2-adr0011"
+        ]
+      },
+      {
+        "id": "uv2-start-b14",
+        "type": "subhead",
+        "text": "04　専用に焼く"
+      },
+      {
+        "id": "uv2-start-b15",
+        "type": "text",
+        "text": "計算式の正本は HLSL に置く。変更する値を保護し、親子の Material Variant で必要になる機能をまとめて残す。",
+        "ref": "uv2-start-n4",
+        "links": [
+          "uv2-d4",
+          "uv2-adr0006"
+        ]
+      },
+      {
+        "id": "uv2-start-b16",
+        "type": "subhead",
+        "text": "05　見た目を比べる"
+      },
+      {
+        "id": "uv2-start-b17",
+        "type": "text",
+        "text": "時刻と外部入力を固定して、トーンマップ前の HDR を比較する。許容誤差と、NaN・Inf がないことを確かめる。",
+        "ref": "uv2-start-n5",
+        "links": [
+          "uv2-d4",
+          "uv2-development"
+        ]
+      },
+      {
+        "id": "uv2-start-b18",
+        "type": "subhead",
+        "text": "06　環境ごとに検証"
+      },
+      {
+        "id": "uv2-start-b19",
+        "type": "text",
+        "text": "VRChat のステレオ描画や URP 未導入時の挙動も確認する。利用者が生成したシェーダーと配布物は別の場所で管理する。",
+        "ref": "uv2-start-n6",
+        "links": [
+          "uv2-d2",
+          "uv2-adr0003"
+        ]
+      }
+    ],
+    "nodes": [
+      {
+        "id": "uv2-start-n1",
+        "x": 0,
+        "y": 0,
+        "title": "汎用で試す",
+        "text": "Material Inspector で\n見た目と動きを調整",
+        "label": "01    /    AUTHOR",
+        "color": "violet"
+      },
+      {
+        "id": "uv2-start-n2",
+        "x": 302,
+        "y": 0,
+        "title": "入力を決める",
+        "text": "色や形の変化を\n何で動かすか",
+        "label": "02    /    INPUT",
+        "color": "blue"
+      },
+      {
+        "id": "uv2-start-n3",
+        "x": 302,
+        "y": 263,
+        "title": "変形と描画",
+        "text": "頂点で動かすものと\n画素ごとの計算を分ける",
+        "label": "03    /    RENDER",
+        "color": "blue"
+      },
+      {
+        "id": "uv2-start-n4",
+        "x": 0,
+        "y": 263,
+        "title": "専用に焼く",
+        "text": "同じ HLSL から\n不要な機能を除く",
+        "label": "04    /    BAKE",
+        "color": "violet"
+      },
+      {
+        "id": "uv2-start-n5",
+        "x": 0,
+        "y": 526,
+        "title": "見た目を比べる",
+        "text": "時刻と入力をそろえて\nHDR の画素を比較",
+        "label": "05    /    CHECK",
+        "color": "mint"
+      },
+      {
+        "id": "uv2-start-n6",
+        "x": 302,
+        "y": 526,
+        "title": "環境ごとに検証",
+        "text": "VRChat・URP・uGUI\n配布パッケージを確認",
+        "label": "06    /    SHIP",
+        "color": "mint"
+      },
+      {
+        "id": "uv2-start-board-title",
+        "x": -362,
+        "y": -130,
+        "title": "汎用版で動きを作り、同じ絵を軽く描ける専用版に焼く",
+        "text": "",
+        "label": "",
+        "color": "violet",
+        "kind": "text",
+        "w": 972,
+        "font": 29,
+        "ink": "#27253e"
+      },
+      {
+        "id": "uv2-start-board-note0",
+        "x": -362,
+        "y": 31,
+        "title": "一粒で光を走らせる",
+        "text": "粒の経過秒からリング上の位置を引くと、始点から順番に光り始める。",
+        "label": "具体例",
+        "color": "note",
+        "w": 309,
+        "h": 165,
+        "block": "uv2-start-b3"
+      },
+      {
+        "id": "uv2-start-board-card1",
+        "x": -362,
+        "y": 248,
+        "title": "使う処理だけ残す",
+        "text": "動かす値を保護し、親と子が使う機能を一つの専用シェーダーにまとめる。",
+        "label": "ベイク",
+        "color": "blue",
+        "w": 307,
+        "h": 244,
+        "block": "uv2-start-b15",
+        "figure": "uv2-start/1"
+      },
+      {
+        "id": "uv2-start-board-note1",
+        "x": -357,
+        "y": 544,
+        "title": "配布前は両目で確認",
+        "text": "VRChat では左右の目で表示を比べる。URP なしの環境でも導入を試す。",
+        "label": "メモ",
+        "color": "note",
+        "w": 310,
+        "h": 165,
+        "block": "uv2-start-b19"
+      }
+    ],
+    "edges": [
+      [
+        "uv2-start-n1",
+        "uv2-start-n2"
+      ],
+      [
+        "uv2-start-n2",
+        "uv2-start-n3"
+      ],
+      [
+        "uv2-start-n3",
+        "uv2-start-n4"
+      ],
+      [
+        "uv2-start-n4",
+        "uv2-start-n5"
+      ],
+      [
+        "uv2-start-n5",
+        "uv2-start-n6"
+      ]
+    ],
+    "boardStarted": true,
+    "boardNotes": true,
+    "origin": {
+      "url": "https://github.com/haw2fregel/UniVFXShader/blob/d430fb8e641e98d018da772902e8209622390e72/DESIGN.md"
+    }
+  }
+}

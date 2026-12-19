@@ -1,6 +1,7 @@
 ---
 description: "機能一覧（docs/features.md）の導出規約と、設計の評価への使い方。ファイルに触れた時に注入される"
 paths:
+  - "docs/idearoom/uv2-features.idea.json"
   - "docs/features.md"
 ---
 # FEATURES の書き方と使い方

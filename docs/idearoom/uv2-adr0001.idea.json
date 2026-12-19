@@ -1,0 +1,457 @@
+{
+  "schema": "idearoom.page/v1",
+  "page": {
+    "id": "uv2-adr0001",
+    "title": "0001　純 HLSL への移行",
+    "tag": "ADR   /   ACCEPTED   ·   12-09",
+    "theme": "#b76317",
+    "band": true,
+    "serif": false,
+    "meta": {
+      "project": "UniVFXShader 2.0",
+      "type": "資料",
+      "version": "2.0.0",
+      "parent": "uv2-decisions",
+      "cover": "paper",
+      "note": "全 8 シェーダーを純 HLSL 化し Shader Graph 依存と VFXGraph 対応を撤去する"
+    },
+    "blocks": [
+      {
+        "id": "uv2-adr0001-b1",
+        "type": "quote",
+        "text": "全 8 シェーダーを純 HLSL 化し Shader Graph 依存と VFXGraph 対応を撤去する"
+      },
+      {
+        "id": "uv2-adr0001-b2",
+        "type": "heading",
+        "text": "背景"
+      },
+      {
+        "id": "uv2-adr0001-b3",
+        "type": "text",
+        "text": "v1.1.1 時点では、uGUI Canvas 用 2 種（UniVFXCanvas.shader・UniVFXBRPCanvas.shader）が手書きの .shader である一方、残りの 6 種（URP 3 種・Built-in RP 3 種）と UniVFXGraph は .shadergraph で構成されており、package.json が com.unity.shadergraph に依存している。",
+        "runs": [
+          [
+            30,
+            49,
+            "mono"
+          ],
+          [
+            50,
+            72,
+            "mono"
+          ],
+          [
+            79,
+            86,
+            "mono"
+          ],
+          [
+            127,
+            138,
+            "mono"
+          ],
+          [
+            141,
+            153,
+            "mono"
+          ],
+          [
+            163,
+            175,
+            "mono"
+          ],
+          [
+            178,
+            199,
+            "mono"
+          ]
+        ]
+      },
+      {
+        "id": "uv2-adr0001-b4",
+        "type": "text",
+        "text": "VRChat（Built-in RP / Single-Pass Instanced Stereo）への対応、GPU Instancing および Particle System の Mesh Procedural Instancing の制御、汎用シェーダーの不要なキーワードバリアントや無条件サンプリングの削減、そして専用ベイク版との描画一致を進めるうえで、Shader Graph が生成するコード構造とパッケージ依存が制約になっていた。また VFXGraph 用サブグラフ群（HLSL/VFXGraph/）は本体シェーダーや専用シェーダー変換との共通維持コストが高く、利用形態も異なる。",
+        "runs": [
+          [
+            242,
+            256,
+            "mono"
+          ]
+        ]
+      },
+      {
+        "id": "uv2-adr0001-b5",
+        "type": "heading",
+        "text": "決定"
+      },
+      {
+        "id": "uv2-adr0001-b6",
+        "type": "bullet",
+        "text": "URP 4 種（Transparent / Opaque / Cutout / Canvas）と Built-in RP 4 種（BRPTransparent / BRPOpaque / BRPCutout / BRPCanvas）の全 8 シェーダーを純 HLSL（.shader ＋ Runtime/Shader/HLSL/*.hlsl）で構成する。",
+        "runs": [
+          [
+            134,
+            141,
+            "mono"
+          ],
+          [
+            144,
+            170,
+            "mono"
+          ]
+        ]
+      },
+      {
+        "id": "uv2-adr0001-b7",
+        "type": "bullet",
+        "text": "UniVFXGraph.shadergraph と Runtime/Shader/HLSL/VFXGraph/ を撤去し、Assets/UniVFX/package.json から com.unity.shadergraph 依存を外す（VFXGraph 利用者は v1 系のタグ固定で継続利用する）。",
+        "runs": [
+          [
+            0,
+            23,
+            "mono"
+          ],
+          [
+            26,
+            55,
+            "mono"
+          ],
+          [
+            61,
+            87,
+            "mono"
+          ],
+          [
+            91,
+            112,
+            "mono"
+          ]
+        ]
+      },
+      {
+        "id": "uv2-adr0001-b8",
+        "type": "bullet",
+        "text": "単一パッケージを Built-in RP 環境（URP パッケージ未導入の VRChat プロジェクト等）へ導入した際に URP 用シェーダーが #include 解決失敗でエラーにならないよう、URP 用シェーダー（汎用・専用ベイク出力の双方）には ShaderLab の PackageRequirements で com.unity.render-pipelines.universal を指定する。package.json と .asmdef には URP 依存を追加しない。",
+        "runs": [
+          [
+            73,
+            81,
+            "mono"
+          ],
+          [
+            138,
+            157,
+            "mono"
+          ],
+          [
+            160,
+            196,
+            "mono"
+          ],
+          [
+            203,
+            215,
+            "mono"
+          ],
+          [
+            218,
+            225,
+            "mono"
+          ]
+        ]
+      },
+      {
+        "id": "uv2-adr0001-b9",
+        "type": "bullet",
+        "text": "旧 .shadergraph 6 種を .shader へ置き換える際は、対応する .meta の GUID を新 .shader.meta へ引き継ぐ。ただし Shader Graph 由来の既存 .mat は同一 GUID 内のサブアセット fileID（m_Shader および Graph 内サブマテリアルを指す m_Parent）を保持して変更分のみをシリアライズしており、サブマテリアルを持たない単一 .shader（fileID: 4800000）とは構造が異なる。そのため、旧 .shadergraph 削除前に 6 種のサブマテリアル既定値を抽出した v1.1.1 既定値スナップショット表を Editor 移行ツール内に保持し、一括移行ツールでは m_Parent の参照先に応じて ①旧 .shadergraph サブマテリアルを指す通常 .mat はスナップショット表で非上書き既定値を補完して新 .shader（fileID: 4800000）かつ m_Parent: {fileID: 0} の独立マテリアルへ変換し、②別の実 .mat アセット（fileID: 2100000）を指す Material Variant は親から順に移行して m_Parent 参照と子の上書き境界を維持する。",
+        "runs": [
+          [
+            2,
+            14,
+            "mono"
+          ],
+          [
+            20,
+            27,
+            "mono"
+          ],
+          [
+            42,
+            47,
+            "mono"
+          ],
+          [
+            58,
+            70,
+            "mono"
+          ],
+          [
+            100,
+            104,
+            "mono"
+          ],
+          [
+            123,
+            129,
+            "mono"
+          ],
+          [
+            130,
+            138,
+            "mono"
+          ],
+          [
+            161,
+            169,
+            "mono"
+          ],
+          [
+            207,
+            214,
+            "mono"
+          ],
+          [
+            215,
+            230,
+            "mono"
+          ],
+          [
+            247,
+            259,
+            "mono"
+          ],
+          [
+            334,
+            342,
+            "mono"
+          ],
+          [
+            355,
+            367,
+            "mono"
+          ],
+          [
+            381,
+            385,
+            "mono"
+          ],
+          [
+            411,
+            418,
+            "mono"
+          ],
+          [
+            419,
+            434,
+            "mono"
+          ],
+          [
+            438,
+            459,
+            "mono"
+          ],
+          [
+            478,
+            482,
+            "mono"
+          ],
+          [
+            488,
+            503,
+            "mono"
+          ],
+          [
+            536,
+            544,
+            "mono"
+          ]
+        ]
+      },
+      {
+        "id": "uv2-adr0001-b10",
+        "type": "heading",
+        "text": "採用しなかった案"
+      },
+      {
+        "id": "uv2-adr0001-b11",
+        "type": "bullet",
+        "text": "Shader Graph を維持したまま VRChat 対応と機能拡張を行う案",
+        "runs": [
+          [
+            0,
+            39,
+            "bold"
+          ]
+        ]
+      },
+      {
+        "id": "uv2-adr0001-b12",
+        "type": "text",
+        "text": "Built-in RP プロジェクトへ不要な Shader Graph パッケージ導入を強いるうえ、SPS-I・Procedural Instancing・Pass 構成・バリアント削減を細かく制御できず、専用ベイクシェーダー（手書き ShaderLab 出力）との実装二重管理が解消しないため採用しない。",
+        "continued": true
+      },
+      {
+        "id": "uv2-adr0001-b13",
+        "type": "bullet",
+        "text": "VFXGraph 対応を v2.0.0 でも並行維持する案：Material ベースの制作・専用シェーダーベイクという製品の中心体験と構造が異なり、全機能拡張のたびに二重実装が発生するため採用しない。",
+        "runs": [
+          [
+            0,
+            29,
+            "bold"
+          ]
+        ]
+      },
+      {
+        "id": "uv2-adr0001-b14",
+        "type": "bullet",
+        "text": "旧 .shadergraph を削除して新規 GUID で .shader を作成する案：パッケージ更新時点で既存マテリアルがすべてエラーシェーダーへ落ち、material.shader から元のシェーダー種別を判定できなくなるため採用しない。",
+        "runs": [
+          [
+            0,
+            44,
+            "bold"
+          ],
+          [
+            2,
+            14,
+            "mono"
+          ],
+          [
+            30,
+            37,
+            "mono"
+          ],
+          [
+            78,
+            93,
+            "mono"
+          ]
+        ]
+      },
+      {
+        "id": "uv2-adr0001-b15",
+        "type": "heading",
+        "text": "帰結"
+      },
+      {
+        "id": "uv2-adr0001-b16",
+        "type": "bullet",
+        "text": "DESIGN.md の「シェーダー構成とパイプライン」「対応環境とパッケージ境界」へ反映した。",
+        "links": [
+          "uv2-design"
+        ]
+      },
+      {
+        "id": "uv2-adr0001-b17",
+        "type": "bullet",
+        "text": "docs/features.md の「純 HLSL ベースの 8 シェーダー構成」および「作らないと決めたもの」へ反映した。",
+        "links": [
+          "uv2-features"
+        ]
+      },
+      {
+        "id": "uv2-adr0001-b18",
+        "type": "bullet",
+        "text": "ROADMAP.md の Phase 1 作業項目へ反映した。",
+        "links": [
+          "uv2-roadmap"
+        ]
+      }
+    ],
+    "nodes": [
+      {
+        "id": "uv2-adr0001-board-title",
+        "x": 0,
+        "y": 0,
+        "title": "8 種を手書きの HLSL に揃え、旧素材も引き継ぐ",
+        "text": "",
+        "label": "",
+        "color": "violet",
+        "kind": "text",
+        "w": 1084,
+        "font": 29,
+        "ink": "#27253e"
+      },
+      {
+        "id": "uv2-adr0001-board-card0",
+        "x": 0,
+        "y": 188,
+        "title": "描画方式ごとに 4 種",
+        "text": "URP と Built-in RP に半透明・不透明・切り抜き・uGUI を用意。",
+        "label": "A",
+        "color": "violet",
+        "w": 299,
+        "h": 243,
+        "block": "uv2-adr0001-b6",
+        "figure": "uv2-adr0001/0"
+      },
+      {
+        "id": "uv2-adr0001-board-card1",
+        "x": 378,
+        "y": 75,
+        "title": "URP がなくても動く",
+        "text": "URP 用だけに導入条件を付ける。未導入の環境ではそのシェーダーを除外する。",
+        "label": "B",
+        "color": "blue",
+        "w": 299,
+        "h": 243,
+        "block": "uv2-adr0001-b8",
+        "figure": "uv2-adr0001/1"
+      },
+      {
+        "id": "uv2-adr0001-board-card2",
+        "x": 378,
+        "y": 345,
+        "title": "旧素材の参照をつなぐ",
+        "text": "旧グラフ 6 種の GUID を対応する新シェーダーへ移し、旧版の既定値を補う。",
+        "label": "C",
+        "color": "mint",
+        "w": 299,
+        "h": 243,
+        "block": "uv2-adr0001-b9",
+        "figure": "uv2-adr0001/2"
+      },
+      {
+        "id": "uv2-adr0001-board-note0",
+        "x": 743,
+        "y": 116,
+        "title": "なぜ手書きに？",
+        "text": "VR の両眼を一度に描く処理や、粒の一括描画を自分で調整できるようにする。",
+        "label": "具体例",
+        "color": "note",
+        "w": 318,
+        "h": 165,
+        "block": "uv2-adr0001-b4"
+      },
+      {
+        "id": "uv2-adr0001-board-note1",
+        "x": 759,
+        "y": 367,
+        "title": "VFXGraph を使うなら",
+        "text": "v2 では対応を終了。既存の演出を使い続けるプロジェクトは v1 系のタグに固定する。",
+        "label": "メモ",
+        "color": "note",
+        "w": 318,
+        "h": 165,
+        "block": "uv2-adr0001-b7"
+      }
+    ],
+    "edges": [
+      [
+        "uv2-adr0001-board-card0",
+        "uv2-adr0001-board-card1"
+      ],
+      [
+        "uv2-adr0001-board-card0",
+        "uv2-adr0001-board-card2"
+      ]
+    ],
+    "boardStarted": true,
+    "boardNotes": true,
+    "origin": {
+      "url": "https://github.com/haw2fregel/UniVFXShader/blob/d430fb8e641e98d018da772902e8209622390e72/docs/decisions/0001-pure-hlsl-and-vfxgraph-removal.md"
+    }
+  }
+}

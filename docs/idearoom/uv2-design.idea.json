@@ -1,0 +1,248 @@
+{
+  "schema": "idearoom.page/v1",
+  "page": {
+    "id": "uv2-design",
+    "title": "基本設計",
+    "tag": "DESIGN   /   INDEX",
+    "theme": "#2865cc",
+    "band": true,
+    "serif": false,
+    "meta": {
+      "project": "UniVFXShader 2.0",
+      "type": "仕様",
+      "version": "2.0.0",
+      "parent": "uv2-start",
+      "cover": "paper",
+      "note": "現行の設計を原文の章ごとに分割。"
+    },
+    "blocks": [
+      {
+        "id": "uv2-design-b1",
+        "type": "text",
+        "text": "現在有効な設計だけをまとめるドキュメントです。"
+      },
+      {
+        "id": "uv2-design-b2",
+        "type": "text",
+        "text": "UniVFXShader は、高度な VFX 表現を手軽に作れる Unity 向けの多機能 VFX シェーダーです。汎用シェーダーで制作・調整し、仕上げの標準手順として専用シェーダーへ定数固定・未使用機能削減でベイクして実行時の負荷を最小化します。"
+      },
+      {
+        "id": "uv2-design-b3",
+        "type": "quote",
+        "text": "この文書には「現在有効な設計」だけを書きます。",
+        "runs": [
+          [
+            0,
+            23,
+            "bold"
+          ]
+        ]
+      },
+      {
+        "id": "uv2-design-b4",
+        "type": "heading",
+        "text": "章から開く"
+      },
+      {
+        "id": "uv2-design-b5",
+        "type": "text",
+        "text": "01　設計原則",
+        "links": [
+          "uv2-d1"
+        ]
+      },
+      {
+        "id": "uv2-design-b6",
+        "type": "text",
+        "text": "02　対応環境と配布チャネル",
+        "links": [
+          "uv2-d2"
+        ]
+      },
+      {
+        "id": "uv2-design-b7",
+        "type": "text",
+        "text": "03　シェーダー構成と処理パイプライン",
+        "links": [
+          "uv2-d3"
+        ]
+      },
+      {
+        "id": "uv2-design-b8",
+        "type": "text",
+        "text": "04　専用シェーダー変換（ベイク）設計",
+        "links": [
+          "uv2-d4"
+        ]
+      },
+      {
+        "id": "uv2-design-b9",
+        "type": "text",
+        "text": "05　互換性と v1→v2 移行設計",
+        "links": [
+          "uv2-d5"
+        ]
+      },
+      {
+        "id": "uv2-design-b10",
+        "type": "text",
+        "text": "06　モジュール構成と責務境界",
+        "links": [
+          "uv2-d6"
+        ]
+      },
+      {
+        "id": "uv2-design-b11",
+        "type": "heading",
+        "text": "ここに書かないもの"
+      },
+      {
+        "id": "uv2-design-b12",
+        "type": "table",
+        "text": "",
+        "links": [
+          "uv2-features",
+          "uv2-decisions",
+          "uv2-roadmap",
+          "uv2-development"
+        ],
+        "rows": [
+          [
+            "内容",
+            "記載先"
+          ],
+          [
+            "機能の一覧と使われ方",
+            "docs/features.md"
+          ],
+          [
+            "詳細な個別設計・状態遷移",
+            "docs/design/"
+          ],
+          [
+            "判断の経緯と履歴",
+            "docs/decisions/"
+          ],
+          [
+            "マイルストーン計画と進行状況",
+            "ROADMAP.md"
+          ],
+          [
+            "調査記録",
+            "docs/research/"
+          ],
+          [
+            "ビルド・検証環境と配布手順",
+            "docs/development.md"
+          ],
+          [
+            "旧 v1.1.1 時点の利用者向け仕様（v2.0.0 で Web ドキュメント等へ刷新・廃止予定）",
+            "DOCUMENTATION.md"
+          ]
+        ],
+        "rowIds": [
+          "uv2-design-b12-row1",
+          "uv2-design-b12-row2",
+          "uv2-design-b12-row3",
+          "uv2-design-b12-row4",
+          "uv2-design-b12-row5",
+          "uv2-design-b12-row6",
+          "uv2-design-b12-row7"
+        ]
+      }
+    ],
+    "nodes": [
+      {
+        "id": "uv2-design-board-title",
+        "x": 0,
+        "y": 0,
+        "title": "汎用版で決めた見た目を、軽い専用版に引き継ぐ",
+        "text": "",
+        "label": "",
+        "color": "violet",
+        "kind": "text",
+        "w": 1084,
+        "font": 29,
+        "ink": "#27253e"
+      },
+      {
+        "id": "uv2-design-board-card0",
+        "x": 0,
+        "y": 188,
+        "title": "汎用版で組み立てる",
+        "text": "マテリアルで機能を組み合わせる。再生中に変わらない値は仕上げで固定する。",
+        "label": "A",
+        "color": "violet",
+        "w": 299,
+        "h": 243,
+        "block": "uv2-design-b2",
+        "figure": "uv2-design/0"
+      },
+      {
+        "id": "uv2-design-board-card1",
+        "x": 378,
+        "y": 75,
+        "title": "描画の順番を守る",
+        "text": "入力を読んで頂点を動かし、形が決まってから画素ごとに色をつける。",
+        "label": "B",
+        "color": "blue",
+        "w": 299,
+        "h": 243,
+        "block": "uv2-design-b7",
+        "figure": "uv2-design/1"
+      },
+      {
+        "id": "uv2-design-board-card2",
+        "x": 378,
+        "y": 345,
+        "title": "親子で一緒に仕上げる",
+        "text": "子だけが使う機能も残して専用版を作る。汎用版に戻すときも親子を一緒に扱う。",
+        "label": "C",
+        "color": "mint",
+        "w": 299,
+        "h": 243,
+        "block": "uv2-design-b8",
+        "figure": "uv2-design/2"
+      },
+      {
+        "id": "uv2-design-board-note0",
+        "x": 743,
+        "y": 116,
+        "title": "計算式は一か所",
+        "text": "汎用版と専用版が同じ HLSL を使う。片方だけ計算が変わるのを防ぐ。",
+        "label": "具体例",
+        "color": "note",
+        "w": 318,
+        "h": 165,
+        "block": "uv2-design-b5"
+      },
+      {
+        "id": "uv2-design-board-note1",
+        "x": 759,
+        "y": 367,
+        "title": "古い作品を開くなら",
+        "text": "一括移行後も、アニメや外部コードに古いプロパティ名が残っていないか確かめる。",
+        "label": "メモ",
+        "color": "note",
+        "w": 318,
+        "h": 165,
+        "block": "uv2-design-b9"
+      }
+    ],
+    "edges": [
+      [
+        "uv2-design-board-card0",
+        "uv2-design-board-card1"
+      ],
+      [
+        "uv2-design-board-card0",
+        "uv2-design-board-card2"
+      ]
+    ],
+    "boardStarted": true,
+    "boardNotes": true,
+    "origin": {
+      "url": "https://github.com/haw2fregel/UniVFXShader/blob/d430fb8e641e98d018da772902e8209622390e72/DESIGN.md"
+    }
+  }
+}

@@ -1,7 +1,8 @@
-# 0012: 空間情報入力を正規化レンジ付きの Spatial Field 1 基へ集約して採用する
+# 0012　Spatial Field
 
-- accepted
-- @12-12
+accepted
+
+> 空間情報入力を正規化レンジ付きの Spatial Field 1 基へ集約して採用する
 
 ## 背景
 
@@ -11,18 +12,18 @@
 
 ## 決定
 
-- **Input 区画への `Spatial Field` 1 基集約と `0..1` 正規化**：生の距離種別を各ドロップダウンへ直接並べる方式は採らず、マテリアルの Input 区画に 1 基の **`Spatial Field`** を設け、各パラメータの入力元からは正規化済み（`0..1`）の **`Spatial`** を単一選択できるようにする。未使用時は専用ベイクで設定プロパティと計算を完全除去する。
-  - **形状モード（3 種）**：`Sphere`（`FakeLight` Point と共通化可能な `Origin + Offset` 基準の球距離）、`Plane / Height`（ローカルまたはワールドの指定軸・平面距離）、`Camera`（カメラからの距離。基準カメラを持たない uGUI `Screen Space - Overlay` Canvas は対象外とし、利用先診断で検出可能とする）。
-  - **評価基準（2 種）**：`Pixel`（変形後のフラグメント位置で評価し、粗いポリゴンでも滑らかな球面・平面断面を得る）、および `Center / Object`（Particle の `Center` ストリームまたは動的・静的バッチング無効の `MeshRenderer` オブジェクト原点で評価し、1 粒・1 個体単位で内側から外側へ順番に反応させる。個別原点を持たない Canvas は対象外とし、ビルボード Particle で `Center` を選んだ場合は [0010](0010-particle-standard-streams-and-virtual-window.md) の自動ストリーム同期で `Center.xyz` を要求する）。
-  - **動的駆動対応の正規化レンジ（`Start → End`）**：距離を `0..1` へ変換する `Start` / `End`（または基準位置＋幅）自体も `Time` や `CustomData` 等で駆動できるようにし、中心から外へ広がる衝撃波リングや移動スキャン面を単一マテリアル内で完結させる。動的駆動時に `Start > End` となった場合は反転（`1 → 0`）としてそのまま評価し、`|End - Start| < ε` の同値・近接瞬間は 0 除算と `NaN` を防ぐため `step(Start, distance)` の段差（`0` または `1`）へ安全にフォールバックする。
+- <strong>Input 区画への </strong>**`Spatial Field`**<strong> 1 基集約と </strong>**`0..1`**<strong> 正規化</strong>：生の距離種別を各ドロップダウンへ直接並べる方式は採らず、マテリアルの Input 区画に 1 基の **`Spatial Field`** を設け、各パラメータの入力元からは正規化済み（`0..1`）の **`Spatial`** を単一選択できるようにする。未使用時は専用ベイクで設定プロパティと計算を完全除去する。
+    - **形状モード（3 種）**：`Sphere`（`FakeLight` Point と共通化可能な `Origin + Offset` 基準の球距離）、`Plane / Height`（ローカルまたはワールドの指定軸・平面距離）、`Camera`（カメラからの距離。基準カメラを持たない uGUI `Screen Space - Overlay` Canvas は対象外とし、利用先診断で検出可能とする）。
+    - **評価基準（2 種）**：`Pixel`（変形後のフラグメント位置で評価し、粗いポリゴンでも滑らかな球面・平面断面を得る）、および `Center / Object`（Particle の `Center` ストリームまたは動的・静的バッチング無効の `MeshRenderer` オブジェクト原点で評価し、1 粒・1 個体単位で内側から外側へ順番に反応させる。個別原点を持たない Canvas は対象外とし、ビルボード Particle で `Center` を選んだ場合は [0010](0010-particle-standard-streams-and-virtual-window.md) の自動ストリーム同期で `Center.xyz` を要求する）。
+    - <strong>動的駆動対応の正規化レンジ（</strong>**`Start → End`**<strong>）</strong>：距離を `0..1` へ変換する `Start` / `End`（または基準位置＋幅）自体も `Time` や `CustomData` 等で駆動できるようにし、中心から外へ広がる衝撃波リングや移動スキャン面を単一マテリアル内で完結させる。動的駆動時に `Start > End` となった場合は反転（`1 → 0`）としてそのまま評価し、<code>&#124;End - Start&#124; &lt; ε</code> の同値・近接瞬間は 0 除算と `NaN` を防ぐため `step(Start, distance)` の段差（`0` または `1`）へ安全にフォールバックする。
 - **一方向パイプラインと評価段階の整合ルール**：
-  - 頂点段階の項目（`VertexAnimation`・パーツ別変形 `Progress` 等）では一方向パイプラインを守るため、`Pixel` 評価の `Spatial` の直接選択だけでなく **`TimeMap` の時間軸・Slice・補間等をたどった先に `Pixel` 依存がある場合も含めて** 参照不可とし（後から `TimeMap` 側の入力を変更する順序でも検証・防止する）、変形前に確定する `Center / Object`（または変形前頂点基準）のみを許可する。
-  - フラグメント項目および UV / `_TimeMap` が `Pixel` 評価の `Spatial` を参照する場合は、非 Bend 時 `UVTransform` や `_TimeMap` の頂点段階サンプリング対象（個体共通条件）から除外してフラグメント段階で評価する（`BendUV` 自体は UV Bend ON 時のみ実行し、Bend OFF で `Pixel` 依存入力を参照する場合は素の `UVTransform` のみをフラグメント側で実行する）。また `UVRotate` や `Flipbook` 等の基本 UV 生成が `TimeMap` 経由を含め `Pixel` 依存入力を読む場合の扱い（頂点固定で拒否するか、依存する UV 生成からフラグメントへ移すか）は Phase 1 の入力元マトリクス一覧表で確定する。
+    - 頂点段階の項目（`VertexAnimation`・パーツ別変形 `Progress` 等）では一方向パイプラインを守るため、`Pixel` 評価の `Spatial` の直接選択だけでなく **`TimeMap`**<strong> の時間軸・Slice・補間等をたどった先に </strong>**`Pixel`**<strong> 依存がある場合も含めて</strong> 参照不可とし（後から `TimeMap` 側の入力を変更する順序でも検証・防止する）、変形前に確定する `Center / Object`（または変形前頂点基準）のみを許可する。
+    - フラグメント項目および UV / `_TimeMap` が `Pixel` 評価の `Spatial` を参照する場合は、非 Bend 時 `UVTransform` や `_TimeMap` の頂点段階サンプリング対象（個体共通条件）から除外してフラグメント段階で評価する（`BendUV` 自体は UV Bend ON 時のみ実行し、Bend OFF で `Pixel` 依存入力を参照する場合は素の `UVTransform` のみをフラグメント側で実行する）。また `UVRotate` や `Flipbook` 等の基本 UV 生成が `TimeMap` 経由を含め `Pixel` 依存入力を読む場合の扱い（頂点固定で拒否するか、依存する UV 生成からフラグメントへ移すか）は Phase 1 の入力元マトリクス一覧表で確定する。
 
 ## 採用しなかった案
 
 - **6 種の生距離・内積を全パラメータの入力元ドロップダウンへ直接並べる案**：正規化レンジ（`Start → End`）や軸向きの設定場所が無くそのままでは `0..1` 前提の各機能で使えないうえ、選択肢と設定項目が過密になるため採用しない。
-- **空間情報を汎用入力元に入れず `SurfaceFade` と `Mask` の個別機能だけに分解する案**：爆発の中心からの距離で `Dissolve`・`GradationMap` Offset・`TimeMap`・`Distortion` 強度を横断制御する用途を満たせないため採用しない。
+- <strong>空間情報を汎用入力元に入れず </strong>**`SurfaceFade`**<strong> と </strong>**`Mask`**<strong> の個別機能だけに分解する案</strong>：爆発の中心からの距離で `Dissolve`・`GradationMap` Offset・`TimeMap`・`Distortion` 強度を横断制御する用途を満たせないため採用しない。
 
 ## 関連判断
 

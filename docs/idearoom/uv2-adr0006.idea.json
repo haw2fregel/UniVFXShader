@@ -1,0 +1,411 @@
+{
+  "schema": "idearoom.page/v1",
+  "page": {
+    "id": "uv2-adr0006",
+    "title": "0006　HLSL の単一正本化",
+    "tag": "ADR   /   ACCEPTED   ·   12-09",
+    "theme": "#b76317",
+    "band": true,
+    "serif": false,
+    "meta": {
+      "project": "UniVFXShader 2.0",
+      "type": "資料",
+      "version": "2.0.0",
+      "parent": "uv2-decisions",
+      "cover": "paper",
+      "note": "シェーダー計算ロジックを HLSL 単一正本に統合し C# 側の数式二重管理を廃止する"
+    },
+    "blocks": [
+      {
+        "id": "uv2-adr0006-b1",
+        "type": "quote",
+        "text": "シェーダー計算ロジックを HLSL 単一正本に統合し C# 側の数式二重管理を廃止する"
+      },
+      {
+        "id": "uv2-adr0006-b2",
+        "type": "heading",
+        "text": "背景"
+      },
+      {
+        "id": "uv2-adr0006-b3",
+        "type": "text",
+        "text": "v1.1.1 では、汎用シェーダーの計算式を Assets/UniVFX/Runtime/Shader/HLSL/*.hlsl に記述する一方、専用ベイクシェーダーの生成では Assets/UniVFX/Editor/Script/Option/*.cs 内で同じ計算式を C# の文字列連結（code.Add(...)）として再度手書きしていた。この二重管理により、処理順序の食い違いや頂点／フラグメント間の計算差による描画不一致が発生しやすく、v2.0.0 で全 8 シェーダーの純 HLSL 化と多数の表現拡張を進めるうえで実装・保守コストのボトルネックになっていた。",
+        "runs": [
+          [
+            23,
+            63,
+            "mono"
+          ],
+          [
+            88,
+            127,
+            "mono"
+          ],
+          [
+            147,
+            160,
+            "mono"
+          ]
+        ]
+      },
+      {
+        "id": "uv2-adr0006-b4",
+        "type": "heading",
+        "text": "決定"
+      },
+      {
+        "id": "uv2-adr0006-b5",
+        "type": "bullet",
+        "text": "HLSL 単一正本（Single Source of Truth）：シェーダーの処理順序と計算ロジックは Assets/UniVFX/Runtime/Shader/HLSL/ 配下の .hlsl ファイル 1 箇所のみを正本とし、C# 側にシェーダーの数式を文字列として二重実装しない。",
+        "runs": [
+          [
+            0,
+            33,
+            "bold"
+          ],
+          [
+            53,
+            87,
+            "mono"
+          ],
+          [
+            92,
+            97,
+            "mono"
+          ]
+        ]
+      },
+      {
+        "id": "uv2-adr0006-b6",
+        "type": "bullet",
+        "text": "コンパイル時条件と実行時条件を区別したマクロ境界",
+        "runs": [
+          [
+            0,
+            24,
+            "bold"
+          ]
+        ]
+      },
+      {
+        "id": "uv2-adr0006-b7",
+        "type": "text",
+        "text": "正本 HLSL では、コンパイル時にコードブロックの有無を決めるプリプロセッサ条件（#if UNIVFX_COMPILE_*：汎用シェーダーでは有効または shader_feature、ベイク時のみ確定 OFF を 0 にして除去）と、残ったコードを実行する実行時条件（汎用シェーダーの uniform トグルやベイク保護された動的フラグ、ベイク確定 ON 時は定数 true）を分けて記述し、パラメータ取得・テクスチャサンプリングも薄いマクロ境界（UNIVFX_GET_*、UNIVFX_SAMPLE_* 等）越しに共通化する。",
+        "runs": [
+          [
+            42,
+            62,
+            "mono"
+          ],
+          [
+            78,
+            92,
+            "mono"
+          ],
+          [
+            108,
+            109,
+            "mono"
+          ],
+          [
+            184,
+            188,
+            "mono"
+          ],
+          [
+            225,
+            237,
+            "mono"
+          ],
+          [
+            238,
+            253,
+            "mono"
+          ]
+        ],
+        "continued": true
+      },
+      {
+        "id": "uv2-adr0006-b8",
+        "type": "bullet",
+        "text": "C# ベイク生成器の責務限定・Renderer 供給入力の保持・自己完結バンドル",
+        "runs": [
+          [
+            0,
+            40,
+            "bold"
+          ]
+        ]
+      },
+      {
+        "id": "uv2-adr0006-b9",
+        "type": "text",
+        "text": "C# 側の専用シェーダー生成器は、①残す Properties・CBUFFER・Pass 宣言の出力、②ジェネレータが真偽を確定できる UniVFX 固有設定についての #define 束縛ヘッダ出力（uGUI Image が描画時に差し込む _MainTex や UNITY_UI_CLIP_RECT・Stencil 等、Unity / Renderer が実行時に供給する入力・キーワードは自動保持）、③正本 .hlsl の読み込みと確定無効 #if ブロックを除去したインライン展開（バンドル）のみを担い、外部 #include パスに依存しない自己完結 .shader を出力する。",
+        "runs": [
+          [
+            21,
+            31,
+            "mono"
+          ],
+          [
+            32,
+            39,
+            "mono"
+          ],
+          [
+            40,
+            44,
+            "mono"
+          ],
+          [
+            85,
+            92,
+            "mono"
+          ],
+          [
+            106,
+            111,
+            "mono"
+          ],
+          [
+            122,
+            130,
+            "mono"
+          ],
+          [
+            133,
+            151,
+            "mono"
+          ],
+          [
+            207,
+            212,
+            "mono"
+          ],
+          [
+            224,
+            227,
+            "mono"
+          ],
+          [
+            259,
+            267,
+            "mono"
+          ],
+          [
+            281,
+            288,
+            "mono"
+          ]
+        ],
+        "continued": true
+      },
+      {
+        "id": "uv2-adr0006-b10",
+        "type": "heading",
+        "text": "採用しなかった案"
+      },
+      {
+        "id": "uv2-adr0006-b11",
+        "type": "bullet",
+        "text": "従来どおり HLSL と C# 文字列連結の双方に計算式を書く案：機能追加や仕様変更のたびに二重修正が必要になり、変換前後の描画不一致バグを構造的に防げないため採用しない。",
+        "runs": [
+          [
+            0,
+            32,
+            "bold"
+          ]
+        ]
+      },
+      {
+        "id": "uv2-adr0006-b12",
+        "type": "bullet",
+        "text": "C# 側のコード生成器（DSL）を正本とし、汎用 8 シェーダーの HLSL も C# から生成する案：計算の一元化はできるが、日常のシェーダー開発を C# 文字列の中で行うことになり、HLSL の直接編集・IDE 補完・即時リロードによるエフェクト調整の試行速度が落ちるため採用しない。",
+        "runs": [
+          [
+            0,
+            51,
+            "bold"
+          ]
+        ]
+      },
+      {
+        "id": "uv2-adr0006-b13",
+        "type": "bullet",
+        "text": "生成した専用 .shader からパッケージ内の .hlsl を #include するだけで済ませる案",
+        "runs": [
+          [
+            0,
+            52,
+            "bold"
+          ],
+          [
+            7,
+            14,
+            "mono"
+          ],
+          [
+            25,
+            30,
+            "mono"
+          ],
+          [
+            33,
+            41,
+            "mono"
+          ]
+        ]
+      },
+      {
+        "id": "uv2-adr0006-b14",
+        "type": "text",
+        "text": "導入形態（Assets/UniVFX/ 配置と Packages/jp.haw2fregel.uni-vfx-shader/ 配置）の移動やパッケージ更新で生成済みシェーダーが壊れやすいため、正本 .hlsl をベイク時にインライン展開して自己完結させる方式を採る。",
+        "runs": [
+          [
+            5,
+            19,
+            "mono"
+          ],
+          [
+            24,
+            62,
+            "mono"
+          ],
+          [
+            99,
+            104,
+            "mono"
+          ]
+        ],
+        "continued": true
+      },
+      {
+        "id": "uv2-adr0006-b15",
+        "type": "heading",
+        "text": "帰結"
+      },
+      {
+        "id": "uv2-adr0006-b16",
+        "type": "bullet",
+        "text": "DESIGN.md の「設計原則」「シェーダー構成と処理パイプライン」「専用シェーダー変換（ベイク）設計」「モジュール構成と責務境界」へ反映した。",
+        "links": [
+          "uv2-design"
+        ]
+      },
+      {
+        "id": "uv2-adr0006-b17",
+        "type": "bullet",
+        "text": "docs/features.md の「専用シェーダー変換・一括管理・一致検査・公開 API」へ反映した。",
+        "links": [
+          "uv2-features"
+        ]
+      },
+      {
+        "id": "uv2-adr0006-b18",
+        "type": "bullet",
+        "text": ".agents/rules/univfx-impl.md のシェーダー・専用変換規約を二重実装前提の同期注意から HLSL 単一正本ルールへ更新した。"
+      },
+      {
+        "id": "uv2-adr0006-b19",
+        "type": "bullet",
+        "text": "ROADMAP.md の Phase 1・Phase 2 作業項目へ反映した。",
+        "links": [
+          "uv2-roadmap"
+        ]
+      }
+    ],
+    "nodes": [
+      {
+        "id": "uv2-adr0006-board-title",
+        "x": 0,
+        "y": 0,
+        "title": "ベイク前後で見た目がずれないよう、式を共有する",
+        "text": "",
+        "label": "",
+        "color": "violet",
+        "kind": "text",
+        "w": 1084,
+        "font": 29,
+        "ink": "#27253e"
+      },
+      {
+        "id": "uv2-adr0006-board-card0",
+        "x": 0,
+        "y": 87,
+        "title": "式は HLSL に一度だけ",
+        "text": "汎用版で試した計算式と実行順を、そのまま専用版の生成にも使う。",
+        "label": "01",
+        "color": "violet",
+        "w": 309,
+        "h": 268,
+        "block": "uv2-adr0006-b5",
+        "figure": "uv2-adr0006/0"
+      },
+      {
+        "id": "uv2-adr0006-board-card1",
+        "x": 375,
+        "y": 87,
+        "title": "切り替える余地を残す",
+        "text": "ベイクで無効と確定した処理は除く。実行中も切り替える処理は条件ごと残す。",
+        "label": "02",
+        "color": "blue",
+        "w": 309,
+        "h": 268,
+        "block": "uv2-adr0006-b7",
+        "figure": "uv2-adr0006/1"
+      },
+      {
+        "id": "uv2-adr0006-board-card2",
+        "x": 750,
+        "y": 87,
+        "title": "コードを埋め込む",
+        "text": "C# が必要な宣言と共通の HLSL をまとめ、専用の .shader に書き出す。",
+        "label": "03",
+        "color": "mint",
+        "w": 309,
+        "h": 268,
+        "block": "uv2-adr0006-b9",
+        "figure": "uv2-adr0006/2"
+      },
+      {
+        "id": "uv2-adr0006-board-note0",
+        "x": 86,
+        "y": 431,
+        "title": "描画時に画像が変わる",
+        "text": "uGUI の Image が渡す _MainTex は残す。ベイク時の画像に固定しない。",
+        "label": "具体例",
+        "color": "note",
+        "w": 365,
+        "h": 165,
+        "block": "uv2-adr0006-b9"
+      },
+      {
+        "id": "uv2-adr0006-board-note1",
+        "x": 607,
+        "y": 423,
+        "title": "パスだけ残すと？",
+        "text": "本体を Assets から Packages へ移すと、生成済みの専用版で参照が切れる。",
+        "label": "メモ",
+        "color": "note",
+        "w": 366,
+        "h": 165,
+        "block": "uv2-adr0006-b14"
+      }
+    ],
+    "edges": [
+      [
+        "uv2-adr0006-board-card0",
+        "uv2-adr0006-board-card1"
+      ],
+      [
+        "uv2-adr0006-board-card1",
+        "uv2-adr0006-board-card2"
+      ]
+    ],
+    "boardStarted": true,
+    "boardNotes": true,
+    "origin": {
+      "url": "https://github.com/haw2fregel/UniVFXShader/blob/d430fb8e641e98d018da772902e8209622390e72/docs/decisions/0006-single-source-hlsl-and-bake-specialization.md"
+    }
+  }
+}

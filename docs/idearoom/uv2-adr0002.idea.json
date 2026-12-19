@@ -1,0 +1,330 @@
+{
+  "schema": "idearoom.page/v1",
+  "page": {
+    "id": "uv2-adr0002",
+    "title": "0002　プロパティ名の移行",
+    "tag": "ADR   /   ACCEPTED   ·   12-09",
+    "theme": "#b76317",
+    "band": true,
+    "serif": false,
+    "meta": {
+      "project": "UniVFXShader 2.0",
+      "type": "資料",
+      "version": "2.0.0",
+      "parent": "uv2-decisions",
+      "cover": "paper",
+      "note": "内部プロパティ・キーワードの綴り誤りを修正しマテリアル一括移行ツールで吸収する"
+    },
+    "blocks": [
+      {
+        "id": "uv2-adr0002-b1",
+        "type": "quote",
+        "text": "内部プロパティ・キーワードの綴り誤りを修正しマテリアル一括移行ツールで吸収する"
+      },
+      {
+        "id": "uv2-adr0002-b2",
+        "type": "heading",
+        "text": "背景"
+      },
+      {
+        "id": "uv2-adr0002-b3",
+        "type": "text",
+        "text": "v1 系には、シェーダープロパティ名やキーワード名に _Frenel（正しくは _Fresnel）や _FRIPBOOK（正しくは _FLIPBOOK）などの綴り誤りが複数箇所に含まれている。v2.0.0 では C# Editor Public API やプロパティ名定数の公開、外部ツール連携も予定しており、誤った識別子をそのまま公開契約として固定すると長期的な保守と利用者の記述で混乱が続く。一方で、内部識別子を変更すると既存の .mat や専用ベイク済みマテリアルに影響が出る（なお、AnimationClip からマテリアルプロパティを直接書き換える使い方は元々設計・推奨外の使い方であり、動的制御は CustomData 経由を基本としている）。",
+        "runs": [
+          [
+            27,
+            34,
+            "mono"
+          ],
+          [
+            40,
+            48,
+            "mono"
+          ],
+          [
+            51,
+            60,
+            "mono"
+          ],
+          [
+            66,
+            75,
+            "mono"
+          ],
+          [
+            217,
+            221,
+            "mono"
+          ],
+          [
+            245,
+            258,
+            "mono"
+          ]
+        ]
+      },
+      {
+        "id": "uv2-adr0002-b4",
+        "type": "heading",
+        "text": "決定"
+      },
+      {
+        "id": "uv2-adr0002-b5",
+        "type": "bullet",
+        "text": "v2.0.0 のメジャーアップデートに合わせて、内部シェーダープロパティ名およびキーワード名の綴り誤りを正しい綴りへ刷新する。"
+      },
+      {
+        "id": "uv2-adr0002-b6",
+        "type": "bullet",
+        "text": "旧識別子と新識別子の対応表を Editor 内の単一データとして定義し、一括移行ツールと移行ドキュメント（CHANGELOG / 移行ガイド）の双方で同じ対応表を参照する。"
+      },
+      {
+        "id": "uv2-adr0002-b7",
+        "type": "bullet",
+        "text": "パッケージ同梱の配布原本 Samples~ はリリース前に開発側で v2 形式へ更新する。利用者向けの一括移行ツールが自動変換を保証する対象は、利用者プロジェクトの Assets/ 配下にある .mat（過去にインポート・編集したサンプルのコピーを含む保存プロパティ・有効キーワード、および旧 .shadergraph 6 種の v1.1.1 既定値スナップショット表による非上書き既定値補完と新 .shader fileID: 4800000／m_Parent: {fileID: 0} への復元）、別の実 .mat（fileID: 2100000）を親に持つ Material Variant（親から順に移行し m_Parent 参照と非上書き／子上書きの区別を維持）、および v1 専用ベイク済みマテリアル（再ベイクまたは復帰経由）とする。",
+        "runs": [
+          [
+            13,
+            21,
+            "mono"
+          ],
+          [
+            83,
+            90,
+            "mono"
+          ],
+          [
+            97,
+            101,
+            "mono"
+          ],
+          [
+            147,
+            159,
+            "mono"
+          ],
+          [
+            199,
+            206,
+            "mono"
+          ],
+          [
+            207,
+            222,
+            "mono"
+          ],
+          [
+            223,
+            244,
+            "mono"
+          ],
+          [
+            255,
+            259,
+            "mono"
+          ],
+          [
+            260,
+            275,
+            "mono"
+          ],
+          [
+            308,
+            316,
+            "mono"
+          ]
+        ]
+      },
+      {
+        "id": "uv2-adr0002-b8",
+        "type": "bullet",
+        "text": "元々推奨外の使い方である AnimationClip（.anim）のマテリアルプロパティ直接駆動、自動変換が安全に行えない ShaderVariantCollection、および外部 C# スクリプト（Material.SetFloat / Shader.PropertyToID / MaterialPropertyBlock 等）の文字列指定は移行保証の対象外とし、公開する新旧対応表と移行ガイドで案内する（AnimationClip の補助変換は実装負担が小さい場合のみ任意機能として検討する）。",
+        "runs": [
+          [
+            13,
+            26,
+            "mono"
+          ],
+          [
+            27,
+            32,
+            "mono"
+          ],
+          [
+            62,
+            85,
+            "mono"
+          ],
+          [
+            101,
+            118,
+            "mono"
+          ],
+          [
+            121,
+            140,
+            "mono"
+          ],
+          [
+            143,
+            164,
+            "mono"
+          ],
+          [
+            206,
+            219,
+            "mono"
+          ]
+        ]
+      },
+      {
+        "id": "uv2-adr0002-b9",
+        "type": "heading",
+        "text": "採用しなかった案"
+      },
+      {
+        "id": "uv2-adr0002-b10",
+        "type": "bullet",
+        "text": "内部識別子の綴り誤りを維持し、Inspector の表示ラベルとドキュメントだけを整える案：既存マテリアルの移行処理は減るが、v2 で整備する公開プロパティ定数やシェーダーコードに誤綴りが半永久的に残るため採用しない。",
+        "runs": [
+          [
+            0,
+            45,
+            "bold"
+          ]
+        ]
+      },
+      {
+        "id": "uv2-adr0002-b11",
+        "type": "bullet",
+        "text": "AnimationClip のマテリアルカーブ書き換えまで必須の移行保証に含める案：マテリアルプロパティの直接アニメーションは元々推奨外の使い方であり、推奨外の経路を前提要件に据えると移行契約とテスト負担が不必要に膨らむため必須保証には含めない。",
+        "runs": [
+          [
+            0,
+            13,
+            "mono"
+          ],
+          [
+            0,
+            41,
+            "bold"
+          ]
+        ]
+      },
+      {
+        "id": "uv2-adr0002-b12",
+        "type": "heading",
+        "text": "帰結"
+      },
+      {
+        "id": "uv2-adr0002-b13",
+        "type": "bullet",
+        "text": "DESIGN.md の「互換性と v1→v2 移行設計」へ移行保証範囲と対象外範囲を反映した。",
+        "links": [
+          "uv2-design"
+        ]
+      },
+      {
+        "id": "uv2-adr0002-b14",
+        "type": "bullet",
+        "text": "docs/features.md の前提（U2）および「v1→v2 一括移行・再ベイクツール」へ反映した。",
+        "links": [
+          "uv2-features"
+        ]
+      }
+    ],
+    "nodes": [
+      {
+        "id": "uv2-adr0002-board-title",
+        "x": 0,
+        "y": 0,
+        "title": "綴りを直しても、旧名で保存した設定は残す",
+        "text": "",
+        "label": "",
+        "color": "violet",
+        "kind": "text",
+        "w": 1084,
+        "font": 29,
+        "ink": "#27253e"
+      },
+      {
+        "id": "uv2-adr0002-board-card0",
+        "x": 0,
+        "y": 87,
+        "title": "公開前に誤記を修正",
+        "text": "外部ツールにも使う名前なので、_Frenel を _Fresnel に直す。",
+        "label": "01",
+        "color": "violet",
+        "w": 309,
+        "h": 268,
+        "block": "uv2-adr0002-b3",
+        "figure": "uv2-adr0002/0"
+      },
+      {
+        "id": "uv2-adr0002-board-card1",
+        "x": 375,
+        "y": 87,
+        "title": "新旧の名前を一対に",
+        "text": "移行ツールと移行ガイドは Editor の同じ対応表を使う。直す名前が食い違わない。",
+        "label": "02",
+        "color": "blue",
+        "w": 309,
+        "h": 268,
+        "block": "uv2-adr0002-b6",
+        "figure": "uv2-adr0002/1"
+      },
+      {
+        "id": "uv2-adr0002-board-card2",
+        "x": 750,
+        "y": 87,
+        "title": "文字列の参照を探す",
+        "text": "外部コードやアニメに残る旧名は手で確認する。値が移っても呼び出し元は旧名のままだ。",
+        "label": "03",
+        "color": "mint",
+        "w": 309,
+        "h": 268,
+        "block": "uv2-adr0002-b8",
+        "figure": "uv2-adr0002/2"
+      },
+      {
+        "id": "uv2-adr0002-board-note0",
+        "x": 86,
+        "y": 431,
+        "title": "親の設定を壊さない",
+        "text": "Assets 内の .mat は親から順に移し、子が独自に変えた範囲だけを上書きとして残す。",
+        "label": "具体例",
+        "color": "note",
+        "w": 365,
+        "h": 165,
+        "block": "uv2-adr0002-b7"
+      },
+      {
+        "id": "uv2-adr0002-board-note1",
+        "x": 607,
+        "y": 423,
+        "title": "キーワードも対象",
+        "text": "連番画像を切り替える _FRIPBOOK も、正しい _FLIPBOOK に変更する。",
+        "label": "メモ",
+        "color": "note",
+        "w": 366,
+        "h": 165,
+        "block": "uv2-adr0002-b3"
+      }
+    ],
+    "edges": [
+      [
+        "uv2-adr0002-board-card0",
+        "uv2-adr0002-board-card1"
+      ],
+      [
+        "uv2-adr0002-board-card1",
+        "uv2-adr0002-board-card2"
+      ]
+    ],
+    "boardStarted": true,
+    "boardNotes": true,
+    "origin": {
+      "url": "https://github.com/haw2fregel/UniVFXShader/blob/d430fb8e641e98d018da772902e8209622390e72/docs/decisions/0002-property-renaming-and-migration.md"
+    }
+  }
+}

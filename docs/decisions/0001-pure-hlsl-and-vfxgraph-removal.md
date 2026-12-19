@@ -1,7 +1,8 @@
-# 0001: 全 8 シェーダーを純 HLSL 化し Shader Graph 依存と VFXGraph 対応を撤去する
+# 0001　純 HLSL への移行
 
-- accepted
-- @12-09
+accepted
+
+> 全 8 シェーダーを純 HLSL 化し Shader Graph 依存と VFXGraph 対応を撤去する
 
 ## 背景
 
@@ -20,7 +21,7 @@ VRChat（Built-in RP / Single-Pass Instanced Stereo）への対応、GPU Instanc
 
 - **Shader Graph を維持したまま VRChat 対応と機能拡張を行う案**：Built-in RP プロジェクトへ不要な Shader Graph パッケージ導入を強いるうえ、SPS-I・Procedural Instancing・Pass 構成・バリアント削減を細かく制御できず、専用ベイクシェーダー（手書き ShaderLab 出力）との実装二重管理が解消しないため採用しない。
 - **VFXGraph 対応を v2.0.0 でも並行維持する案**：Material ベースの制作・専用シェーダーベイクという製品の中心体験と構造が異なり、全機能拡張のたびに二重実装が発生するため採用しない。
-- **旧 `.shadergraph` を削除して新規 GUID で `.shader` を作成する案**：パッケージ更新時点で既存マテリアルがすべてエラーシェーダーへ落ち、`material.shader` から元のシェーダー種別を判定できなくなるため採用しない。
+- <strong>旧 </strong>**`.shadergraph`**<strong> を削除して新規 GUID で </strong>**`.shader`**<strong> を作成する案</strong>：パッケージ更新時点で既存マテリアルがすべてエラーシェーダーへ落ち、`material.shader` から元のシェーダー種別を判定できなくなるため採用しない。
 
 ## 帰結
 

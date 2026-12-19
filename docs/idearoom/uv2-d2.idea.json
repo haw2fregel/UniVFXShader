@@ -1,0 +1,304 @@
+{
+  "schema": "idearoom.page/v1",
+  "page": {
+    "id": "uv2-d2",
+    "title": "対応環境と配布",
+    "tag": "DESIGN   /   02",
+    "theme": "#2865cc",
+    "band": true,
+    "serif": false,
+    "meta": {
+      "project": "UniVFXShader 2.0",
+      "type": "仕様",
+      "version": "2.0.0",
+      "parent": "uv2-design",
+      "cover": "paper",
+      "note": ""
+    },
+    "blocks": [
+      {
+        "id": "uv2-d2-b1",
+        "type": "text",
+        "text": "関連する設計判断",
+        "links": [
+          "uv2-adr0004",
+          "uv2-adr0010"
+        ]
+      },
+      {
+        "id": "uv2-d2-b2",
+        "type": "heading",
+        "text": "2. 対応環境と配布チャネル"
+      },
+      {
+        "id": "uv2-d2-b3",
+        "type": "text",
+        "text": "単一パッケージ（Assets/UniVFX/package.json、最低対応 \"unity\": \"2022.3\", \"unityRelease\": \"22f1\"）で以下の環境と配布先に対応する（経緯: 0004・0010）。",
+        "links": [
+          "uv2-adr0004",
+          "uv2-adr0010"
+        ],
+        "runs": [
+          [
+            8,
+            34,
+            "mono"
+          ],
+          [
+            40,
+            81,
+            "mono"
+          ]
+        ]
+      },
+      {
+        "id": "uv2-d2-b4",
+        "type": "subhead",
+        "text": "対応・検証対象環境"
+      },
+      {
+        "id": "uv2-d2-b5",
+        "type": "bullet",
+        "text": "VRChat 環境（Built-in RP / Single-Pass Instanced Stereo）",
+        "runs": [
+          [
+            0,
+            53,
+            "bold"
+          ]
+        ]
+      },
+      {
+        "id": "uv2-d2-b6",
+        "type": "text",
+        "text": "Unity 2022.3.22f1（現行正式版・パッケージ最低対応ライン）および Unity 6000.0.67f1（VRChat Unity 6 SDK 環境）。PC アバターおよび PC／Quest ワールドをシェーダー描画対象とし、VRChat SDK の Mobile シェーダーのみ許可される Quest（Android）アバターはカスタムシェーダー描画保証の対象外として区別する（SDK 制約との切り分け確認を行う）。開発時のステレオ描画検証は物理 VR ヘッドセット無しの環境（XR Mock HMD の Single-Pass Instanced モード・VRChat デスクトップ／SDK 検証）を基準に行う。",
+        "runs": [
+          [
+            6,
+            17,
+            "mono"
+          ],
+          [
+            47,
+            58,
+            "mono"
+          ]
+        ],
+        "continued": true
+      },
+      {
+        "id": "uv2-d2-b7",
+        "type": "bullet",
+        "text": "一般 Unity 開発環境（URP / Built-in RP / uGUI Canvas）：Unity 2022.3.22f1 以降の 2022.3 LTS、6000.3 LTS、6000.6（現行 Supported 版）。",
+        "runs": [
+          [
+            0,
+            46,
+            "bold"
+          ],
+          [
+            53,
+            64,
+            "mono"
+          ],
+          [
+            69,
+            75,
+            "mono"
+          ],
+          [
+            80,
+            86,
+            "mono"
+          ],
+          [
+            91,
+            97,
+            "mono"
+          ]
+        ]
+      },
+      {
+        "id": "uv2-d2-b8",
+        "type": "bullet",
+        "text": "将来ランタイムの先行検証：次期メジャー世代（Unity 7）での CoreCLR 移行に備え、Experimental CoreCLR Desktop Player モジュールが提供される Unity 6000.7 以降のデスクトップビルドでランタイムスクリプトの動作を確認する。",
+        "runs": [
+          [
+            0,
+            12,
+            "bold"
+          ],
+          [
+            101,
+            107,
+            "mono"
+          ]
+        ]
+      },
+      {
+        "id": "uv2-d2-b9",
+        "type": "subhead",
+        "text": "配布チャネルとパッケージ境界"
+      },
+      {
+        "id": "uv2-d2-b10",
+        "type": "bullet",
+        "text": "配布先：GitHub（Git URL UPM ?path=/Assets/UniVFX および Releases .unitypackage）、VCC（VPM リポジトリ）、BOOTH、Unity Asset Store。",
+        "runs": [
+          [
+            0,
+            3,
+            "bold"
+          ],
+          [
+            23,
+            43,
+            "mono"
+          ],
+          [
+            57,
+            70,
+            "mono"
+          ]
+        ]
+      },
+      {
+        "id": "uv2-d2-b11",
+        "type": "bullet",
+        "text": "依存の最小化",
+        "runs": [
+          [
+            0,
+            6,
+            "bold"
+          ]
+        ]
+      },
+      {
+        "id": "uv2-d2-b12",
+        "type": "text",
+        "text": "package.json の dependencies は com.unity.ugui のみとし、com.unity.shadergraph 依存と VFXGraph 対応は撤去する（経緯: 0001）。Built-in RP / VRChat プロジェクトへ不要なパッケージを導入させないため、package.json および .asmdef には URP や AudioLink 等の外部パッケージ依存を追加しない。",
+        "links": [
+          "uv2-adr0001"
+        ],
+        "runs": [
+          [
+            0,
+            12,
+            "mono"
+          ],
+          [
+            15,
+            27,
+            "mono"
+          ],
+          [
+            30,
+            44,
+            "mono"
+          ],
+          [
+            50,
+            71,
+            "mono"
+          ],
+          [
+            149,
+            161,
+            "mono"
+          ],
+          [
+            166,
+            173,
+            "mono"
+          ]
+        ],
+        "continued": true
+      }
+    ],
+    "nodes": [
+      {
+        "id": "uv2-d2-board-title",
+        "x": 0,
+        "y": 0,
+        "title": "VRChat と通常の Unity に同じ本体を配る",
+        "text": "",
+        "label": "",
+        "color": "violet",
+        "kind": "text",
+        "w": 1084,
+        "font": 29,
+        "ink": "#27253e"
+      },
+      {
+        "id": "uv2-d2-board-card0",
+        "x": 0,
+        "y": 87,
+        "title": "VRChat の対応範囲",
+        "text": "PC はアバターとワールドの両方に対応。Quest はワールドだけが対象。",
+        "label": "A",
+        "color": "violet",
+        "w": 309,
+        "h": 268,
+        "block": "uv2-d2-b6",
+        "figure": "uv2-d2/0"
+      },
+      {
+        "id": "uv2-d2-board-card1",
+        "x": 375,
+        "y": 87,
+        "title": "Unity の描画環境",
+        "text": "URP、Built-in RP、uGUI Canvas で描画を検証する。",
+        "label": "B",
+        "color": "blue",
+        "w": 309,
+        "h": 268,
+        "block": "uv2-d2-b7",
+        "figure": "uv2-d2/1"
+      },
+      {
+        "id": "uv2-d2-board-card2",
+        "x": 750,
+        "y": 87,
+        "title": "必須なのは uGUI",
+        "text": "URP や AudioLink は任意。使わない環境に追加の導入を求めない。",
+        "label": "C",
+        "color": "mint",
+        "w": 309,
+        "h": 268,
+        "block": "uv2-d2-b12",
+        "figure": "uv2-d2/2"
+      },
+      {
+        "id": "uv2-d2-board-note0",
+        "x": 86,
+        "y": 431,
+        "title": "対応する最小の版",
+        "text": "Unity 2022.3.22f1 以上が前提。パッケージの設定にも 22f1 まで記す。",
+        "label": "具体例",
+        "color": "note",
+        "w": 365,
+        "h": 165,
+        "block": "uv2-d2-b3"
+      },
+      {
+        "id": "uv2-d2-board-note1",
+        "x": 607,
+        "y": 423,
+        "title": "どこから入れる？",
+        "text": "GitHub は UPM か Releases。VRChat なら VCC も使える。",
+        "label": "メモ",
+        "color": "note",
+        "w": 366,
+        "h": 165,
+        "block": "uv2-d2-b10"
+      }
+    ],
+    "edges": [],
+    "boardStarted": true,
+    "boardNotes": true,
+    "origin": {
+      "url": "https://github.com/haw2fregel/UniVFXShader/blob/d430fb8e641e98d018da772902e8209622390e72/DESIGN.md#L30"
+    }
+  }
+}

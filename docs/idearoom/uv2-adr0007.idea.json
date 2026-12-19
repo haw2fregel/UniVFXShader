@@ -1,0 +1,622 @@
+{
+  "schema": "idearoom.page/v1",
+  "page": {
+    "id": "uv2-adr0007",
+    "title": "0007　外部入力と予約枠",
+    "tag": "ADR   /   ACCEPTED   ·   12-10",
+    "theme": "#b76317",
+    "band": true,
+    "serif": false,
+    "meta": {
+      "project": "UniVFXShader 2.0",
+      "type": "資料",
+      "version": "2.0.0",
+      "parent": "uv2-decisions",
+      "cover": "paper",
+      "note": "外部入力コンポーネント群（Particle / MPB / Mesh / SingleParticle）と MPB 予約枠を採用する"
+    },
+    "blocks": [
+      {
+        "id": "uv2-adr0007-b1",
+        "type": "quote",
+        "text": "外部入力コンポーネント群（Particle / MPB / Mesh / SingleParticle）と MPB 予約枠を採用する"
+      },
+      {
+        "id": "uv2-adr0007-b2",
+        "type": "heading",
+        "text": "背景"
+      },
+      {
+        "id": "uv2-adr0007-b3",
+        "type": "text",
+        "text": "0005 で Animation 等からの動的制御を CustomData 経由へ集約し MeshRenderer 用 CustomData コンポーネントの追加を決定した（TrailRenderer 等への MaterialPropertyBlock 受け口は Phase 1 検討として保留していた）。その後の実機検証と設計検討により、以下の課題と要件が明確になった。",
+        "links": [
+          "uv2-adr0005"
+        ],
+        "runs": [
+          [
+            45,
+            57,
+            "mono"
+          ],
+          [
+            87,
+            100,
+            "mono"
+          ],
+          [
+            105,
+            126,
+            "mono"
+          ]
+        ]
+      },
+      {
+        "id": "uv2-adr0007-b4",
+        "type": "bullet",
+        "text": "ParticleSystem への外部値同期需要",
+        "runs": [
+          [
+            0,
+            14,
+            "mono"
+          ],
+          [
+            0,
+            24,
+            "bold"
+          ]
+        ]
+      },
+      {
+        "id": "uv2-adr0007-b5",
+        "type": "text",
+        "text": "ParticleSystem ではスクリプト値や Transform.position など AnimationClip から直接扱えない値を ParticleSystem.customData モジュールへ流し込む需要がある（同じマテリアルの Particle 同士でバッチングを維持したまま反映できる）。なお、モジュールへの設定と描画時の ParticleSystemRenderer 側 Custom Vertex Streams 有効化は別操作となる。",
+        "runs": [
+          [
+            0,
+            14,
+            "mono"
+          ],
+          [
+            25,
+            43,
+            "mono"
+          ],
+          [
+            47,
+            60,
+            "mono"
+          ],
+          [
+            72,
+            97,
+            "mono"
+          ],
+          [
+            172,
+            194,
+            "mono"
+          ]
+        ],
+        "continued": true
+      },
+      {
+        "id": "uv2-adr0007-b6",
+        "type": "bullet",
+        "text": "additionalVertexStreams 非対応 Renderer と頂点 8 枠の上限",
+        "runs": [
+          [
+            0,
+            23,
+            "mono"
+          ],
+          [
+            0,
+            47,
+            "bold"
+          ]
+        ]
+      },
+      {
+        "id": "uv2-adr0007-b7",
+        "type": "text",
+        "text": "TrailRenderer / LineRenderer / SkinnedMeshRenderer には additionalVertexStreams が存在せず、また Particle の頂点 CustomData（Custom1 / Custom2 計 8 枠）は Color（4 枠）等を併用すると連続した 3 枠を確保できないことが多い。",
+        "runs": [
+          [
+            0,
+            13,
+            "mono"
+          ],
+          [
+            16,
+            28,
+            "mono"
+          ],
+          [
+            31,
+            50,
+            "mono"
+          ],
+          [
+            54,
+            77,
+            "mono"
+          ],
+          [
+            111,
+            118,
+            "mono"
+          ],
+          [
+            121,
+            128,
+            "mono"
+          ]
+        ],
+        "continued": true
+      },
+      {
+        "id": "uv2-adr0007-b8",
+        "type": "bullet",
+        "text": "単体メッシュ駆動（「1 粒 Particle」代替）の需要：単体メッシュのエフェクトを ParticleSystem と同期再生したい場合、同期再生・寿命カーブ・ランダム・進行方向ストレッチビルボードを実現するためだけに「1 粒だけの ParticleSystem」を作る運用が発生していた。",
+        "runs": [
+          [
+            0,
+            29,
+            "bold"
+          ],
+          [
+            44,
+            58,
+            "mono"
+          ],
+          [
+            118,
+            132,
+            "mono"
+          ]
+        ]
+      },
+      {
+        "id": "uv2-adr0007-b9",
+        "type": "heading",
+        "text": "決定"
+      },
+      {
+        "id": "uv2-adr0007-b10",
+        "type": "bullet",
+        "text": "0005 で保留していた MPB 外部入力受け口の採用を確定 し、uGUI 用の UniVFXSetupCanvasUV に加えて以下 4 種のランタイムコンポーネントを Assets/UniVFX/Runtime/Script/ に新設する。共通の入力機能として、スクリプトからの SetValue、起動時（Awake 等）の RandomValue 自動生成、Transform.position（ワールド座標）および移動速度ベクトル（Velocity）の流し込みを扱えるようにする。",
+        "links": [
+          "uv2-adr0005"
+        ],
+        "runs": [
+          [
+            0,
+            30,
+            "bold"
+          ],
+          [
+            41,
+            60,
+            "mono"
+          ],
+          [
+            86,
+            115,
+            "mono"
+          ],
+          [
+            142,
+            150,
+            "mono"
+          ],
+          [
+            155,
+            160,
+            "mono"
+          ],
+          [
+            165,
+            176,
+            "mono"
+          ],
+          [
+            182,
+            200,
+            "mono"
+          ],
+          [
+            220,
+            228,
+            "mono"
+          ]
+        ]
+      },
+      {
+        "id": "uv2-adr0007-b11",
+        "type": "bullet",
+        "text": "Particle CustomData 同期コンポーネント：標準の Particle Custom Vertex Streams 入力を維持したうえで、ParticleSystem.customData モジュールへ外部値や Transform.position を流し込む任意の書き込み手段として提供する（既存チャンネル設定の保持および Renderer 側ストリーム不足の検出・修復は既存の診断・修復機能と連携する）。",
+        "runs": [
+          [
+            0,
+            29,
+            "bold"
+          ],
+          [
+            76,
+            101,
+            "mono"
+          ],
+          [
+            113,
+            131,
+            "mono"
+          ]
+        ],
+        "indent": 1,
+        "ordinal": 1
+      },
+      {
+        "id": "uv2-adr0007-b12",
+        "type": "bullet",
+        "text": "MPB 外部プロパティ入力コンポーネント：シェーダー側に事前確保した複数本の外部入力用 Vector4 プロパティ枠へ MaterialPropertyBlock で入力し、マテリアルの入力元スロット指定と組み合わせて TrailRenderer / LineRenderer / SkinnedMeshRenderer および頂点 CustomData 8 枠超過時の補助に対応する。なお、MPB を使用する Renderer は Unity の仕様上 URP の SRP Batcher 対象外となるため、MPB 非併用構成と併用構成でバッチング保証範囲を区別する。",
+        "runs": [
+          [
+            0,
+            20,
+            "bold"
+          ],
+          [
+            44,
+            51,
+            "mono"
+          ],
+          [
+            60,
+            81,
+            "mono"
+          ],
+          [
+            110,
+            123,
+            "mono"
+          ],
+          [
+            126,
+            138,
+            "mono"
+          ],
+          [
+            141,
+            160,
+            "mono"
+          ]
+        ],
+        "indent": 1,
+        "ordinal": 2
+      },
+      {
+        "id": "uv2-adr0007-b13",
+        "type": "bullet",
+        "text": "Mesh CustomData 注入コンポーネント（Animation / スクリプト駆動）：Animator / Timeline / SetValue 等から MeshRenderer へ additionalVertexStreams で頂点ストリームを注入し SRP Batcher を維持する（既存 additionalVertexStreams がある場合の共存／見送り・無効化時復元は Phase 1 で確定する）。",
+        "runs": [
+          [
+            0,
+            46,
+            "bold"
+          ],
+          [
+            69,
+            77,
+            "mono"
+          ],
+          [
+            82,
+            94,
+            "mono"
+          ],
+          [
+            97,
+            120,
+            "mono"
+          ],
+          [
+            155,
+            178,
+            "mono"
+          ]
+        ],
+        "indent": 1,
+        "ordinal": 3
+      },
+      {
+        "id": "uv2-adr0007-b14",
+        "type": "bullet",
+        "text": "SingleParticle コンポーネント（ParticleSystem 同期再生の単体メッシュ駆動）：親等の ParticleSystem と再生・停止・時刻スクラブを同期（単体再生も可）し、寿命カーブ・ランダム・サイズ・回転・移動方向ストレッチ・CustomData を単体メッシュへ反映する（反映方式の 3 方式分離は 0009 で定義する）。",
+        "links": [
+          "uv2-adr0009"
+        ],
+        "runs": [
+          [
+            0,
+            14,
+            "mono"
+          ],
+          [
+            0,
+            52,
+            "bold"
+          ],
+          [
+            23,
+            37,
+            "mono"
+          ],
+          [
+            57,
+            71,
+            "mono"
+          ]
+        ],
+        "indent": 1,
+        "ordinal": 4
+      },
+      {
+        "id": "uv2-adr0007-b15",
+        "type": "bullet",
+        "text": "MPB 外部入力用予約枠のベイク自動保持：専用シェーダーへベイクする際、使用中の予約枠（親子 Material Variant の合算参照を含む。なお入力元セレクタ自体はベイク時に確定し実行時切替・ベイク保護の対象外とする）は手動の保護指定なしで動的に保持し、どこからも参照されない未使用枠のみを除去する。",
+        "runs": [
+          [
+            0,
+            20,
+            "bold"
+          ]
+        ]
+      },
+      {
+        "id": "uv2-adr0007-b16",
+        "type": "bullet",
+        "text": "VRChat 環境での適用境界：独自ランタイムスクリプトが禁止される VRChat PC アバターでは上記 4 コンポーネントは使用できないため、標準 Particle Custom Vertex Streams またはベイク保護プロパティ／予約枠の Animator 直接駆動を案内し、Udon が利用できる VRChat ワールドとは経路を区別する。",
+        "runs": [
+          [
+            0,
+            15,
+            "bold"
+          ]
+        ]
+      },
+      {
+        "id": "uv2-adr0007-b17",
+        "type": "heading",
+        "text": "採用しなかった案"
+      },
+      {
+        "id": "uv2-adr0007-b18",
+        "type": "bullet",
+        "text": "MPB 外部入力枠を導入せず additionalVertexStreams だけで全 Renderer を賄う案",
+        "runs": [
+          [
+            0,
+            57,
+            "bold"
+          ],
+          [
+            15,
+            38,
+            "mono"
+          ]
+        ]
+      },
+      {
+        "id": "uv2-adr0007-b19",
+        "type": "text",
+        "text": "TrailRenderer / LineRenderer / SkinnedMeshRenderer には additionalVertexStreams API が存在せず、頂点 CustomData 8 枠を超過するケースも救済できないため採用しない。",
+        "runs": [
+          [
+            0,
+            13,
+            "mono"
+          ],
+          [
+            16,
+            28,
+            "mono"
+          ],
+          [
+            31,
+            50,
+            "mono"
+          ],
+          [
+            54,
+            77,
+            "mono"
+          ]
+        ],
+        "continued": true
+      },
+      {
+        "id": "uv2-adr0007-b20",
+        "type": "heading",
+        "text": "関連判断"
+      },
+      {
+        "id": "uv2-adr0007-b21",
+        "type": "bullet",
+        "text": "0005：Bake-First と CustomData 基本方針（本記録で保留だった MPB 受け口の採用を確定）",
+        "links": [
+          "uv2-adr0005"
+        ]
+      },
+      {
+        "id": "uv2-adr0007-b22",
+        "type": "bullet",
+        "text": "0008：FakeLight（Point）の Bounds 基準廃止と Origin + Offset 化（Particle 等での基準点供給に本記録のコンポーネントを利用）",
+        "links": [
+          "uv2-adr0008"
+        ],
+        "runs": [
+          [
+            5,
+            14,
+            "mono"
+          ],
+          [
+            23,
+            29,
+            "mono"
+          ],
+          [
+            36,
+            51,
+            "mono"
+          ]
+        ]
+      },
+      {
+        "id": "uv2-adr0007-b23",
+        "type": "bullet",
+        "text": "0009：SingleParticle の 3 反映方式（Transform / Mesh / GPU Simulate）の分離",
+        "links": [
+          "uv2-adr0009"
+        ],
+        "runs": [
+          [
+            5,
+            19,
+            "mono"
+          ],
+          [
+            29,
+            38,
+            "mono"
+          ],
+          [
+            41,
+            45,
+            "mono"
+          ],
+          [
+            48,
+            60,
+            "mono"
+          ]
+        ]
+      },
+      {
+        "id": "uv2-adr0007-b24",
+        "type": "heading",
+        "text": "帰結"
+      },
+      {
+        "id": "uv2-adr0007-b25",
+        "type": "bullet",
+        "text": "DESIGN.md の「1. 設計原則」「3. シェーダー構成と処理パイプライン」「4. 専用シェーダー変換（ベイク）設計」「6. モジュール構成と責務境界」へ反映した。",
+        "links": [
+          "uv2-design"
+        ]
+      },
+      {
+        "id": "uv2-adr0007-b26",
+        "type": "bullet",
+        "text": "docs/features.md の「2. 前提」「3.1 シェーダー基盤・CustomData 供給・描画環境」「3.2 専用シェーダー変換・一括管理・一致検査・公開 API」「3.4 表現拡張・省メモリ最適化」へ反映した。",
+        "links": [
+          "uv2-features"
+        ]
+      },
+      {
+        "id": "uv2-adr0007-b27",
+        "type": "bullet",
+        "text": "ROADMAP.md の Phase 0・Phase 1・Phase 2 作業項目へ反映した。",
+        "links": [
+          "uv2-roadmap"
+        ]
+      }
+    ],
+    "nodes": [
+      {
+        "id": "uv2-adr0007-board-title",
+        "x": 0,
+        "y": 0,
+        "title": "同じ位置データでも、描画先に合わせて渡し方を選ぶ",
+        "text": "",
+        "label": "",
+        "color": "violet",
+        "kind": "text",
+        "w": 1084,
+        "font": 29,
+        "ink": "#27253e"
+      },
+      {
+        "id": "uv2-adr0007-board-card0",
+        "x": 0,
+        "y": 87,
+        "title": "粒ごとに渡す",
+        "text": "位置を CustomData に書き込む。使用中のチャンネルの設定は維持する。",
+        "label": "A",
+        "color": "violet",
+        "w": 309,
+        "h": 268,
+        "block": "uv2-adr0007-b11",
+        "figure": "uv2-adr0007/0"
+      },
+      {
+        "id": "uv2-adr0007-board-card1",
+        "x": 375,
+        "y": 87,
+        "title": "メッシュの頂点に足す",
+        "text": "アニメなどの値を追加の頂点データで渡す。SRP Batcher も引き続き使える。",
+        "label": "B",
+        "color": "blue",
+        "w": 309,
+        "h": 268,
+        "block": "uv2-adr0007-b13",
+        "figure": "uv2-adr0007/1"
+      },
+      {
+        "id": "uv2-adr0007-board-card2",
+        "x": 750,
+        "y": 87,
+        "title": "軌跡や空き枠不足なら",
+        "text": "MPB の予約枠に書き込む。この描画は SRP Batcher の対象外。",
+        "label": "C",
+        "color": "mint",
+        "w": 309,
+        "h": 268,
+        "block": "uv2-adr0007-b12",
+        "figure": "uv2-adr0007/2"
+      },
+      {
+        "id": "uv2-adr0007-board-note0",
+        "x": 86,
+        "y": 431,
+        "title": "値を書いたのに届かない",
+        "text": "粒の描画側で Custom Vertex Streams に必要な項目があるか確認する。",
+        "label": "具体例",
+        "color": "note",
+        "w": 365,
+        "h": 165,
+        "block": "uv2-adr0007-b5"
+      },
+      {
+        "id": "uv2-adr0007-board-note1",
+        "x": 607,
+        "y": 423,
+        "title": "メッシュ一つを粒と同期",
+        "text": "SingleParticle なら親の再生・停止や時刻に合わせて、回転や伸びも変えられる。",
+        "label": "メモ",
+        "color": "note",
+        "w": 366,
+        "h": 165,
+        "block": "uv2-adr0007-b14"
+      }
+    ],
+    "edges": [],
+    "boardStarted": true,
+    "boardNotes": true,
+    "origin": {
+      "url": "https://github.com/haw2fregel/UniVFXShader/blob/d430fb8e641e98d018da772902e8209622390e72/docs/decisions/0007-external-input-components-and-single-particle.md"
+    }
+  }
+}

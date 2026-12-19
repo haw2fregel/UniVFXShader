@@ -1,0 +1,3395 @@
+{
+  "schema": "idearoom.page/v1",
+  "page": {
+    "id": "uv2-adr0013",
+    "title": "0013　Composite A / B",
+    "tag": "ADR   /   ACCEPTED   ·   12-12",
+    "theme": "#b76317",
+    "band": true,
+    "serif": false,
+    "meta": {
+      "project": "UniVFXShader 2.0",
+      "type": "資料",
+      "version": "2.0.0",
+      "parent": "uv2-decisions",
+      "cover": "paper",
+      "note": "共有スカラー入力 2 枠（Composite A / B）を一方向依存で採用する"
+    },
+    "blocks": [
+      {
+        "id": "uv2-adr0013-b1",
+        "type": "quote",
+        "text": "共有スカラー入力 2 枠（Composite A / B）を一方向依存で採用する"
+      },
+      {
+        "id": "uv2-adr0013-b2",
+        "type": "text",
+        "text": "適用例を開く",
+        "links": [
+          "uv2-composite"
+        ]
+      },
+      {
+        "id": "uv2-adr0013-b3",
+        "type": "heading",
+        "text": "背景"
+      },
+      {
+        "id": "uv2-adr0013-b4",
+        "type": "text",
+        "text": "0010 では、定数バッファ（_Data 選択プロパティ群）と Inspector 項目の肥大化（200 成分超）を防ぐため、全パラメータへ個別に 2 枠目の入力と演算ミキサーを持たせる案を不採用とし、各パラメータの単一選択を維持した。",
+        "links": [
+          "uv2-adr0010"
+        ],
+        "runs": [
+          [
+            15,
+            20,
+            "mono"
+          ]
+        ]
+      },
+      {
+        "id": "uv2-adr0013-b5",
+        "type": "text",
+        "text": "個体（粒）ごとの乱数幅や寿命カーブは Particle 標準 CustomData モジュールの Random Between Two Constants / Curves（単体メッシュでは外部入力コンポーネントや SingleParticle）で表現できる一方、1 粒・1 メッシュの中で UV や空間位置（Spatial）に応じて演出の開始時刻をずらす表現（例：リング一周や斬撃を U = 0..1 に展開し、Particle Time から UV0.x 分だけ遅らせた進行度を TimeMap の時間軸へ渡して発光・色変化・Dissolve を同じ順序で走らせる表現）や、(1 - Spatial) × Custom1.x のようなスカラー減衰合成は、単一選択だけでは組み立てられなかった。",
+        "runs": [
+          [
+            31,
+            41,
+            "mono"
+          ],
+          [
+            49,
+            86,
+            "mono"
+          ],
+          [
+            108,
+            122,
+            "mono"
+          ],
+          [
+            132,
+            180,
+            "bold"
+          ],
+          [
+            155,
+            162,
+            "mono"
+          ],
+          [
+            193,
+            201,
+            "mono"
+          ],
+          [
+            207,
+            220,
+            "mono"
+          ],
+          [
+            224,
+            229,
+            "mono"
+          ],
+          [
+            242,
+            249,
+            "mono"
+          ],
+          [
+            289,
+            314,
+            "mono"
+          ]
+        ]
+      },
+      {
+        "id": "uv2-adr0013-b6",
+        "type": "text",
+        "text": "また、Composite と TimeMap の相互参照を許して設定次第で評価順を入れ替える構成にすると、選択状態によって UI の選択肢が動的に増減して操作の予測が難しくなるほか、親マテリアルと子 Material Variant で別々の項目を上書きした際に単体 Inspector の検査をすり抜けて循環参照が生じる懸念があった。",
+        "runs": [
+          [
+            3,
+            12,
+            "mono"
+          ],
+          [
+            15,
+            22,
+            "mono"
+          ]
+        ]
+      },
+      {
+        "id": "uv2-adr0013-b7",
+        "type": "heading",
+        "text": "決定"
+      },
+      {
+        "id": "uv2-adr0013-b8",
+        "type": "bullet",
+        "text": "Input 区画への共有スカラー入力 2 枠（Composite A / Composite B）の配置",
+        "runs": [
+          [
+            0,
+            52,
+            "bold"
+          ],
+          [
+            23,
+            34,
+            "mono"
+          ],
+          [
+            37,
+            48,
+            "mono"
+          ]
+        ]
+      },
+      {
+        "id": "uv2-adr0013-b9",
+        "type": "text",
+        "text": "各パラメータの入力選択は従来どおり単一選択を維持したまま、マテリアルの Input 区画に折りたたみ式の共有スカラー入力枠を 2 枠（Composite A / Composite B）設け、TimeMap（時間軸・Slice）および各パラメータの入力元から単一選択できるようにする。プロパティ予算は 1 枠あたり Vector4 2 本（入力元・演算・OneMinus フラグ・出力モード保持用 1 本＋数値パラメータ ScaleA, ScaleB, Offset, Weight 用 1 本）、2 枠合計 Vector4 4 本とする。",
+        "runs": [
+          [
+            67,
+            78,
+            "mono"
+          ],
+          [
+            81,
+            92,
+            "mono"
+          ],
+          [
+            96,
+            103,
+            "mono"
+          ],
+          [
+            158,
+            165,
+            "mono"
+          ],
+          [
+            177,
+            185,
+            "mono"
+          ],
+          [
+            211,
+            241,
+            "mono"
+          ],
+          [
+            255,
+            262,
+            "mono"
+          ]
+        ],
+        "continued": true
+      },
+      {
+        "id": "uv2-adr0013-b10",
+        "type": "bullet",
+        "text": "一方向依存の固定（循環参照の構造的排除）",
+        "runs": [
+          [
+            0,
+            20,
+            "bold"
+          ]
+        ]
+      },
+      {
+        "id": "uv2-adr0013-b11",
+        "type": "text",
+        "text": "シェーダー内の評価順を 基本入力 → Spatial Field → Composite A / B → TimeMap → 各パラメータ の完全一方向に固定する。Composite 同士の接続は不可とし、Composite の入力候補には TimeMap を含めず、前段の Spatial Field（Start / End 等）からも Composite・TimeMap を逆参照しない。これにより、親子 Material Variant の上書き組み合わせを含め、循環参照が構造上発生しないようにする。",
+        "runs": [
+          [
+            12,
+            69,
+            "bold"
+          ],
+          [
+            12,
+            69,
+            "mono"
+          ],
+          [
+            82,
+            91,
+            "mono"
+          ],
+          [
+            103,
+            112,
+            "mono"
+          ],
+          [
+            121,
+            128,
+            "mono"
+          ],
+          [
+            138,
+            151,
+            "mono"
+          ],
+          [
+            152,
+            163,
+            "mono"
+          ],
+          [
+            170,
+            179,
+            "mono"
+          ],
+          [
+            180,
+            187,
+            "mono"
+          ]
+        ],
+        "continued": true
+      },
+      {
+        "id": "uv2-adr0013-b12",
+        "type": "bullet",
+        "text": "入力候補・要素別 OneMinus / Scale・合成演算・出力モード：",
+        "runs": [
+          [
+            0,
+            36,
+            "bold"
+          ],
+          [
+            9,
+            17,
+            "mono"
+          ],
+          [
+            20,
+            25,
+            "mono"
+          ]
+        ]
+      },
+      {
+        "id": "uv2-adr0013-b13",
+        "type": "bullet",
+        "text": "入力候補",
+        "runs": [
+          [
+            0,
+            4,
+            "bold"
+          ]
+        ],
+        "indent": 1
+      },
+      {
+        "id": "uv2-adr0013-b14",
+        "type": "text",
+        "text": "Time、Particle Time、CustomData・MPB 外部入力予約枠、標準 Particle Vertex Streams、変形・回転・Flipbook・UVTransform 前の基本 UV 成分（UV0.x / y・UV1.x / y、および Trails 経路専用で前段の基本入力展開時に生の PercentageAlongTrail ストリームと未変換 UV0.y から取り出す未変換 Trail 0-1 UV 成分。描画用の InitUV 補正とは区別して頂点・フラグメント［補間後］双方が同じ未変換値を参照し、非供給の Particle 本体側や非 Trails Renderer では選択不可・診断対象とする）、VertexColor 各成分、および正規化空間入力 Spatial からスカラー値を 2 つ選択する（uGUI Canvas 等で供給されないストリームや Screen Space - Overlay での Camera モード Spatial は、既存の入力元マトリクスと診断ルールに従う）。",
+        "runs": [
+          [
+            0,
+            4,
+            "mono"
+          ],
+          [
+            5,
+            18,
+            "mono"
+          ],
+          [
+            19,
+            29,
+            "mono"
+          ],
+          [
+            84,
+            95,
+            "mono"
+          ],
+          [
+            107,
+            116,
+            "mono"
+          ],
+          [
+            117,
+            126,
+            "mono"
+          ],
+          [
+            157,
+            177,
+            "mono"
+          ],
+          [
+            188,
+            193,
+            "mono"
+          ],
+          [
+            204,
+            216,
+            "mono"
+          ],
+          [
+            225,
+            231,
+            "mono"
+          ],
+          [
+            320,
+            331,
+            "mono"
+          ],
+          [
+            347,
+            354,
+            "mono"
+          ],
+          [
+            399,
+            421,
+            "mono"
+          ],
+          [
+            425,
+            431,
+            "mono"
+          ],
+          [
+            436,
+            443,
+            "mono"
+          ]
+        ],
+        "continued": true
+      },
+      {
+        "id": "uv2-adr0013-b15",
+        "type": "bullet",
+        "text": "要素別の前処理（OneMinus → 個別 Scale）",
+        "runs": [
+          [
+            0,
+            28,
+            "bold"
+          ],
+          [
+            8,
+            16,
+            "mono"
+          ],
+          [
+            22,
+            27,
+            "mono"
+          ]
+        ],
+        "indent": 1
+      },
+      {
+        "id": "uv2-adr0013-b16",
+        "type": "text",
+        "text": "各入力 x には先に OneMinus（有効時 1 - x、0..1 範囲を維持した向き反転） を適用してから個別の Scale（ScaleA / ScaleB） を掛ける。これにより、UV 向き反転時のオフセット暗算を不要にしつつ、全体の再生速度（ScaleA）と空間側の時間差幅（ScaleB）を独立に調整できるようにする。",
+        "runs": [
+          [
+            4,
+            5,
+            "mono"
+          ],
+          [
+            11,
+            19,
+            "mono"
+          ],
+          [
+            11,
+            47,
+            "bold"
+          ],
+          [
+            24,
+            29,
+            "mono"
+          ],
+          [
+            30,
+            34,
+            "mono"
+          ],
+          [
+            59,
+            64,
+            "mono"
+          ],
+          [
+            59,
+            81,
+            "bold"
+          ],
+          [
+            65,
+            71,
+            "mono"
+          ],
+          [
+            74,
+            80,
+            "mono"
+          ],
+          [
+            125,
+            131,
+            "mono"
+          ],
+          [
+            142,
+            148,
+            "mono"
+          ]
+        ],
+        "continued": true
+      },
+      {
+        "id": "uv2-adr0013-b17",
+        "type": "bullet",
+        "text": "合成演算と出力モード",
+        "runs": [
+          [
+            0,
+            10,
+            "bold"
+          ]
+        ],
+        "indent": 1
+      },
+      {
+        "id": "uv2-adr0013-b18",
+        "type": "text",
+        "text": "前処理後の 2 値 a, b を Add（a + b）・Subtract（a - b）・Multiply（a * b）・Blend（lerp(a, b, Weight)、Weight は 0..1）の 4 種から選んで合成し、Offset を加算した値 v に対して出力モードを適用する。出力モードは Raw（v そのまま）・Saturate（0..1 クランプ、開始時刻までの 0 待機と 1 回再生向け）・Repeat（v - floor(v)、負値入力時も負の剰余にならない周期 1 の 0..1 反復）・PingPong（1 - |2 * Repeat(v / 2) - 1|、負側を含む偶数で 0・奇数で 1 となる周期 2 の往復）の 4 種とする（TimeMap 側のチャンネル別 Speed・Wrap と Composite 出力モードの適用順は Phase 1 / Phase 3 詳細設計で確定する）。",
+        "runs": [
+          [
+            10,
+            14,
+            "mono"
+          ],
+          [
+            17,
+            20,
+            "mono"
+          ],
+          [
+            21,
+            26,
+            "mono"
+          ],
+          [
+            28,
+            36,
+            "mono"
+          ],
+          [
+            37,
+            42,
+            "mono"
+          ],
+          [
+            44,
+            52,
+            "mono"
+          ],
+          [
+            53,
+            58,
+            "mono"
+          ],
+          [
+            60,
+            65,
+            "mono"
+          ],
+          [
+            66,
+            84,
+            "mono"
+          ],
+          [
+            85,
+            91,
+            "mono"
+          ],
+          [
+            94,
+            98,
+            "mono"
+          ],
+          [
+            113,
+            119,
+            "mono"
+          ],
+          [
+            127,
+            128,
+            "mono"
+          ],
+          [
+            151,
+            154,
+            "mono"
+          ],
+          [
+            155,
+            156,
+            "mono"
+          ],
+          [
+            163,
+            171,
+            "mono"
+          ],
+          [
+            172,
+            176,
+            "mono"
+          ],
+          [
+            190,
+            191,
+            "mono"
+          ],
+          [
+            205,
+            211,
+            "mono"
+          ],
+          [
+            212,
+            224,
+            "mono"
+          ],
+          [
+            243,
+            244,
+            "mono"
+          ],
+          [
+            247,
+            251,
+            "mono"
+          ],
+          [
+            256,
+            264,
+            "mono"
+          ],
+          [
+            265,
+            292,
+            "mono"
+          ],
+          [
+            302,
+            303,
+            "mono"
+          ],
+          [
+            308,
+            309,
+            "mono"
+          ],
+          [
+            316,
+            317,
+            "mono"
+          ],
+          [
+            331,
+            338,
+            "mono"
+          ],
+          [
+            361,
+            370,
+            "mono"
+          ]
+        ],
+        "continued": true
+      },
+      {
+        "id": "uv2-adr0013-b19",
+        "type": "bullet",
+        "text": "評価段階（頂点／フラグメント）の整合ルール：",
+        "runs": [
+          [
+            0,
+            21,
+            "bold"
+          ]
+        ]
+      },
+      {
+        "id": "uv2-adr0013-b20",
+        "type": "bullet",
+        "text": "評価段階は枠単位の固定ではなく、利用先と入力元の性質で決める。頂点段階の項目（VertexAnimation とその変形用 UVTransform・パーツ別変形 Progress 等）では、一方向パイプラインを守るため Pixel 評価の Spatial を含む Composite の参照（TimeMap 経由を含む）を禁止し、変形前に確定する入力（未変換 Trail 0-1 UV を含む生の基本 UV・頂点カラー・Center / Object 評価 Spatial・個体共通入力）のみを許可する。単体マテリアル内で利用先を先に設定して後から Composite・TimeMap 側の入力元を変更する順序に加え、親または子 Material Variant の編集によって継承先の実効設定でのみ禁止経路が成立するケースも含め、親子 Variant ツリー内の各マテリアルの実効設定ごとに頂点項目から入力元まで依存をたどって（Inspector・公開 API・一括診断・ベイク前検査で）検証・防止する。",
+        "runs": [
+          [
+            39,
+            54,
+            "mono"
+          ],
+          [
+            62,
+            73,
+            "mono"
+          ],
+          [
+            81,
+            89,
+            "mono"
+          ],
+          [
+            110,
+            115,
+            "mono"
+          ],
+          [
+            120,
+            127,
+            "mono"
+          ],
+          [
+            132,
+            141,
+            "mono"
+          ],
+          [
+            146,
+            153,
+            "mono"
+          ],
+          [
+            180,
+            192,
+            "mono"
+          ],
+          [
+            210,
+            225,
+            "mono"
+          ],
+          [
+            229,
+            236,
+            "mono"
+          ],
+          [
+            275,
+            284,
+            "mono"
+          ],
+          [
+            285,
+            292,
+            "mono"
+          ]
+        ],
+        "indent": 1
+      },
+      {
+        "id": "uv2-adr0013-b21",
+        "type": "bullet",
+        "text": "フラグメント項目および TimeMap・フラグメント描画機能用の UVTransform から参照する場合、UV 成分・頂点カラー・Pixel 評価 Spatial のように 1 個体内で一定でない（場所依存の）入力を含む Composite は、4 頂点ポリゴン等での非線形出力（Saturate / Repeat / PingPong［例：両端 UV.x = 0, 1 の頂点で Repeat すると両端とも 0 になり中央の変化が消える問題］や TimeMap カーブ）の頂点間補間潰れを防ぐため、頂点属性をフラグメントへ線形補間した後にフラグメント段階で合成・評価する。これに依存する _TimeMap サンプリングおよびフラグメント描画機能用の UVTransform も個体共通頂点最適化の対象から除外してフラグメント評価とする一方、頂点変形用の UVTransform は変形前に値が揃う入力のみで常に頂点段階評価とし（同じ Composite 枠を頂点項目とフラグメント項目で兼用する場合は、頂点側は変形前の頂点値、フラグメント側は補間後の属性からそれぞれ評価する）、場所依存入力を時間軸・Slice に使う TimeMap を頂点段階の項目（頂点変形用 UVTransform を含む）から参照する設定も禁止する。",
+        "runs": [
+          [
+            12,
+            19,
+            "mono"
+          ],
+          [
+            33,
+            44,
+            "mono"
+          ],
+          [
+            66,
+            71,
+            "mono"
+          ],
+          [
+            75,
+            82,
+            "mono"
+          ],
+          [
+            88,
+            121,
+            "bold"
+          ],
+          [
+            112,
+            121,
+            "mono"
+          ],
+          [
+            141,
+            149,
+            "mono"
+          ],
+          [
+            152,
+            158,
+            "mono"
+          ],
+          [
+            161,
+            169,
+            "mono"
+          ],
+          [
+            175,
+            186,
+            "mono"
+          ],
+          [
+            192,
+            198,
+            "mono"
+          ],
+          [
+            207,
+            208,
+            "mono"
+          ],
+          [
+            226,
+            233,
+            "mono"
+          ],
+          [
+            297,
+            305,
+            "mono"
+          ],
+          [
+            328,
+            339,
+            "mono"
+          ],
+          [
+            380,
+            391,
+            "mono"
+          ],
+          [
+            420,
+            429,
+            "mono"
+          ],
+          [
+            513,
+            520,
+            "mono"
+          ],
+          [
+            536,
+            547,
+            "mono"
+          ]
+        ],
+        "indent": 1
+      },
+      {
+        "id": "uv2-adr0013-b22",
+        "type": "bullet",
+        "text": "自動ストリーム同期と親子 Variant 合算ベイク：",
+        "runs": [
+          [
+            0,
+            26,
+            "bold"
+          ]
+        ]
+      },
+      {
+        "id": "uv2-adr0013-b23",
+        "type": "bullet",
+        "text": "親子 Material Variant ツリー内の各マテリアルの実効設定において、確定 OFF でない（有効またはベイク保護された機能フラグにより実行時に有効化され得る）利用先から TimeMap（時間軸・Slice）経由を含めて到達可能な Composite 枠が要求する標準 Particle Stream は、0010 の仮想ストリーム窓と自動同期に含める。利用先側の選択時だけでなく、間接参照を組んだ後に上流の TimeMap や Composite の設定・入力元を変更した際にも同期判定を更新する。",
+        "links": [
+          "uv2-adr0010"
+        ],
+        "runs": [
+          [
+            91,
+            98,
+            "mono"
+          ],
+          [
+            121,
+            130,
+            "mono"
+          ],
+          [
+            210,
+            217,
+            "mono"
+          ],
+          [
+            220,
+            229,
+            "mono"
+          ]
+        ],
+        "indent": 1
+      },
+      {
+        "id": "uv2-adr0013-b24",
+        "type": "bullet",
+        "text": "専用ベイク時は、親子 Material Variant ツリー内の各マテリアルの実効設定ごとに「確定 OFF でない（有効またはベイク保護等で実行時に有効化され得る）利用先 →（TimeMap の時間軸・Slice 経由を含む）→ 到達する Composite 枠 → その入力元」の到達可能な和集合を求め、ツリー全体でどの確定 OFF でない機能からも到達しない未参照の Composite 枠は、子 Variant に数値の上書きが残っている場合でも専用 .shader 生成物から設定 Property・計算・その枠のみが要求する Stream / MPB 予約枠を完全除去する（.mat 側の保存値・子の上書き状態自体は破棄せず、汎用シェーダーへ復帰した際には未参照枠を含む子の m_Parent と上書き値を維持・復元する）。入力元セレクタ・演算・OneMinus・出力モード自体は 0010 と同じくベイク時確定（実行時切替・ベイク保護対象外）とし、到達した Composite 枠内では数値パラメータ ScaleA / ScaleB / Offset / Weight のみをベイク保護・子孫上書き時の動的プロパティ保持対象とする（他の有効機能におけるテクスチャ等を含む子孫上書き保持は従来どおり維持する）。親子 Variant 間で到達可能な同一 Composite 枠の固定セレクタや演算モードが食い違い共有の単一専用 .shader 上で再現できない構成は、親子関係を切断したり親の値で黙って置換したりせず、ベイク前に理由を診断表示して無変更とする（軽量な分岐保持で吸収する範囲との線引きは Phase 1 / Phase 2 で確定する）。",
+        "links": [
+          "uv2-adr0010"
+        ],
+        "runs": [
+          [
+            89,
+            96,
+            "mono"
+          ],
+          [
+            121,
+            130,
+            "mono"
+          ],
+          [
+            187,
+            196,
+            "mono"
+          ],
+          [
+            230,
+            237,
+            "mono"
+          ],
+          [
+            293,
+            297,
+            "mono"
+          ],
+          [
+            344,
+            352,
+            "mono"
+          ],
+          [
+            379,
+            387,
+            "mono"
+          ],
+          [
+            436,
+            445,
+            "mono"
+          ],
+          [
+            458,
+            491,
+            "mono"
+          ],
+          [
+            582,
+            591,
+            "mono"
+          ],
+          [
+            619,
+            626,
+            "mono"
+          ]
+        ],
+        "indent": 1
+      },
+      {
+        "id": "uv2-adr0013-b25",
+        "type": "heading",
+        "text": "採用しなかった案"
+      },
+      {
+        "id": "uv2-adr0013-b26",
+        "type": "bullet",
+        "text": "Composite と TimeMap の双方向参照を許可し設定に応じて評価順を切り替える案",
+        "runs": [
+          [
+            0,
+            9,
+            "mono"
+          ],
+          [
+            0,
+            46,
+            "bold"
+          ],
+          [
+            12,
+            19,
+            "mono"
+          ]
+        ]
+      },
+      {
+        "id": "uv2-adr0013-b27",
+        "type": "text",
+        "text": "TimeMap 出力に対する縦軸の乗算（TimeMap.R × Spatial 等）が可能になる一方、選択状態によって Inspector の選択肢が動的に消える複雑さや、親子 Material Variant 越しに別項目を上書きした際の循環参照リスクが生じるため初期仕様では採用しない（一方向仕様は上位互換を保ったまま将来の解禁余地を残せる）。",
+        "runs": [
+          [
+            0,
+            7,
+            "mono"
+          ],
+          [
+            20,
+            39,
+            "mono"
+          ]
+        ],
+        "continued": true
+      },
+      {
+        "id": "uv2-adr0013-b28",
+        "type": "bullet",
+        "text": "合成後の単一 Scale・Offset のみを持ち入力別の OneMinus・Scale を持たない案",
+        "runs": [
+          [
+            0,
+            51,
+            "bold"
+          ],
+          [
+            7,
+            12,
+            "mono"
+          ],
+          [
+            13,
+            19,
+            "mono"
+          ],
+          [
+            30,
+            38,
+            "mono"
+          ],
+          [
+            39,
+            44,
+            "mono"
+          ]
+        ]
+      },
+      {
+        "id": "uv2-adr0013-b29",
+        "type": "text",
+        "text": "Particle Time - UV0.x で再生速度を変えると空間側の時間差幅まで同時に変化してしまい、また (1 - Spatial) × Custom1.x のような 0..1 反転乗算を単一乗算と全体オフセットだけでは表現できないため採用しない。",
+        "runs": [
+          [
+            0,
+            21,
+            "mono"
+          ],
+          [
+            56,
+            81,
+            "mono"
+          ],
+          [
+            87,
+            91,
+            "mono"
+          ]
+        ],
+        "continued": true
+      },
+      {
+        "id": "uv2-adr0013-b30",
+        "type": "bullet",
+        "text": "Composite 同士の多段接続を許可する案：依存段階と評価条件の管理が複雑化し、自由な機能スタック構築を扱う別企画との責務境界が曖昧になるため採用しない。",
+        "runs": [
+          [
+            0,
+            9,
+            "mono"
+          ],
+          [
+            0,
+            23,
+            "bold"
+          ]
+        ]
+      },
+      {
+        "id": "uv2-adr0013-b31",
+        "type": "heading",
+        "text": "関連判断"
+      },
+      {
+        "id": "uv2-adr0013-b32",
+        "type": "bullet",
+        "text": "0005・0006：Bake-First と単一正本 HLSL・親子 Variant 合算ベイク",
+        "links": [
+          "uv2-adr0005",
+          "uv2-adr0006"
+        ]
+      },
+      {
+        "id": "uv2-adr0013-b33",
+        "type": "bullet",
+        "text": "0010：単一選択の維持、Particle 標準 Vertex Streams の仮想ストリーム窓・自動同期、および頂点段階計算の安全条件",
+        "links": [
+          "uv2-adr0010"
+        ]
+      },
+      {
+        "id": "uv2-adr0013-b34",
+        "type": "bullet",
+        "text": "0012：正規化空間入力 Spatial Field と頂点／フラグメント評価段階の整合ルール",
+        "links": [
+          "uv2-adr0012"
+        ],
+        "runs": [
+          [
+            13,
+            26,
+            "mono"
+          ]
+        ]
+      },
+      {
+        "id": "uv2-adr0013-b35",
+        "type": "heading",
+        "text": "帰結"
+      },
+      {
+        "id": "uv2-adr0013-b36",
+        "type": "bullet",
+        "text": "DESIGN.md の「1. 設計原則」「3. シェーダー構成と処理パイプライン」「4. 専用シェーダー変換（ベイク）設計」へ反映した。",
+        "links": [
+          "uv2-design"
+        ]
+      },
+      {
+        "id": "uv2-adr0013-b37",
+        "type": "bullet",
+        "text": "docs/features.md の「2. 前提」「3.1 シェーダー基盤・CustomData 供給・描画環境」「3.2 専用シェーダー変換・一括管理・一致検査・公開 API」「3.4 表現拡張・省メモリ最適化」へ反映した。",
+        "links": [
+          "uv2-features"
+        ]
+      },
+      {
+        "id": "uv2-adr0013-b38",
+        "type": "bullet",
+        "text": "ROADMAP.md の Phase 0〜3 作業項目へ反映した。",
+        "links": [
+          "uv2-roadmap"
+        ]
+      }
+    ],
+    "nodes": [
+      {
+        "id": "a9e36a79-9142-422b-853e-c7a3661c8d5d",
+        "x": -93.78947368421052,
+        "y": 143.57894736842104,
+        "title": "Composite A / B",
+        "text": "リング上の位置に応じて、光り始める時刻をずらす。",
+        "label": "INSPECTOR",
+        "color": "violet",
+        "kind": "inspector",
+        "w": 400,
+        "ui": {
+          "theme": "dark",
+          "accent": "#b79aff",
+          "rows": [
+            {
+              "id": "f2e2e087-b358-440b-8ab3-b691ba14529a",
+              "type": "group",
+              "label": "Composite A",
+              "value": "true",
+              "block": "uv2-adr0013-b9"
+            },
+            {
+              "id": "49a51566-7d4c-40d4-9626-bfa472357b4f",
+              "type": "select",
+              "label": "入力 A",
+              "value": "Particle Time",
+              "opts": [
+                "Particle Time",
+                "Time",
+                "UV0.x",
+                "UV0.y",
+                "UV1.x",
+                "UV1.y",
+                "Custom1.x",
+                "AgePercent",
+                "Spatial"
+              ],
+              "block": "uv2-adr0013-b14"
+            },
+            {
+              "id": "dd397ce3-4a43-4663-ac94-4d987a8183a5",
+              "type": "toggle",
+              "label": "A を反転",
+              "value": "false",
+              "block": "uv2-adr0013-b16"
+            },
+            {
+              "id": "b88b2781-1f59-4e8a-a8ce-92c42e584c01",
+              "type": "slider",
+              "label": "Scale A",
+              "value": "1.44",
+              "min": 0,
+              "max": 4,
+              "step": 0.01,
+              "block": "uv2-adr0013-b16"
+            },
+            {
+              "id": "0e0c0866-2e57-449c-91d2-bd8418e31547",
+              "type": "select",
+              "label": "入力 B",
+              "value": "UV0.x",
+              "opts": [
+                "Particle Time",
+                "Time",
+                "UV0.x",
+                "UV0.y",
+                "UV1.x",
+                "UV1.y",
+                "Custom1.x",
+                "AgePercent",
+                "Spatial"
+              ],
+              "block": "uv2-adr0013-b14"
+            },
+            {
+              "id": "30009a50-2bc4-441d-ac5e-b69b561ee0ec",
+              "type": "toggle",
+              "label": "B を反転",
+              "value": "false",
+              "block": "uv2-adr0013-b16"
+            },
+            {
+              "id": "3aa80686-9038-4b46-93a8-5f47774885ad",
+              "type": "slider",
+              "label": "Scale B",
+              "value": "2.23",
+              "min": 0,
+              "max": 4,
+              "step": 0.01,
+              "block": "uv2-adr0013-b16"
+            },
+            {
+              "id": "42253f69-28aa-42c4-a201-40bb1782c7d2",
+              "type": "select",
+              "label": "演算",
+              "value": "Subtract",
+              "opts": [
+                "Add",
+                "Subtract",
+                "Multiply",
+                "Blend"
+              ],
+              "block": "uv2-adr0013-b18"
+            },
+            {
+              "id": "56c1cac2-88e3-4893-8b10-da9323dc68a6",
+              "type": "slider",
+              "label": "Weight (Blend)",
+              "value": "0.5",
+              "min": 0,
+              "max": 1,
+              "step": 0.01,
+              "block": "uv2-adr0013-b18"
+            },
+            {
+              "id": "15d5bae9-a960-4e2d-a91f-11074802d0c1",
+              "type": "slider",
+              "label": "Offset",
+              "value": "0",
+              "min": -2,
+              "max": 2,
+              "step": 0.01,
+              "block": "uv2-adr0013-b18"
+            },
+            {
+              "id": "ad01da5b-f0ea-4b5d-8561-37c6a43bd4d5",
+              "type": "select",
+              "label": "出力モード",
+              "value": "Saturate",
+              "opts": [
+                "Raw",
+                "Saturate",
+                "Repeat",
+                "PingPong"
+              ],
+              "block": "uv2-adr0013-b18"
+            },
+            {
+              "id": "8b774091-a6c9-4e49-8fd4-b379f4896779",
+              "type": "group",
+              "label": "Composite B",
+              "value": "true",
+              "block": "uv2-adr0013-b9"
+            },
+            {
+              "id": "c22a62cf-97ef-48c1-956b-273bc9d5edc9",
+              "type": "select",
+              "label": "入力 A",
+              "value": "Spatial",
+              "opts": [
+                "Particle Time",
+                "Time",
+                "UV0.x",
+                "UV0.y",
+                "UV1.x",
+                "UV1.y",
+                "Custom1.x",
+                "AgePercent",
+                "Spatial"
+              ],
+              "block": "uv2-adr0013-b14"
+            },
+            {
+              "id": "a4b7492e-bf9c-4650-b5f4-6a73d2283f01",
+              "type": "toggle",
+              "label": "A を反転",
+              "value": "true",
+              "block": "uv2-adr0013-b16"
+            },
+            {
+              "id": "eae3c25f-dd70-43e3-889d-b95c9df8f279",
+              "type": "slider",
+              "label": "Scale A",
+              "value": "1",
+              "min": 0,
+              "max": 4,
+              "step": 0.01,
+              "block": "uv2-adr0013-b16"
+            },
+            {
+              "id": "b3fd8483-a4b5-457b-aa0c-b94b0d545f7b",
+              "type": "select",
+              "label": "入力 B",
+              "value": "Custom1.x",
+              "opts": [
+                "Particle Time",
+                "Time",
+                "UV0.x",
+                "UV0.y",
+                "UV1.x",
+                "UV1.y",
+                "Custom1.x",
+                "AgePercent",
+                "Spatial"
+              ],
+              "block": "uv2-adr0013-b14"
+            },
+            {
+              "id": "6692135f-32bc-4978-8fd2-d7ba0ee247fb",
+              "type": "toggle",
+              "label": "B を反転",
+              "value": "false",
+              "block": "uv2-adr0013-b16"
+            },
+            {
+              "id": "1a24e958-9af7-4616-b6ee-175c3b793f82",
+              "type": "slider",
+              "label": "Scale B",
+              "value": "1",
+              "min": 0,
+              "max": 4,
+              "step": 0.01,
+              "block": "uv2-adr0013-b16"
+            },
+            {
+              "id": "f6d29300-d25b-466b-ac4d-63477e0013c7",
+              "type": "select",
+              "label": "演算",
+              "value": "Multiply",
+              "opts": [
+                "Add",
+                "Subtract",
+                "Multiply",
+                "Blend"
+              ],
+              "block": "uv2-adr0013-b18"
+            },
+            {
+              "id": "c87c53ef-379e-4fe0-b355-5e1729d53a78",
+              "type": "slider",
+              "label": "Weight (Blend)",
+              "value": "0.5",
+              "min": 0,
+              "max": 1,
+              "step": 0.01,
+              "block": "uv2-adr0013-b18"
+            },
+            {
+              "id": "22733891-1870-4f7f-aeb5-68e4a45a8cac",
+              "type": "slider",
+              "label": "Offset",
+              "value": "0",
+              "min": -2,
+              "max": 2,
+              "step": 0.01,
+              "block": "uv2-adr0013-b18"
+            },
+            {
+              "id": "3eed9f32-0d74-4061-a374-650e28bc77de",
+              "type": "select",
+              "label": "出力モード",
+              "value": "Saturate",
+              "opts": [
+                "Raw",
+                "Saturate",
+                "Repeat",
+                "PingPong"
+              ],
+              "block": "uv2-adr0013-b18"
+            },
+            {
+              "id": "b6394890-3018-490f-a9a9-d30ce96584cf",
+              "type": "group",
+              "label": "TimeMap",
+              "value": "true",
+              "block": "uv2-adr0013-b11"
+            },
+            {
+              "id": "a0cbfa17-a764-420f-ad96-34b81635f2cd",
+              "type": "select",
+              "label": "時間軸",
+              "value": "Composite A",
+              "opts": [
+                "Composite A",
+                "Composite B",
+                "Particle Time",
+                "AgePercent",
+                "Time"
+              ],
+              "block": "uv2-adr0013-b5"
+            }
+          ]
+        }
+      },
+      {
+        "id": "bf6b3641-e4a4-4293-a41b-6f3384f7770a",
+        "x": 368.2105263157895,
+        "y": 143.57894736842104,
+        "title": "Time Map Editor",
+        "text": "",
+        "label": "DESIGN",
+        "color": "violet",
+        "kind": "artboard",
+        "w": 480,
+        "h": 301.2413793103448,
+        "scene": {
+          "width": 580,
+          "height": 364,
+          "background": "none",
+          "layers": [
+            {
+              "id": "c5fba6d9-e2d4-4d3b-88f5-74cd863c9fc2",
+              "name": "overlay/Time Map Editor",
+              "type": "rect",
+              "x": 0.5,
+              "y": 0.5,
+              "w": 579,
+              "h": 363,
+              "rotation": 0,
+              "opacity": 1,
+              "fill": "#383838",
+              "stroke": "#101010",
+              "strokeWidth": 1,
+              "radius": 3.5,
+              "hidden": false,
+              "locked": false,
+              "gradient": "none",
+              "gradientAngle": 90,
+              "shadow": false
+            },
+            {
+              "id": "f930faf7-b165-4550-bda9-b6ece8322316",
+              "name": "titlebar",
+              "type": "rect",
+              "x": 1,
+              "y": 1,
+              "w": 578,
+              "h": 24,
+              "rotation": 0,
+              "opacity": 1,
+              "fill": "#282828",
+              "stroke": "none",
+              "strokeWidth": 0,
+              "radius": 0,
+              "hidden": false,
+              "locked": false,
+              "gradient": "none",
+              "gradientAngle": 90,
+              "shadow": false
+            },
+            {
+              "id": "8e451dba-c790-4c4b-a4c3-6d6834437e3c",
+              "name": "Time Map Editor",
+              "type": "text",
+              "x": 11,
+              "y": 5,
+              "w": 94,
+              "h": 16,
+              "rotation": 0,
+              "opacity": 1,
+              "fill": "#d8d8d8",
+              "stroke": "none",
+              "strokeWidth": 0,
+              "radius": 0,
+              "hidden": false,
+              "locked": false,
+              "gradient": "none",
+              "gradientAngle": 90,
+              "shadow": false,
+              "text": "Time Map Editor",
+              "fontSize": 12,
+              "weight": 500,
+              "align": "left",
+              "family": "sans",
+              "lineHeight": 1.3333333333333333,
+              "letterSpacing": 0
+            },
+            {
+              "id": "dedb8ccb-5fa7-4436-89f1-cbc71f52fff2",
+              "name": "button/close / Vector",
+              "type": "path",
+              "x": 553,
+              "y": 5,
+              "w": 16,
+              "h": 16,
+              "rotation": 0,
+              "opacity": 1,
+              "fill": "#3a3a3a",
+              "stroke": "none",
+              "strokeWidth": 0,
+              "radius": 0,
+              "hidden": false,
+              "locked": false,
+              "gradient": "none",
+              "gradientAngle": 90,
+              "shadow": false,
+              "d": "M3 0L13 0C14.6569 0 16 1.3431 16 3L16 13C16 14.6569 14.6569 16 13 16L3 16C1.3431 16 0 14.6569 0 13L0 3C0 1.3431 1.3431 0 3 0Z",
+              "pathWidth": 16,
+              "pathHeight": 16,
+              "pathX": 0,
+              "pathY": 0,
+              "fillRule": "nonzero",
+              "lineCap": "butt",
+              "lineJoin": "miter"
+            },
+            {
+              "id": "cf3ae78f-0d13-4520-ab49-3c182a363776",
+              "name": "button/close / Vector",
+              "type": "path",
+              "x": 558,
+              "y": 10,
+              "w": 6,
+              "h": 6,
+              "rotation": 0,
+              "opacity": 1,
+              "fill": "none",
+              "stroke": "#d0d0d0",
+              "strokeWidth": 1.399999976158142,
+              "radius": 0,
+              "hidden": false,
+              "locked": false,
+              "gradient": "none",
+              "gradientAngle": 90,
+              "shadow": false,
+              "d": "M0 0L6 6M6 0L0 6",
+              "pathWidth": 6,
+              "pathHeight": 6,
+              "pathX": 0,
+              "pathY": 0,
+              "fillRule": "nonzero",
+              "lineCap": "round",
+              "lineJoin": "miter"
+            },
+            {
+              "id": "bfdb18b9-5344-413d-9fcf-52b5382cc5eb",
+              "name": "window body / Time Map Editor",
+              "type": "rect",
+              "x": 1,
+              "y": 25,
+              "w": 578,
+              "h": 338,
+              "rotation": 0,
+              "opacity": 1,
+              "fill": "#383838",
+              "stroke": "none",
+              "strokeWidth": 0,
+              "radius": 0,
+              "hidden": false,
+              "locked": false,
+              "gradient": "none",
+              "gradientAngle": 90,
+              "shadow": false
+            },
+            {
+              "id": "6d7de985-0680-48e2-9438-3ec25ee4ae07",
+              "name": "curve view",
+              "type": "rect",
+              "x": 11.5,
+              "y": 35.5,
+              "w": 371,
+              "h": 235,
+              "rotation": 0,
+              "opacity": 1,
+              "fill": "#1c1c1c",
+              "stroke": "#121212",
+              "strokeWidth": 1,
+              "radius": 2.5,
+              "hidden": false,
+              "locked": false,
+              "gradient": "none",
+              "gradientAngle": 90,
+              "shadow": false
+            },
+            {
+              "id": "2527c3d9-e07a-481b-86eb-e522b1d05302",
+              "name": "curve view / Vector",
+              "type": "path",
+              "x": 34.5,
+              "y": 51,
+              "w": 1,
+              "h": 184,
+              "rotation": 0,
+              "opacity": 1,
+              "fill": "none",
+              "stroke": "#333333",
+              "strokeWidth": 1,
+              "radius": 0,
+              "hidden": false,
+              "locked": false,
+              "gradient": "none",
+              "gradientAngle": 90,
+              "shadow": false,
+              "d": "M0 0L0 184",
+              "pathWidth": 1,
+              "pathHeight": 184,
+              "pathX": -0.5,
+              "pathY": 0,
+              "fillRule": "nonzero",
+              "lineCap": "round",
+              "lineJoin": "round"
+            },
+            {
+              "id": "a8ccdbbd-f6f1-463f-b172-8035940537f1",
+              "name": "0",
+              "type": "text",
+              "x": 32,
+              "y": 240,
+              "w": 6,
+              "h": 11,
+              "rotation": 0,
+              "opacity": 1,
+              "fill": "#7c7c7c",
+              "stroke": "none",
+              "strokeWidth": 0,
+              "radius": 0,
+              "hidden": false,
+              "locked": false,
+              "gradient": "none",
+              "gradientAngle": 90,
+              "shadow": false,
+              "text": "0",
+              "fontSize": 9,
+              "weight": 400,
+              "align": "left",
+              "family": "sans",
+              "lineHeight": 1.2222222222222223,
+              "letterSpacing": 0
+            },
+            {
+              "id": "327ee6b6-d27f-428f-9d88-58dc402fbb82",
+              "name": "curve view / Vector",
+              "type": "path",
+              "x": 115.5,
+              "y": 51,
+              "w": 1,
+              "h": 184,
+              "rotation": 0,
+              "opacity": 1,
+              "fill": "none",
+              "stroke": "#333333",
+              "strokeWidth": 1,
+              "radius": 0,
+              "hidden": false,
+              "locked": false,
+              "gradient": "none",
+              "gradientAngle": 90,
+              "shadow": false,
+              "d": "M0 0L0 184",
+              "pathWidth": 1,
+              "pathHeight": 184,
+              "pathX": -0.5,
+              "pathY": 0,
+              "fillRule": "nonzero",
+              "lineCap": "round",
+              "lineJoin": "round"
+            },
+            {
+              "id": "32c3b34c-1baa-4f76-96b4-e114fd28eb28",
+              "name": "0.25",
+              "type": "text",
+              "x": 106.5,
+              "y": 240,
+              "w": 19,
+              "h": 11,
+              "rotation": 0,
+              "opacity": 1,
+              "fill": "#7c7c7c",
+              "stroke": "none",
+              "strokeWidth": 0,
+              "radius": 0,
+              "hidden": false,
+              "locked": false,
+              "gradient": "none",
+              "gradientAngle": 90,
+              "shadow": false,
+              "text": "0.25",
+              "fontSize": 9,
+              "weight": 400,
+              "align": "left",
+              "family": "sans",
+              "lineHeight": 1.2222222222222223,
+              "letterSpacing": 0
+            },
+            {
+              "id": "934f9eb2-8e9f-4038-a883-f5d585d2bae2",
+              "name": "curve view / Vector",
+              "type": "path",
+              "x": 196.5,
+              "y": 51,
+              "w": 1,
+              "h": 184,
+              "rotation": 0,
+              "opacity": 1,
+              "fill": "none",
+              "stroke": "#333333",
+              "strokeWidth": 1,
+              "radius": 0,
+              "hidden": false,
+              "locked": false,
+              "gradient": "none",
+              "gradientAngle": 90,
+              "shadow": false,
+              "d": "M0 0L0 184",
+              "pathWidth": 1,
+              "pathHeight": 184,
+              "pathX": -0.5,
+              "pathY": 0,
+              "fillRule": "nonzero",
+              "lineCap": "round",
+              "lineJoin": "round"
+            },
+            {
+              "id": "c9fe7f02-0c29-4d86-9bf6-36f847dc37ab",
+              "name": "0.5",
+              "type": "text",
+              "x": 190,
+              "y": 240,
+              "w": 14,
+              "h": 11,
+              "rotation": 0,
+              "opacity": 1,
+              "fill": "#7c7c7c",
+              "stroke": "none",
+              "strokeWidth": 0,
+              "radius": 0,
+              "hidden": false,
+              "locked": false,
+              "gradient": "none",
+              "gradientAngle": 90,
+              "shadow": false,
+              "text": "0.5",
+              "fontSize": 9,
+              "weight": 400,
+              "align": "left",
+              "family": "sans",
+              "lineHeight": 1.2222222222222223,
+              "letterSpacing": 0
+            },
+            {
+              "id": "eba67177-80c5-49d0-ad75-de6aa5fe5929",
+              "name": "curve view / Vector",
+              "type": "path",
+              "x": 277.5,
+              "y": 51,
+              "w": 1,
+              "h": 184,
+              "rotation": 0,
+              "opacity": 1,
+              "fill": "none",
+              "stroke": "#333333",
+              "strokeWidth": 1,
+              "radius": 0,
+              "hidden": false,
+              "locked": false,
+              "gradient": "none",
+              "gradientAngle": 90,
+              "shadow": false,
+              "d": "M0 0L0 184",
+              "pathWidth": 1,
+              "pathHeight": 184,
+              "pathX": -0.5,
+              "pathY": 0,
+              "fillRule": "nonzero",
+              "lineCap": "round",
+              "lineJoin": "round"
+            },
+            {
+              "id": "061a9da4-8dfe-4b56-bb3b-7ea1711476e3",
+              "name": "0.75",
+              "type": "text",
+              "x": 268.5,
+              "y": 240,
+              "w": 19,
+              "h": 11,
+              "rotation": 0,
+              "opacity": 1,
+              "fill": "#7c7c7c",
+              "stroke": "none",
+              "strokeWidth": 0,
+              "radius": 0,
+              "hidden": false,
+              "locked": false,
+              "gradient": "none",
+              "gradientAngle": 90,
+              "shadow": false,
+              "text": "0.75",
+              "fontSize": 9,
+              "weight": 400,
+              "align": "left",
+              "family": "sans",
+              "lineHeight": 1.2222222222222223,
+              "letterSpacing": 0
+            },
+            {
+              "id": "d99c20ce-3513-41a8-81d2-35a39874d9bd",
+              "name": "curve view / Vector",
+              "type": "path",
+              "x": 358.5,
+              "y": 51,
+              "w": 1,
+              "h": 184,
+              "rotation": 0,
+              "opacity": 1,
+              "fill": "none",
+              "stroke": "#333333",
+              "strokeWidth": 1,
+              "radius": 0,
+              "hidden": false,
+              "locked": false,
+              "gradient": "none",
+              "gradientAngle": 90,
+              "shadow": false,
+              "d": "M0 0L0 184",
+              "pathWidth": 1,
+              "pathHeight": 184,
+              "pathX": -0.5,
+              "pathY": 0,
+              "fillRule": "nonzero",
+              "lineCap": "round",
+              "lineJoin": "round"
+            },
+            {
+              "id": "a65ac16b-9813-43f9-8ef7-6c7d50dd4af1",
+              "name": "1",
+              "type": "text",
+              "x": 356.5,
+              "y": 240,
+              "w": 5,
+              "h": 11,
+              "rotation": 0,
+              "opacity": 1,
+              "fill": "#7c7c7c",
+              "stroke": "none",
+              "strokeWidth": 0,
+              "radius": 0,
+              "hidden": false,
+              "locked": false,
+              "gradient": "none",
+              "gradientAngle": 90,
+              "shadow": false,
+              "text": "1",
+              "fontSize": 9,
+              "weight": 400,
+              "align": "left",
+              "family": "sans",
+              "lineHeight": 1.2222222222222223,
+              "letterSpacing": 0
+            },
+            {
+              "id": "db2479a3-2440-4e6c-9894-0f08fdf444d4",
+              "name": "curve view / Vector",
+              "type": "path",
+              "x": 35,
+              "y": 50.5,
+              "w": 324,
+              "h": 1,
+              "rotation": 0,
+              "opacity": 1,
+              "fill": "none",
+              "stroke": "#333333",
+              "strokeWidth": 1,
+              "radius": 0,
+              "hidden": false,
+              "locked": false,
+              "gradient": "none",
+              "gradientAngle": 90,
+              "shadow": false,
+              "d": "M0 0L324 0",
+              "pathWidth": 324,
+              "pathHeight": 1,
+              "pathX": 0,
+              "pathY": -0.5,
+              "fillRule": "nonzero",
+              "lineCap": "round",
+              "lineJoin": "round"
+            },
+            {
+              "id": "166b9b45-9b02-43c1-8e1e-77cc8ebb3a42",
+              "name": "1",
+              "type": "text",
+              "x": 26,
+              "y": 45,
+              "w": 5,
+              "h": 11,
+              "rotation": 0,
+              "opacity": 1,
+              "fill": "#7c7c7c",
+              "stroke": "none",
+              "strokeWidth": 0,
+              "radius": 0,
+              "hidden": false,
+              "locked": false,
+              "gradient": "none",
+              "gradientAngle": 90,
+              "shadow": false,
+              "text": "1",
+              "fontSize": 9,
+              "weight": 400,
+              "align": "left",
+              "family": "sans",
+              "lineHeight": 1.2222222222222223,
+              "letterSpacing": 0
+            },
+            {
+              "id": "51303234-9823-4828-bbe0-7e0f96ca9fce",
+              "name": "curve view / Vector",
+              "type": "path",
+              "x": 35,
+              "y": 142.5,
+              "w": 324,
+              "h": 1,
+              "rotation": 0,
+              "opacity": 1,
+              "fill": "none",
+              "stroke": "#333333",
+              "strokeWidth": 1,
+              "radius": 0,
+              "hidden": false,
+              "locked": false,
+              "gradient": "none",
+              "gradientAngle": 90,
+              "shadow": false,
+              "d": "M0 0L324 0",
+              "pathWidth": 324,
+              "pathHeight": 1,
+              "pathX": 0,
+              "pathY": -0.5,
+              "fillRule": "nonzero",
+              "lineCap": "round",
+              "lineJoin": "round"
+            },
+            {
+              "id": "7426bacd-fabb-46c4-9d3c-b5ff04803a86",
+              "name": "0.5",
+              "type": "text",
+              "x": 17,
+              "y": 137,
+              "w": 14,
+              "h": 11,
+              "rotation": 0,
+              "opacity": 1,
+              "fill": "#7c7c7c",
+              "stroke": "none",
+              "strokeWidth": 0,
+              "radius": 0,
+              "hidden": false,
+              "locked": false,
+              "gradient": "none",
+              "gradientAngle": 90,
+              "shadow": false,
+              "text": "0.5",
+              "fontSize": 9,
+              "weight": 400,
+              "align": "left",
+              "family": "sans",
+              "lineHeight": 1.2222222222222223,
+              "letterSpacing": 0
+            },
+            {
+              "id": "c01eeee3-353f-4b7e-a87a-45eb2d94635e",
+              "name": "curve view / Vector",
+              "type": "path",
+              "x": 35,
+              "y": 234.5,
+              "w": 324,
+              "h": 1,
+              "rotation": 0,
+              "opacity": 1,
+              "fill": "none",
+              "stroke": "#4a4a4a",
+              "strokeWidth": 1,
+              "radius": 0,
+              "hidden": false,
+              "locked": false,
+              "gradient": "none",
+              "gradientAngle": 90,
+              "shadow": false,
+              "d": "M0 0L324 0",
+              "pathWidth": 324,
+              "pathHeight": 1,
+              "pathX": 0,
+              "pathY": -0.5,
+              "fillRule": "nonzero",
+              "lineCap": "round",
+              "lineJoin": "round"
+            },
+            {
+              "id": "e61693ba-7d62-4f36-9150-3fb65815e600",
+              "name": "0",
+              "type": "text",
+              "x": 25,
+              "y": 229,
+              "w": 6,
+              "h": 11,
+              "rotation": 0,
+              "opacity": 1,
+              "fill": "#7c7c7c",
+              "stroke": "none",
+              "strokeWidth": 0,
+              "radius": 0,
+              "hidden": false,
+              "locked": false,
+              "gradient": "none",
+              "gradientAngle": 90,
+              "shadow": false,
+              "text": "0",
+              "fontSize": 9,
+              "weight": 400,
+              "align": "left",
+              "family": "sans",
+              "lineHeight": 1.2222222222222223,
+              "letterSpacing": 0
+            },
+            {
+              "id": "4d2d76dd-6f2b-4fe0-b4b7-02c079818cdb",
+              "name": "Time (0 → 1 で 1 周)",
+              "type": "text",
+              "x": 155,
+              "y": 255,
+              "w": 84,
+              "h": 11,
+              "rotation": 0,
+              "opacity": 1,
+              "fill": "#7c7c7c",
+              "stroke": "none",
+              "strokeWidth": 0,
+              "radius": 0,
+              "hidden": false,
+              "locked": false,
+              "gradient": "none",
+              "gradientAngle": 90,
+              "shadow": false,
+              "text": "Time  (0 → 1 で 1 周)",
+              "fontSize": 9,
+              "weight": 400,
+              "align": "left",
+              "family": "sans",
+              "lineHeight": 1.2222222222222223,
+              "letterSpacing": 0
+            },
+            {
+              "id": "41ce03c8-7882-4840-90c9-b7092b0c1ce5",
+              "name": "curve view / Vector",
+              "type": "path",
+              "x": 35,
+              "y": 51,
+              "w": 324,
+              "h": 184,
+              "rotation": 0,
+              "opacity": 1,
+              "fill": "none",
+              "stroke": "#e0615b",
+              "strokeWidth": 2,
+              "radius": 0,
+              "hidden": false,
+              "locked": false,
+              "gradient": "none",
+              "gradientAngle": 90,
+              "shadow": false,
+              "d": "M0 184C76 44 176 4 324 0",
+              "pathWidth": 324,
+              "pathHeight": 184,
+              "pathX": 0,
+              "pathY": 0,
+              "fillRule": "nonzero",
+              "lineCap": "round",
+              "lineJoin": "round"
+            },
+            {
+              "id": "36b34d71-2afc-4bae-9edb-61b62b785594",
+              "name": "curve view / Vector",
+              "type": "path",
+              "x": 35,
+              "y": 105,
+              "w": 324,
+              "h": 130,
+              "rotation": 0,
+              "opacity": 0.44999998807907104,
+              "fill": "none",
+              "stroke": "#7bd060",
+              "strokeWidth": 1.25,
+              "radius": 0,
+              "hidden": false,
+              "locked": false,
+              "gradient": "none",
+              "gradientAngle": 90,
+              "shadow": false,
+              "d": "M0 130C66 130 86 0 136 0C206 0 236 110 324 120",
+              "pathWidth": 324,
+              "pathHeight": 130,
+              "pathX": 0,
+              "pathY": 0,
+              "fillRule": "nonzero",
+              "lineCap": "round",
+              "lineJoin": "round"
+            },
+            {
+              "id": "5b3e0764-5128-41e8-9c2a-e1b15ff1a55b",
+              "name": "curve view / Vector",
+              "type": "path",
+              "x": 35,
+              "y": 158,
+              "w": 42,
+              "h": 77,
+              "rotation": 0,
+              "opacity": 0.6000000238418579,
+              "fill": "none",
+              "stroke": "#d8d8d8",
+              "strokeWidth": 1,
+              "radius": 0,
+              "hidden": false,
+              "locked": false,
+              "gradient": "none",
+              "gradientAngle": 90,
+              "shadow": false,
+              "d": "M0 77L42 0",
+              "pathWidth": 42,
+              "pathHeight": 77,
+              "pathX": 0,
+              "pathY": 0,
+              "fillRule": "nonzero",
+              "lineCap": "round",
+              "lineJoin": "round"
+            },
+            {
+              "id": "e4ab87ad-8f30-4b10-ae0e-2546cc7c2e67",
+              "name": "curve view / Vector",
+              "type": "path",
+              "x": 279,
+              "y": 51,
+              "w": 80,
+              "h": 2,
+              "rotation": 0,
+              "opacity": 0.6000000238418579,
+              "fill": "none",
+              "stroke": "#d8d8d8",
+              "strokeWidth": 1,
+              "radius": 0,
+              "hidden": false,
+              "locked": false,
+              "gradient": "none",
+              "gradientAngle": 90,
+              "shadow": false,
+              "d": "M80 0L0 2",
+              "pathWidth": 80,
+              "pathHeight": 2,
+              "pathX": 0,
+              "pathY": 0,
+              "fillRule": "nonzero",
+              "lineCap": "round",
+              "lineJoin": "round"
+            },
+            {
+              "id": "cf4982f0-a83f-4d05-87ac-bbe2320df813",
+              "name": "curve view / Ellipse",
+              "type": "ellipse",
+              "x": 74.5,
+              "y": 155.5,
+              "w": 5,
+              "h": 5,
+              "rotation": 0,
+              "opacity": 1,
+              "fill": "#d8d8d8",
+              "stroke": "none",
+              "strokeWidth": 0,
+              "radius": 0,
+              "hidden": false,
+              "locked": false,
+              "gradient": "none",
+              "gradientAngle": 90,
+              "shadow": false
+            },
+            {
+              "id": "a3aef989-647c-44e3-b1be-fe006d4496a9",
+              "name": "curve view / Ellipse",
+              "type": "ellipse",
+              "x": 276.5,
+              "y": 50.5,
+              "w": 5,
+              "h": 5,
+              "rotation": 0,
+              "opacity": 1,
+              "fill": "#d8d8d8",
+              "stroke": "none",
+              "strokeWidth": 0,
+              "radius": 0,
+              "hidden": false,
+              "locked": false,
+              "gradient": "none",
+              "gradientAngle": 90,
+              "shadow": false
+            },
+            {
+              "id": "23d93323-bd59-44ff-90ea-fcfa0ecc75de",
+              "name": "curve view / Vector",
+              "type": "path",
+              "x": 170.5,
+              "y": 57,
+              "w": 1,
+              "h": 178,
+              "rotation": 0,
+              "opacity": 0.8999999761581421,
+              "fill": "none",
+              "stroke": "#9cc4ff",
+              "strokeWidth": 1,
+              "radius": 0,
+              "hidden": false,
+              "locked": false,
+              "gradient": "none",
+              "gradientAngle": 90,
+              "shadow": false,
+              "d": "M0 0L0 178",
+              "pathWidth": 1,
+              "pathHeight": 178,
+              "pathX": -0.5,
+              "pathY": 0,
+              "fillRule": "nonzero",
+              "lineCap": "round",
+              "lineJoin": "round",
+              "dashArray": [
+                2,
+                2
+              ],
+              "dashOffset": 0
+            },
+            {
+              "id": "1e9ebec5-0b4f-45db-9ea7-44aeca1c5a64",
+              "name": "playhead chip",
+              "type": "rect",
+              "x": 126.5,
+              "y": 40,
+              "w": 89,
+              "h": 11,
+              "rotation": 0,
+              "opacity": 1,
+              "fill": "#2c4563",
+              "stroke": "none",
+              "strokeWidth": 0,
+              "radius": 3,
+              "hidden": false,
+              "locked": false,
+              "gradient": "none",
+              "gradientAngle": 90,
+              "shadow": false
+            },
+            {
+              "id": "555afc4e-075c-413e-9866-9b474fdcd4ea",
+              "name": "Preview Time 0.42",
+              "type": "text",
+              "x": 130.5,
+              "y": 40,
+              "w": 81,
+              "h": 11,
+              "rotation": 0,
+              "opacity": 1,
+              "fill": "#cfe2ff",
+              "stroke": "none",
+              "strokeWidth": 0,
+              "radius": 0,
+              "hidden": false,
+              "locked": false,
+              "gradient": "none",
+              "gradientAngle": 90,
+              "shadow": false,
+              "text": "Preview Time 0.42",
+              "fontSize": 9,
+              "weight": 600,
+              "align": "left",
+              "family": "sans",
+              "lineHeight": 1.2222222222222223,
+              "letterSpacing": 0
+            },
+            {
+              "id": "653bc3b0-852e-4986-a19f-a82aae82afd0",
+              "name": "curve view / Ellipse",
+              "type": "ellipse",
+              "x": 168,
+              "y": 101,
+              "w": 6,
+              "h": 6,
+              "rotation": 0,
+              "opacity": 1,
+              "fill": "#7bd060",
+              "stroke": "none",
+              "strokeWidth": 0,
+              "radius": 0,
+              "hidden": false,
+              "locked": false,
+              "gradient": "none",
+              "gradientAngle": 90,
+              "shadow": false
+            },
+            {
+              "id": "47286002-aa45-4d00-842c-65639f4fdaa6",
+              "name": "curve view / Ellipse",
+              "type": "ellipse",
+              "x": 168,
+              "y": 80.5,
+              "w": 6,
+              "h": 6,
+              "rotation": 0,
+              "opacity": 1,
+              "fill": "#e0615b",
+              "stroke": "none",
+              "strokeWidth": 0,
+              "radius": 0,
+              "hidden": false,
+              "locked": false,
+              "gradient": "none",
+              "gradientAngle": 90,
+              "shadow": false
+            },
+            {
+              "id": "6ed73e8b-5545-42ed-a4c8-d0d92c17ad0a",
+              "name": "key/0",
+              "type": "rect",
+              "x": 32,
+              "y": 232,
+              "w": 6,
+              "h": 6,
+              "rotation": 0,
+              "opacity": 1,
+              "fill": "#ffffff",
+              "stroke": "#1a1a1a",
+              "strokeWidth": 1,
+              "radius": 0,
+              "hidden": false,
+              "locked": false,
+              "gradient": "none",
+              "gradientAngle": 90,
+              "shadow": false
+            },
+            {
+              "id": "2fe40498-1233-4b51-a62e-0505fd4d50fc",
+              "name": "key/1",
+              "type": "rect",
+              "x": 356,
+              "y": 48,
+              "w": 6,
+              "h": 6,
+              "rotation": 0,
+              "opacity": 1,
+              "fill": "#ffffff",
+              "stroke": "#1a1a1a",
+              "strokeWidth": 1,
+              "radius": 0,
+              "hidden": false,
+              "locked": false,
+              "gradient": "none",
+              "gradientAngle": 90,
+              "shadow": false
+            },
+            {
+              "id": "136c37fa-192a-4472-88e7-c480135aad57",
+              "name": "Channels",
+              "type": "text",
+              "x": 393,
+              "y": 37,
+              "w": 51,
+              "h": 13,
+              "rotation": 0,
+              "opacity": 1,
+              "fill": "#b0b0b0",
+              "stroke": "none",
+              "strokeWidth": 0,
+              "radius": 0,
+              "hidden": false,
+              "locked": false,
+              "gradient": "none",
+              "gradientAngle": 90,
+              "shadow": false,
+              "text": "Channels",
+              "fontSize": 11,
+              "weight": 600,
+              "align": "left",
+              "family": "sans",
+              "lineHeight": 1.2102272727272727,
+              "letterSpacing": 0
+            },
+            {
+              "id": "767d03a2-2511-4ae2-a467-b056a54b554a",
+              "name": "channel/R",
+              "type": "rect",
+              "x": 393.5,
+              "y": 57.5,
+              "w": 175,
+              "h": 23,
+              "rotation": 0,
+              "opacity": 1,
+              "fill": "#46607c",
+              "stroke": "#6fa8ff",
+              "strokeWidth": 1,
+              "radius": 2.5,
+              "hidden": false,
+              "locked": false,
+              "gradient": "none",
+              "gradientAngle": 90,
+              "shadow": false
+            },
+            {
+              "id": "af716d48-23cf-431d-afc5-dd1e1a3bf67c",
+              "name": "channel/R / Ellipse",
+              "type": "ellipse",
+              "x": 400,
+              "y": 65,
+              "w": 8,
+              "h": 8,
+              "rotation": 0,
+              "opacity": 1,
+              "fill": "#e0615b",
+              "stroke": "none",
+              "strokeWidth": 0,
+              "radius": 0,
+              "hidden": false,
+              "locked": false,
+              "gradient": "none",
+              "gradientAngle": 90,
+              "shadow": false
+            },
+            {
+              "id": "c9d13ef7-f257-4a98-9509-c9f70b3ed766",
+              "name": "R",
+              "type": "text",
+              "x": 413,
+              "y": 61,
+              "w": 8,
+              "h": 15,
+              "rotation": 0,
+              "opacity": 1,
+              "fill": "#ededed",
+              "stroke": "none",
+              "strokeWidth": 0,
+              "radius": 0,
+              "hidden": false,
+              "locked": false,
+              "gradient": "none",
+              "gradientAngle": 90,
+              "shadow": false,
+              "text": "R",
+              "fontSize": 12,
+              "weight": 600,
+              "align": "left",
+              "family": "sans",
+              "lineHeight": 1.25,
+              "letterSpacing": 0
+            },
+            {
+              "id": "c0f61f8a-ca23-4e4e-b566-7d5e49f1a32b",
+              "name": "Dissolve / Alpha",
+              "type": "text",
+              "x": 427,
+              "y": 62,
+              "w": 76,
+              "h": 12,
+              "rotation": 0,
+              "opacity": 1,
+              "fill": "#c4c4c4",
+              "stroke": "none",
+              "strokeWidth": 0,
+              "radius": 0,
+              "hidden": false,
+              "locked": false,
+              "gradient": "none",
+              "gradientAngle": 90,
+              "shadow": false,
+              "text": "Dissolve / Alpha",
+              "fontSize": 10,
+              "weight": 400,
+              "align": "left",
+              "family": "sans",
+              "lineHeight": 1.2102272987365723,
+              "letterSpacing": 0
+            },
+            {
+              "id": "0e65ac68-5f19-472f-bfcd-b7580309d1bb",
+              "name": "0.83",
+              "type": "text",
+              "x": 541,
+              "y": 62,
+              "w": 22,
+              "h": 12,
+              "rotation": 0,
+              "opacity": 1,
+              "fill": "#cfe2ff",
+              "stroke": "none",
+              "strokeWidth": 0,
+              "radius": 0,
+              "hidden": false,
+              "locked": false,
+              "gradient": "none",
+              "gradientAngle": 90,
+              "shadow": false,
+              "text": "0.83",
+              "fontSize": 10,
+              "weight": 600,
+              "align": "left",
+              "family": "sans",
+              "lineHeight": 1.2102272987365723,
+              "letterSpacing": 0
+            },
+            {
+              "id": "04e3f1d7-d9e4-449b-9a8a-c01fb1cdd592",
+              "name": "channel/G",
+              "type": "rect",
+              "x": 393.5,
+              "y": 85.5,
+              "w": 175,
+              "h": 23,
+              "rotation": 0,
+              "opacity": 1,
+              "fill": "#2f2f2f",
+              "stroke": "#262626",
+              "strokeWidth": 1,
+              "radius": 2.5,
+              "hidden": false,
+              "locked": false,
+              "gradient": "none",
+              "gradientAngle": 90,
+              "shadow": false
+            },
+            {
+              "id": "d6c27052-c553-4087-8e38-ba8b445a966b",
+              "name": "channel/G / Ellipse",
+              "type": "ellipse",
+              "x": 400,
+              "y": 93,
+              "w": 8,
+              "h": 8,
+              "rotation": 0,
+              "opacity": 1,
+              "fill": "#7bd060",
+              "stroke": "none",
+              "strokeWidth": 0,
+              "radius": 0,
+              "hidden": false,
+              "locked": false,
+              "gradient": "none",
+              "gradientAngle": 90,
+              "shadow": false
+            },
+            {
+              "id": "1e58cbbe-5b55-482f-a9d1-244a9654c789",
+              "name": "G",
+              "type": "text",
+              "x": 413,
+              "y": 89,
+              "w": 10,
+              "h": 15,
+              "rotation": 0,
+              "opacity": 1,
+              "fill": "#ededed",
+              "stroke": "none",
+              "strokeWidth": 0,
+              "radius": 0,
+              "hidden": false,
+              "locked": false,
+              "gradient": "none",
+              "gradientAngle": 90,
+              "shadow": false,
+              "text": "G",
+              "fontSize": 12,
+              "weight": 600,
+              "align": "left",
+              "family": "sans",
+              "lineHeight": 1.25,
+              "letterSpacing": 0
+            },
+            {
+              "id": "b10ec3ee-fdcb-40f1-90a9-122c50af1be7",
+              "name": "Distortion / Intensity",
+              "type": "text",
+              "x": 427,
+              "y": 90,
+              "w": 96,
+              "h": 12,
+              "rotation": 0,
+              "opacity": 1,
+              "fill": "#c4c4c4",
+              "stroke": "none",
+              "strokeWidth": 0,
+              "radius": 0,
+              "hidden": false,
+              "locked": false,
+              "gradient": "none",
+              "gradientAngle": 90,
+              "shadow": false,
+              "text": "Distortion / Intensity",
+              "fontSize": 10,
+              "weight": 400,
+              "align": "left",
+              "family": "sans",
+              "lineHeight": 1.2102272987365723,
+              "letterSpacing": 0
+            },
+            {
+              "id": "a0b5e996-9e3f-4197-a995-82ab638f8705",
+              "name": "0.70",
+              "type": "text",
+              "x": 541,
+              "y": 90,
+              "w": 22,
+              "h": 12,
+              "rotation": 0,
+              "opacity": 1,
+              "fill": "#cfe2ff",
+              "stroke": "none",
+              "strokeWidth": 0,
+              "radius": 0,
+              "hidden": false,
+              "locked": false,
+              "gradient": "none",
+              "gradientAngle": 90,
+              "shadow": false,
+              "text": "0.70",
+              "fontSize": 10,
+              "weight": 600,
+              "align": "left",
+              "family": "sans",
+              "lineHeight": 1.2102272987365723,
+              "letterSpacing": 0
+            },
+            {
+              "id": "9cbbfa34-38c0-499e-8540-11ccd01d48de",
+              "name": "channel/B",
+              "type": "rect",
+              "x": 393.5,
+              "y": 113.5,
+              "w": 175,
+              "h": 23,
+              "rotation": 0,
+              "opacity": 1,
+              "fill": "#2f2f2f",
+              "stroke": "#262626",
+              "strokeWidth": 1,
+              "radius": 2.5,
+              "hidden": false,
+              "locked": false,
+              "gradient": "none",
+              "gradientAngle": 90,
+              "shadow": false
+            },
+            {
+              "id": "e86d0775-81bb-4b2a-9eb7-8f0c3775c4ce",
+              "name": "channel/B / Ellipse",
+              "type": "ellipse",
+              "x": 400,
+              "y": 121,
+              "w": 8,
+              "h": 8,
+              "rotation": 0,
+              "opacity": 0.3499999940395355,
+              "fill": "#5b8be0",
+              "stroke": "none",
+              "strokeWidth": 0,
+              "radius": 0,
+              "hidden": false,
+              "locked": false,
+              "gradient": "none",
+              "gradientAngle": 90,
+              "shadow": false
+            },
+            {
+              "id": "15c3fbe9-5df6-465a-a5ad-2bf6dfc8fbdb",
+              "name": "B",
+              "type": "text",
+              "x": 413,
+              "y": 117,
+              "w": 8,
+              "h": 15,
+              "rotation": 0,
+              "opacity": 1,
+              "fill": "#7c7c7c",
+              "stroke": "none",
+              "strokeWidth": 0,
+              "radius": 0,
+              "hidden": false,
+              "locked": false,
+              "gradient": "none",
+              "gradientAngle": 90,
+              "shadow": false,
+              "text": "B",
+              "fontSize": 12,
+              "weight": 600,
+              "align": "left",
+              "family": "sans",
+              "lineHeight": 1.25,
+              "letterSpacing": 0
+            },
+            {
+              "id": "20ed0cd9-fbee-4f3c-9465-4e428cdb70f7",
+              "name": "未使用",
+              "type": "text",
+              "x": 427,
+              "y": 118,
+              "w": 30,
+              "h": 12,
+              "rotation": 0,
+              "opacity": 1,
+              "fill": "#6a6a6a",
+              "stroke": "none",
+              "strokeWidth": 0,
+              "radius": 0,
+              "hidden": false,
+              "locked": false,
+              "gradient": "none",
+              "gradientAngle": 90,
+              "shadow": false,
+              "text": "未使用",
+              "fontSize": 10,
+              "weight": 400,
+              "align": "left",
+              "family": "sans",
+              "lineHeight": 1.2,
+              "letterSpacing": 0
+            },
+            {
+              "id": "c9831d1f-55ce-4139-945d-73fb8b608647",
+              "name": "channel/A",
+              "type": "rect",
+              "x": 393.5,
+              "y": 141.5,
+              "w": 175,
+              "h": 23,
+              "rotation": 0,
+              "opacity": 1,
+              "fill": "#2f2f2f",
+              "stroke": "#262626",
+              "strokeWidth": 1,
+              "radius": 2.5,
+              "hidden": false,
+              "locked": false,
+              "gradient": "none",
+              "gradientAngle": 90,
+              "shadow": false
+            },
+            {
+              "id": "840377b4-8b32-427e-b4c4-433fc0ca93ab",
+              "name": "channel/A / Ellipse",
+              "type": "ellipse",
+              "x": 400,
+              "y": 149,
+              "w": 8,
+              "h": 8,
+              "rotation": 0,
+              "opacity": 0.3499999940395355,
+              "fill": "#d8d8d8",
+              "stroke": "none",
+              "strokeWidth": 0,
+              "radius": 0,
+              "hidden": false,
+              "locked": false,
+              "gradient": "none",
+              "gradientAngle": 90,
+              "shadow": false
+            },
+            {
+              "id": "e45c9863-6aeb-484e-9e26-fa60661db4b5",
+              "name": "A",
+              "type": "text",
+              "x": 413,
+              "y": 145,
+              "w": 9,
+              "h": 15,
+              "rotation": 0,
+              "opacity": 1,
+              "fill": "#7c7c7c",
+              "stroke": "none",
+              "strokeWidth": 0,
+              "radius": 0,
+              "hidden": false,
+              "locked": false,
+              "gradient": "none",
+              "gradientAngle": 90,
+              "shadow": false,
+              "text": "A",
+              "fontSize": 12,
+              "weight": 600,
+              "align": "left",
+              "family": "sans",
+              "lineHeight": 1.25,
+              "letterSpacing": 0
+            },
+            {
+              "id": "f9c7e416-edaa-4a4c-8a84-3108ee83bfc1",
+              "name": "未使用",
+              "type": "text",
+              "x": 427,
+              "y": 146,
+              "w": 30,
+              "h": 12,
+              "rotation": 0,
+              "opacity": 1,
+              "fill": "#6a6a6a",
+              "stroke": "none",
+              "strokeWidth": 0,
+              "radius": 0,
+              "hidden": false,
+              "locked": false,
+              "gradient": "none",
+              "gradientAngle": 90,
+              "shadow": false,
+              "text": "未使用",
+              "fontSize": 10,
+              "weight": 400,
+              "align": "left",
+              "family": "sans",
+              "lineHeight": 1.2,
+              "letterSpacing": 0
+            },
+            {
+              "id": "36e6f511-b3e7-446e-b1fb-364fe286be95",
+              "name": "R のカーブ",
+              "type": "text",
+              "x": 393,
+              "y": 175,
+              "w": 54,
+              "h": 13,
+              "rotation": 0,
+              "opacity": 1,
+              "fill": "#b0b0b0",
+              "stroke": "none",
+              "strokeWidth": 0,
+              "radius": 0,
+              "hidden": false,
+              "locked": false,
+              "gradient": "none",
+              "gradientAngle": 90,
+              "shadow": false,
+              "text": "R のカーブ",
+              "fontSize": 11,
+              "weight": 700,
+              "align": "left",
+              "family": "sans",
+              "lineHeight": 1.199999982660467,
+              "letterSpacing": 0
+            },
+            {
+              "id": "5e5e34e0-41ca-4a87-b4a3-52a4a8c401c7",
+              "name": "Length",
+              "type": "text",
+              "x": 393,
+              "y": 197,
+              "w": 37,
+              "h": 13,
+              "rotation": 0,
+              "opacity": 1,
+              "fill": "#c4c4c4",
+              "stroke": "none",
+              "strokeWidth": 0,
+              "radius": 0,
+              "hidden": false,
+              "locked": false,
+              "gradient": "none",
+              "gradientAngle": 90,
+              "shadow": false,
+              "text": "Length",
+              "fontSize": 11,
+              "weight": 400,
+              "align": "left",
+              "family": "sans",
+              "lineHeight": 1.2102272727272727,
+              "letterSpacing": 0
+            },
+            {
+              "id": "24930b57-fe60-4a39-ba46-bd3638f4cd59",
+              "name": "field/1 s",
+              "type": "rect",
+              "x": 451.5,
+              "y": 195.5,
+              "w": 117,
+              "h": 17,
+              "rotation": 0,
+              "opacity": 1,
+              "fill": "#2a2a2a",
+              "stroke": "#1f1f1f",
+              "strokeWidth": 1,
+              "radius": 2.5,
+              "hidden": false,
+              "locked": false,
+              "gradient": "none",
+              "gradientAngle": 90,
+              "shadow": false
+            },
+            {
+              "id": "4644010c-0d1d-4f00-816f-ac20e2c0fd24",
+              "name": "1 s",
+              "type": "text",
+              "x": 457,
+              "y": 196,
+              "w": 106,
+              "h": 16,
+              "rotation": 0,
+              "opacity": 1,
+              "fill": "#d2d2d2",
+              "stroke": "none",
+              "strokeWidth": 0,
+              "radius": 0,
+              "hidden": false,
+              "locked": false,
+              "gradient": "none",
+              "gradientAngle": 90,
+              "shadow": false,
+              "text": "1 s",
+              "fontSize": 12,
+              "weight": 400,
+              "align": "left",
+              "family": "sans",
+              "lineHeight": 1.3333333333333333,
+              "letterSpacing": 0
+            },
+            {
+              "id": "fb395ab0-53e4-4469-b84e-7c941119d81b",
+              "name": "Wrap",
+              "type": "text",
+              "x": 393,
+              "y": 219,
+              "w": 28,
+              "h": 13,
+              "rotation": 0,
+              "opacity": 1,
+              "fill": "#c4c4c4",
+              "stroke": "none",
+              "strokeWidth": 0,
+              "radius": 0,
+              "hidden": false,
+              "locked": false,
+              "gradient": "none",
+              "gradientAngle": 90,
+              "shadow": false,
+              "text": "Wrap",
+              "fontSize": 11,
+              "weight": 400,
+              "align": "left",
+              "family": "sans",
+              "lineHeight": 1.2102272727272727,
+              "letterSpacing": 0
+            },
+            {
+              "id": "05c07741-b6bd-4b1c-ba4e-513a4e5d0160",
+              "name": "popup/Loop",
+              "type": "rect",
+              "x": 451.5,
+              "y": 217.5,
+              "w": 117,
+              "h": 17,
+              "rotation": 0,
+              "opacity": 1,
+              "fill": "#515151",
+              "stroke": "#303030",
+              "strokeWidth": 1,
+              "radius": 2.5,
+              "hidden": false,
+              "locked": false,
+              "gradient": "none",
+              "gradientAngle": 90,
+              "shadow": false
+            },
+            {
+              "id": "a617e621-978a-4c62-a586-85b7e0fcaf79",
+              "name": "Loop",
+              "type": "text",
+              "x": 458,
+              "y": 218,
+              "w": 91,
+              "h": 16,
+              "rotation": 0,
+              "opacity": 1,
+              "fill": "#e0e0e0",
+              "stroke": "none",
+              "strokeWidth": 0,
+              "radius": 0,
+              "hidden": false,
+              "locked": false,
+              "gradient": "none",
+              "gradientAngle": 90,
+              "shadow": false,
+              "text": "Loop",
+              "fontSize": 12,
+              "weight": 400,
+              "align": "left",
+              "family": "sans",
+              "lineHeight": 1.3333333333333333,
+              "letterSpacing": 0
+            },
+            {
+              "id": "84fa86fe-392f-4bfc-b807-62ba4f63192c",
+              "name": "icon/chevron / Vector",
+              "type": "path",
+              "x": 555.083333492279,
+              "y": 224.75,
+              "w": 5.8333330154418945,
+              "h": 2.9166665077209473,
+              "rotation": 0,
+              "opacity": 1,
+              "fill": "none",
+              "stroke": "#c4c4c4",
+              "strokeWidth": 1.1666666269302368,
+              "radius": 0,
+              "hidden": false,
+              "locked": false,
+              "gradient": "none",
+              "gradientAngle": 90,
+              "shadow": false,
+              "d": "M0 0L3.5 3.5L7 0",
+              "pathWidth": 7,
+              "pathHeight": 3.5,
+              "pathX": 0,
+              "pathY": 0,
+              "fillRule": "nonzero",
+              "lineCap": "round",
+              "lineJoin": "round"
+            },
+            {
+              "id": "8e622f8c-18b8-45d3-be23-dc3d57f44bad",
+              "name": "Baked Time Map 256 × 1 RGBA",
+              "type": "text",
+              "x": 11,
+              "y": 281,
+              "w": 143,
+              "h": 11,
+              "rotation": 0,
+              "opacity": 1,
+              "fill": "#8e8e8e",
+              "stroke": "none",
+              "strokeWidth": 0,
+              "radius": 0,
+              "hidden": false,
+              "locked": false,
+              "gradient": "none",
+              "gradientAngle": 90,
+              "shadow": false,
+              "text": "Baked Time Map   256 × 1   RGBA",
+              "fontSize": 9,
+              "weight": 400,
+              "align": "left",
+              "family": "sans",
+              "lineHeight": 1.2222222222222223,
+              "letterSpacing": 0
+            },
+            {
+              "id": "7e699ccd-420f-419b-af76-18195e1344dc",
+              "name": "window body / Time Map Editor / Rectangle",
+              "type": "rect",
+              "x": 11,
+              "y": 297,
+              "w": 372,
+              "h": 7,
+              "rotation": 0,
+              "opacity": 1,
+              "fill": "#0c0c0c",
+              "stroke": "none",
+              "strokeWidth": 0,
+              "radius": 0,
+              "hidden": false,
+              "locked": false,
+              "gradient": "none",
+              "gradientAngle": 90,
+              "shadow": false
+            },
+            {
+              "id": "e93dfd9c-3698-48ae-8d38-ee05ead855da",
+              "name": "window body / Time Map Editor / Rectangle",
+              "type": "rect",
+              "x": 11,
+              "y": 297,
+              "w": 372,
+              "h": 7,
+              "rotation": 0,
+              "opacity": 1,
+              "fill": "#e0615b",
+              "stroke": "none",
+              "strokeWidth": 0,
+              "radius": 1,
+              "hidden": false,
+              "locked": false,
+              "gradient": "#e0615b",
+              "gradientAngle": 0,
+              "shadow": false,
+              "gradientStops": [
+                {
+                  "color": "#e0615b",
+                  "offset": 0,
+                  "opacity": 0
+                },
+                {
+                  "color": "#e0615b",
+                  "offset": 0.25,
+                  "opacity": 0.550000011920929
+                },
+                {
+                  "color": "#e0615b",
+                  "offset": 0.5,
+                  "opacity": 0.8500000238418579
+                },
+                {
+                  "color": "#e0615b",
+                  "offset": 1,
+                  "opacity": 1
+                }
+              ]
+            },
+            {
+              "id": "e5948f0e-7252-4f06-ba85-83758ac0beb4",
+              "name": "window body / Time Map Editor / Rectangle",
+              "type": "rect",
+              "x": 11,
+              "y": 307,
+              "w": 372,
+              "h": 7,
+              "rotation": 0,
+              "opacity": 1,
+              "fill": "#0c0c0c",
+              "stroke": "none",
+              "strokeWidth": 0,
+              "radius": 0,
+              "hidden": false,
+              "locked": false,
+              "gradient": "none",
+              "gradientAngle": 90,
+              "shadow": false
+            },
+            {
+              "id": "b047713f-2345-4bcd-9686-4186da1e2faa",
+              "name": "window body / Time Map Editor / Rectangle",
+              "type": "rect",
+              "x": 11,
+              "y": 307,
+              "w": 372,
+              "h": 7,
+              "rotation": 0,
+              "opacity": 1,
+              "fill": "#7bd060",
+              "stroke": "none",
+              "strokeWidth": 0,
+              "radius": 1,
+              "hidden": false,
+              "locked": false,
+              "gradient": "#7bd060",
+              "gradientAngle": 0,
+              "shadow": false,
+              "gradientStops": [
+                {
+                  "color": "#7bd060",
+                  "offset": 0,
+                  "opacity": 0
+                },
+                {
+                  "color": "#7bd060",
+                  "offset": 0.20000000298023224,
+                  "opacity": 0.15000000596046448
+                },
+                {
+                  "color": "#7bd060",
+                  "offset": 0.41999998688697815,
+                  "opacity": 0.699999988079071
+                },
+                {
+                  "color": "#7bd060",
+                  "offset": 0.6000000238418579,
+                  "opacity": 0.550000011920929
+                },
+                {
+                  "color": "#7bd060",
+                  "offset": 1,
+                  "opacity": 0.05000000074505806
+                }
+              ]
+            },
+            {
+              "id": "ea67c17c-1730-40d9-be80-0cf9d5469fe5",
+              "name": "カーブは R / G / B / A の 4 本。各パラメータの入力元メニューで Time Map を選ぶと、そのカーブの値が渡る。",
+              "type": "text",
+              "x": 11,
+              "y": 325,
+              "w": 285,
+              "h": 30,
+              "rotation": 0,
+              "opacity": 1,
+              "fill": "#9a9a9a",
+              "stroke": "none",
+              "strokeWidth": 0,
+              "radius": 0,
+              "hidden": false,
+              "locked": false,
+              "gradient": "none",
+              "gradientAngle": 90,
+              "shadow": false,
+              "text": "カーブは R / G / B / A の 4 本。各パラメータの入力元メニューで\nTime Map を選ぶと、そのカーブの値が渡る。",
+              "fontSize": 10,
+              "weight": 400,
+              "align": "left",
+              "family": "sans",
+              "lineHeight": 1.5,
+              "letterSpacing": 0
+            },
+            {
+              "id": "b4e321dc-4a8b-40ce-9f7c-975628a881c1",
+              "name": "button/Apply",
+              "type": "rect",
+              "x": 514.5,
+              "y": 331.5,
+              "w": 54,
+              "h": 19,
+              "rotation": 0,
+              "opacity": 1,
+              "fill": "#3a72b0",
+              "stroke": "#303030",
+              "strokeWidth": 1,
+              "radius": 2.5,
+              "hidden": false,
+              "locked": false,
+              "gradient": "none",
+              "gradientAngle": 90,
+              "shadow": false
+            },
+            {
+              "id": "48eb5d69-b1c0-4a31-b3af-e1148d2c082c",
+              "name": "Apply",
+              "type": "text",
+              "x": 525,
+              "y": 333.5,
+              "w": 33,
+              "h": 15,
+              "rotation": 0,
+              "opacity": 1,
+              "fill": "#eeeeee",
+              "stroke": "none",
+              "strokeWidth": 0,
+              "radius": 0,
+              "hidden": false,
+              "locked": false,
+              "gradient": "none",
+              "gradientAngle": 90,
+              "shadow": false,
+              "text": "Apply",
+              "fontSize": 12,
+              "weight": 400,
+              "align": "left",
+              "family": "sans",
+              "lineHeight": 1.25,
+              "letterSpacing": 0
+            },
+            {
+              "id": "c0984e5c-5448-4c28-b7c5-925330b6be35",
+              "name": "button/Save as preset…",
+              "type": "rect",
+              "x": 392.5,
+              "y": 331.5,
+              "w": 115,
+              "h": 19,
+              "rotation": 0,
+              "opacity": 1,
+              "fill": "#585858",
+              "stroke": "#303030",
+              "strokeWidth": 1,
+              "radius": 2.5,
+              "hidden": false,
+              "locked": false,
+              "gradient": "none",
+              "gradientAngle": 90,
+              "shadow": false
+            },
+            {
+              "id": "978a87c5-e4d8-484b-965f-1d4e952cb299",
+              "name": "Save as preset…",
+              "type": "text",
+              "x": 403,
+              "y": 333.5,
+              "w": 94,
+              "h": 15,
+              "rotation": 0,
+              "opacity": 1,
+              "fill": "#eeeeee",
+              "stroke": "none",
+              "strokeWidth": 0,
+              "radius": 0,
+              "hidden": false,
+              "locked": false,
+              "gradient": "none",
+              "gradientAngle": 90,
+              "shadow": false,
+              "text": "Save as preset…",
+              "fontSize": 12,
+              "weight": 400,
+              "align": "left",
+              "family": "sans",
+              "lineHeight": 1.25,
+              "letterSpacing": 0
+            },
+            {
+              "id": "982398b4-7fd6-4ef9-ad4f-7988b598b449",
+              "name": "キーを右クリックすると 接線の種類を左右別に選べる （試作ではクリック）",
+              "type": "text",
+              "x": 393,
+              "y": 247,
+              "w": 130,
+              "h": 45,
+              "rotation": 0,
+              "opacity": 1,
+              "fill": "#9a9a9a",
+              "stroke": "none",
+              "strokeWidth": 0,
+              "radius": 0,
+              "hidden": false,
+              "locked": false,
+              "gradient": "none",
+              "gradientAngle": 90,
+              "shadow": false,
+              "text": "キーを右クリックすると\n接線の種類を左右別に選べる\n（試作ではクリック）",
+              "fontSize": 10,
+              "weight": 400,
+              "align": "left",
+              "family": "sans",
+              "lineHeight": 1.5,
+              "letterSpacing": 0
+            }
+          ]
+        }
+      },
+      {
+        "id": "uv2-adr0013-board-output",
+        "x": 368.2105263157895,
+        "y": 716.8203266787659,
+        "title": "同じ 1.2 でも、出力はどう変わる？",
+        "text": "",
+        "label": "Composite の出力モード",
+        "color": "blue",
+        "w": 480,
+        "h": 222,
+        "block": "uv2-adr0013-b18",
+        "figure": "uv2-adr0013/0"
+      },
+      {
+        "id": "uv2-adr0013-board-slot",
+        "x": 896.2105263157895,
+        "y": 143.57894736842104,
+        "title": "A と B は独立した計算枠",
+        "text": "各枠で 2 つの値を合成する。発光と消え方に同じ結果を渡せる。A の結果を B の入力には使えない。",
+        "label": "合成のしくみ",
+        "color": "violet",
+        "w": 330,
+        "h": 187,
+        "block": "uv2-adr0013-b11"
+      },
+      {
+        "id": "uv2-adr0013-board-note0",
+        "x": 899.2105263157895,
+        "y": 365.57894736842104,
+        "title": "一周させるには？",
+        "text": "時間の倍率を 2、位置の倍率を 1 にする。引き算なら終点でも 1 秒後に 2 − 1 = 1。",
+        "label": "具体例",
+        "color": "note",
+        "w": 330,
+        "h": 165,
+        "block": "uv2-adr0013-b16"
+      },
+      {
+        "id": "uv2-adr0013-board-axis",
+        "x": 896.2105263157895,
+        "y": 575.578947368421,
+        "title": "発光と消え方をそろえる",
+        "text": "TimeMap の時間軸に Composite A を選ぶと、場所ごとの進行度でカーブを読める。",
+        "label": "時間軸",
+        "color": "mint",
+        "w": 330,
+        "h": 157,
+        "block": "uv2-adr0013-b5"
+      },
+      {
+        "id": "uv2-adr0013-board-note1",
+        "x": 901.2105263157895,
+        "y": 772.578947368421,
+        "title": "Loop で先頭に戻る？",
+        "text": "Saturate で 1 に止めても、Loop を後に通すと 0 に戻るかも。どちらを先に適用するかは検討中。",
+        "label": "未決定",
+        "color": "note",
+        "w": 330,
+        "h": 165,
+        "block": "uv2-adr0013-b18"
+      }
+    ],
+    "edges": [
+      [
+        "uv2-adr0013-board-slot",
+        "uv2-adr0013-board-note0"
+      ],
+      [
+        "uv2-adr0013-board-note0",
+        "uv2-adr0013-board-axis"
+      ]
+    ],
+    "boardStarted": true,
+    "boardNotes": true,
+    "origin": {
+      "url": "https://github.com/haw2fregel/UniVFXShader/blob/d430fb8e641e98d018da772902e8209622390e72/docs/decisions/0013-composite-shared-scalar-inputs.md"
+    }
+  }
+}

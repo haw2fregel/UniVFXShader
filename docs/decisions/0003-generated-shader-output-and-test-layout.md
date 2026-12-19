@@ -1,7 +1,8 @@
-# 0003: 専用シェーダーの既定出力先を Assets/UniVFXGenerated とし開発テストをパッケージ外へ分離する
+# 0003　出力先とテストの分離
 
-- accepted
-- @12-09
+accepted
+
+> 専用シェーダーの既定出力先を Assets/UniVFXGenerated とし開発テストをパッケージ外へ分離する
 
 ## 背景
 
@@ -15,9 +16,9 @@ UPM（Git URL `?path=/Assets/UniVFX`）や VCC（VPM）で導入した場合、`
 
 ## 採用しなかった案
 
-- **既定出力先を `Assets/UniVFX/Generated` にする案**：`.unitypackage` や Asset Store で `Assets/UniVFX/` に本体を導入した利用者が、アップデートや VPM 乗り換え時に `Assets/UniVFX/` フォルダごと削除して入れ直すと、ベイク済み専用シェーダーと `.meta`（GUID）まで消失してマテリアル参照が壊れる。また開発リポジトリでも UPM 配布対象フォルダ（`Assets/UniVFX/`）の内部に生成物が混ざるため採用しない。
+- <strong>既定出力先を </strong>**`Assets/UniVFX/Generated`**<strong> にする案</strong>`.unitypackage` や Asset Store で `Assets/UniVFX/` に本体を導入した利用者が、アップデートや VPM 乗り換え時に `Assets/UniVFX/` フォルダごと削除して入れ直すと、ベイク済み専用シェーダーと `.meta`（GUID）まで消失してマテリアル参照が壊れる。また開発リポジトリでも UPM 配布対象フォルダ（`Assets/UniVFX/`）の内部に生成物が混ざるため採用しない。
 - **既定出力先を Material と同じフォルダにする案**：エフェクト用マテリアルフォルダに生成 `.shader` が多数散在してアセット管理が煩雑になりやすく、一括再ベイクや不要シェーダー整理の見通しも悪くなるため既定値としては採用しない（任意の出力先指定で対応する）。
-- **開発用テストを `Assets/UniVFX/Tests/` に置く案**：`?path=/Assets/UniVFX` の Git URL UPM 導入時に利用者環境へテストフォルダと旧版フィクスチャが配布され、配布パッケージの肥大化や除外漏れの要因になるため採用しない。
+- <strong>開発用テストを </strong>**`Assets/UniVFX/Tests/`**<strong> に置く案</strong>：`?path=/Assets/UniVFX` の Git URL UPM 導入時に利用者環境へテストフォルダと旧版フィクスチャが配布され、配布パッケージの肥大化や除外漏れの要因になるため採用しない。
 
 ## 帰結
 

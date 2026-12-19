@@ -1,6 +1,7 @@
 ---
 description: "判断記録（docs/decisions/）の規約。ディレクトリに触れた時に注入される"
 paths:
+  - "docs/idearoom/uv2-adr*.idea.json"
   - "docs/decisions/**"
 ---
 # 判断の記録 `docs/decisions/`
@@ -14,16 +15,15 @@ paths:
 
 - ファイル名は `0001-slug.md` のように、4 桁の連番と内容を表す短い英語名にします。
 - 1 ファイルにつき 1 つの判断を書き、決定したタイミングで個別に作成します（まとめて書きません）。
-- ステータス（`accepted` など）と日付（`@MM-DD`）を記載します。
+- 正本 JSON の `page.tag` にステータスと日付を `ADR / ACCEPTED · 12-09` の形式で記録します。生成 Markdown にはタイトルの下にステータスだけを表示します。
 - 「帰結」には、この判断を `DESIGN.md` や各設計書のどこへ反映したかを書きます。
 
 ## テンプレート
 
 ```md
-# 0001: 決めた内容を 1 行で書く
+# 0001　決めた内容を 1 行で書く
 
-- accepted
-- @MM-DD
+accepted
 
 ## 背景
 ## 決定
