@@ -1,0 +1,947 @@
+{
+  "schema": "idearoom.page/v1",
+  "page": {
+    "id": "uv2-adr0010",
+    "title": "0010　Vertex Streams の統合",
+    "tag": "ADR   /   ACCEPTED   ·   12-12",
+    "theme": "#b76317",
+    "band": true,
+    "serif": false,
+    "meta": {
+      "project": "UniVFXShader 2.0",
+      "type": "資料",
+      "version": "2.0.0",
+      "parent": "uv2-decisions",
+      "cover": "paper",
+      "note": "Particle 標準 Vertex Streams を仮想ストリーム窓と定型ペアで統合し最低対応を Unity 2022.3.22f1 とする"
+    },
+    "blocks": [
+      {
+        "id": "uv2-adr0010-b1",
+        "type": "quote",
+        "text": "Particle 標準 Vertex Streams を仮想ストリーム窓と定型ペアで統合し最低対応を Unity 2022.3.22f1 とする"
+      },
+      {
+        "id": "uv2-adr0010-b2",
+        "type": "heading",
+        "text": "背景"
+      },
+      {
+        "id": "uv2-adr0010-b3",
+        "type": "text",
+        "text": "0005 と 0007 で Particle CustomData や外部入力コンポーネントの受け口を定めたが、Unity 標準の ParticleSystemVertexStream には AgePercent・StableRandom・Center・Speed / Velocity・PercentageAlongTrail・AnimFrame・InvStartLifetime・Rotation・Size 等の有用な頂点ストリームがある一方、従来のシェーダーでは利用者が ParticleSystemRenderer の Custom Vertex Streams 一覧を手動で並べ、TEXCOORD 番号のずれを自己管理する必要があった。",
+        "links": [
+          "uv2-adr0005",
+          "uv2-adr0007"
+        ],
+        "runs": [
+          [
+            66,
+            92,
+            "mono"
+          ],
+          [
+            96,
+            106,
+            "mono"
+          ],
+          [
+            107,
+            119,
+            "mono"
+          ],
+          [
+            120,
+            126,
+            "mono"
+          ],
+          [
+            127,
+            132,
+            "mono"
+          ],
+          [
+            135,
+            143,
+            "mono"
+          ],
+          [
+            144,
+            164,
+            "mono"
+          ],
+          [
+            165,
+            174,
+            "mono"
+          ],
+          [
+            175,
+            191,
+            "mono"
+          ],
+          [
+            192,
+            200,
+            "mono"
+          ],
+          [
+            201,
+            205,
+            "mono"
+          ],
+          [
+            239,
+            261,
+            "mono"
+          ],
+          [
+            295,
+            303,
+            "mono"
+          ]
+        ]
+      },
+      {
+        "id": "uv2-adr0010-b4",
+        "type": "text",
+        "text": "また、20 種以上の標準ストリームをすべて固定の TEXCOORD 位置に常設すると Mesh の頂点 UV 入力上限（TEXCOORD0..7）を超過する。一方で、各パラメータに 2 枠目の入力と合成演算（加算・乗算）を持たせる案も検討したが、現行でも _Data 選択プロパティが 56 成分あり v2 拡張後に 200 成分超へ肥大化するうえ、個体差カーブ等の合成は Particle 標準 CustomData モジュールの Random Between Two Constants / Curves（単体メッシュでは外部入力コンポーネントや SingleParticle 側の乱数・カーブ）で表現できる。さらに 1 つの ParticleSystem で本体と Trails に別マテリアルを割り当てる場合、Trails 専用の SetActiveTrailVertexStreams API は Unity 2022.3.11f1 で追加されており、初期 2022.3 パッチ（2022.3.0〜2022.3.10）との境界を明確にする必要があった。",
+        "runs": [
+          [
+            25,
+            33,
+            "mono"
+          ],
+          [
+            60,
+            72,
+            "mono"
+          ],
+          [
+            128,
+            133,
+            "mono"
+          ],
+          [
+            199,
+            209,
+            "mono"
+          ],
+          [
+            217,
+            254,
+            "mono"
+          ],
+          [
+            276,
+            290,
+            "mono"
+          ],
+          [
+            316,
+            330,
+            "mono"
+          ],
+          [
+            370,
+            397,
+            "mono"
+          ],
+          [
+            410,
+            421,
+            "mono"
+          ],
+          [
+            434,
+            440,
+            "mono"
+          ],
+          [
+            445,
+            453,
+            "mono"
+          ],
+          [
+            454,
+            463,
+            "mono"
+          ]
+        ]
+      },
+      {
+        "id": "uv2-adr0010-b5",
+        "type": "heading",
+        "text": "決定"
+      },
+      {
+        "id": "uv2-adr0010-b6",
+        "type": "subhead",
+        "text": "単一選択の維持と定型ペアへの限定"
+      },
+      {
+        "id": "uv2-adr0010-b7",
+        "type": "text",
+        "text": "各パラメータの入力選択は従来どおり単一選択を維持し、入力元セレクタ（どの入力元から読むかの選択自体）はベイク時に確定し、実行時切替（Animator 駆動）やベイク保護の対象外 とする（実行時に動かすのは選択先の CustomData・MPB 予約枠等の値側とする）。対象は ① 個別機能側の専用コードを増やさず単体で直結できる標準ストリーム（AgePercent［TimeMap 時間軸を含む］・StableRandom・VaryingRandom・Center.xyz［FakeLight Point Origin 直結］・Speed / Velocity.xyz・AnimFrame＋AnimBlend［Texture2DArray Slice と補間直結。ただし Particle 側 Texture Sheet Animation の Tiles != 1×1 で UV0 がタイル縮小されたままだと 1 枚絵の一部しか読めないため、未変換 0..1 UV となる設定を前提とし不一致時は自動診断で警告し、2D アトラス補間併用時は勝手に解除しない］・MeshIndex・NoiseImpulse）、② InitUV に集約する UV ソース・補正 3 種（Trail 0-1 UV［PercentageAlongTrail × UV0.y］・Rotation による回転キャンセル UV・Size によるサイズ追従 UV）、③ CustomData カーブ単体では作れない物理・幾何計算の定型ペア（AgePercent ÷ max(InvStartLifetime, ε) による個体経過秒数 Particle Time［同一シミュレーション条件のもとで有限の初期寿命によらず同一シミュレーション秒速度で進行、無限寿命や InvStartLifetime < ε はガード対象］、および Center＋Size［＋Rotation］によるビルボード球面フェイク法線と回転打ち消し）を採用する。",
+        "runs": [
+          [
+            26,
+            88,
+            "bold"
+          ],
+          [
+            172,
+            182,
+            "mono"
+          ],
+          [
+            183,
+            190,
+            "mono"
+          ],
+          [
+            199,
+            211,
+            "mono"
+          ],
+          [
+            212,
+            225,
+            "mono"
+          ],
+          [
+            226,
+            236,
+            "mono"
+          ],
+          [
+            237,
+            246,
+            "mono"
+          ],
+          [
+            253,
+            259,
+            "mono"
+          ],
+          [
+            264,
+            269,
+            "mono"
+          ],
+          [
+            272,
+            284,
+            "mono"
+          ],
+          [
+            285,
+            294,
+            "mono"
+          ],
+          [
+            295,
+            304,
+            "mono"
+          ],
+          [
+            305,
+            319,
+            "mono"
+          ],
+          [
+            347,
+            370,
+            "mono"
+          ],
+          [
+            373,
+            385,
+            "mono"
+          ],
+          [
+            388,
+            391,
+            "mono"
+          ],
+          [
+            426,
+            430,
+            "mono"
+          ],
+          [
+            481,
+            490,
+            "mono"
+          ],
+          [
+            491,
+            503,
+            "mono"
+          ],
+          [
+            507,
+            513,
+            "mono"
+          ],
+          [
+            534,
+            546,
+            "mono"
+          ],
+          [
+            547,
+            567,
+            "mono"
+          ],
+          [
+            570,
+            575,
+            "mono"
+          ],
+          [
+            577,
+            585,
+            "mono"
+          ],
+          [
+            600,
+            604,
+            "mono"
+          ],
+          [
+            620,
+            630,
+            "mono"
+          ],
+          [
+            655,
+            692,
+            "mono"
+          ],
+          [
+            703,
+            716,
+            "mono"
+          ],
+          [
+            767,
+            787,
+            "mono"
+          ],
+          [
+            800,
+            806,
+            "mono"
+          ],
+          [
+            807,
+            811,
+            "mono"
+          ],
+          [
+            813,
+            821,
+            "mono"
+          ]
+        ]
+      },
+      {
+        "id": "uv2-adr0010-b8",
+        "type": "subhead",
+        "text": "仮想ストリーム窓と自動同期（Streams 管理ゼロ）"
+      },
+      {
+        "id": "uv2-adr0010-b9",
+        "type": "text",
+        "text": "各パラメータには物理 TEXCOORD 番号ではなく意味の論理 ID を保存し、汎用シェーダーに設ける数本の TEXCOORD 仮想ストリーム窓へ割り当てる。親子 Material Variant はベイク後に単一の専用 .shader を共有するため、ストリーム窓の割り当ては 親子 Variant ツリー全体の使用ストリーム合算 で決定し、専用ベイク前後で使用中成分の TEXCOORD 受け口位置を詰め直さず維持する（編集中の追加で既存参照がずれにくい末尾追加・明示再同期の扱い、および TEXCOORD ではなくコンパイル時固定の UNITY_PARTICLE_INSTANCE_DATA 構造体で届く Mesh Particle Procedural Instancing との経路切り分けは Phase 1 詳細設計で確定する）。",
+        "runs": [
+          [
+            11,
+            19,
+            "mono"
+          ],
+          [
+            55,
+            63,
+            "mono"
+          ],
+          [
+            111,
+            118,
+            "mono"
+          ],
+          [
+            140,
+            166,
+            "bold"
+          ],
+          [
+            187,
+            195,
+            "mono"
+          ],
+          [
+            247,
+            255,
+            "mono"
+          ],
+          [
+            270,
+            298,
+            "mono"
+          ]
+        ]
+      },
+      {
+        "id": "uv2-adr0010-b10",
+        "type": "subhead",
+        "text": "本体／Trails 独立同期と非対応構成の診断"
+      },
+      {
+        "id": "uv2-adr0010-b11",
+        "type": "text",
+        "text": "ヒエラルキー上で Particle 選択中は入力選択と同時に ParticleSystemRenderer の本体用（SetActiveVertexStreams）または Trails 用（SetActiveTrailVertexStreams）を Undo 対応で自動同期し、.mat 単体編集や未開 Prefab とのずれは 1 クリック同期および一括診断・修復ツールで揃える。なお、① Unity の仕様上 Mesh Particle GPU Instancing 有効時は本体と Trails が同じ Procedural Instancing 対応 Shader を参照すると別マテリアルでもエラー になるため、編集・ベイク・汎用復帰時にこれを診断して別 Shader 構成または Instancing OFF を案内し（親子関係は勝手に切らず非対応構成を同期成功にしない）、② 本体専用（MeshIndex）と Trails 専用（PercentageAlongTrail）が同一 Variant ツリーへ混在するケースでは、合算した論理 ID 集合と経路別の物理列（本体／Trails）を分けて扱い、共通項目の TEXCOORD 位置を保てない構成は同期前に診断して無変更とする。③ 上限診断では 元 Mesh の UV 入力数（TEXCOORD0..7 および Particle Inspector の元 Mesh TexCoord4 制約）・Renderer の Vertex Streams 列・ターゲット別の頂点→フラグメント補間変数上限 を分けて数え、どの制約を超えたかを明示して同期前に変更を止める。",
+        "runs": [
+          [
+            31,
+            53,
+            "mono"
+          ],
+          [
+            59,
+            81,
+            "mono"
+          ],
+          [
+            95,
+            122,
+            "mono"
+          ],
+          [
+            139,
+            143,
+            "mono"
+          ],
+          [
+            207,
+            304,
+            "bold"
+          ],
+          [
+            400,
+            409,
+            "mono"
+          ],
+          [
+            422,
+            442,
+            "mono"
+          ],
+          [
+            513,
+            521,
+            "mono"
+          ],
+          [
+            556,
+            680,
+            "bold"
+          ],
+          [
+            572,
+            584,
+            "mono"
+          ],
+          [
+            616,
+            625,
+            "mono"
+          ]
+        ]
+      },
+      {
+        "id": "uv2-adr0010-b12",
+        "type": "subhead",
+        "text": "v1 物理番号からの移行時復元"
+      },
+      {
+        "id": "uv2-adr0010-b13",
+        "type": "text",
+        "text": "v1 の .mat は物理番号（TEXCOORD1 等）のみを保持しているため、v1→v2 一括移行時は参照している ParticleSystemRenderer の既存 Vertex Streams 並びを走査して論理 ID を復元し、参照先ごとに意味が割れる場合や参照先を特定できない場合はプレビューで警告して旧配置維持または手動選択へ保留する。",
+        "runs": [
+          [
+            5,
+            9,
+            "mono"
+          ],
+          [
+            16,
+            25,
+            "mono"
+          ],
+          [
+            59,
+            81,
+            "mono"
+          ]
+        ]
+      },
+      {
+        "id": "uv2-adr0010-b14",
+        "type": "subhead",
+        "text": "最低対応バージョンの 2022.3.22f1 明記",
+        "runs": [
+          [
+            11,
+            22,
+            "mono"
+          ]
+        ]
+      },
+      {
+        "id": "uv2-adr0010-b15",
+        "type": "text",
+        "text": "一般の Unity 開発が Unity 6 以降へ移行している現状と VRChat 現行正式環境（2022.3.22f1）に合わせ、package.json の最低対応指定を \"unity\": \"2022.3\", \"unityRelease\": \"22f1\" とし、全対応環境で SetActiveTrailVertexStreams による本体／Trails 独立ストリーム管理を標準前提とする（0004 の 2022.3 系下限を具体化）。",
+        "links": [
+          "uv2-adr0004"
+        ],
+        "runs": [
+          [
+            49,
+            60,
+            "mono"
+          ],
+          [
+            66,
+            78,
+            "mono"
+          ],
+          [
+            88,
+            129,
+            "mono"
+          ],
+          [
+            140,
+            167,
+            "mono"
+          ],
+          [
+            206,
+            212,
+            "mono"
+          ]
+        ]
+      },
+      {
+        "id": "uv2-adr0010-b16",
+        "type": "subhead",
+        "text": "計算段階のベイク時最適化の限定方針"
+      },
+      {
+        "id": "uv2-adr0010-b17",
+        "type": "text",
+        "text": "任意の計算を自動で頂点段階へ移動する仕組みは設けず、個体内で値が一致し描画結果が変わらないと事前に定めた安全な箇所（時間軸・Slice・補間重み・LOD を含め同一値を読める条件を満たす場合の _TimeMap 頂点段階サンプリング、既存の非 Bend かつピクセル依存入力を含まない場合の UVTransform 頂点計算、Canvas 端原点 BendUV）に限定して頂点段階へ寄せる。",
+        "runs": [
+          [
+            97,
+            105,
+            "mono"
+          ],
+          [
+            146,
+            157,
+            "mono"
+          ]
+        ]
+      },
+      {
+        "id": "uv2-adr0010-b18",
+        "type": "heading",
+        "text": "採用しなかった案"
+      },
+      {
+        "id": "uv2-adr0010-b19",
+        "type": "bullet",
+        "text": "全パラメータに 2 枠目の入力と加算／乗算ミキサーを追加する案：定数バッファ（_Data 群）と Inspector 項目が大幅に肥大化する一方、主用途である個体差カーブや範囲ランダムは Particle CustomData の Two Constants / Curves 等で既に実現できるため採用しない。",
+        "runs": [
+          [
+            0,
+            31,
+            "bold"
+          ],
+          [
+            39,
+            44,
+            "mono"
+          ],
+          [
+            103,
+            113,
+            "mono"
+          ],
+          [
+            116,
+            138,
+            "mono"
+          ]
+        ]
+      },
+      {
+        "id": "uv2-adr0010-b20",
+        "type": "bullet",
+        "text": "20 種以上の標準ストリームをすべて固定の TEXCOORD 番号へ常設する案：合計 40 成分前後となり Mesh 頂点入力（TEXCOORD0..7）および各ターゲットの頂点→フラグメント補間上限に収まらないため採用しない。",
+        "runs": [
+          [
+            0,
+            39,
+            "bold"
+          ],
+          [
+            22,
+            30,
+            "mono"
+          ],
+          [
+            64,
+            76,
+            "mono"
+          ]
+        ]
+      },
+      {
+        "id": "uv2-adr0010-b21",
+        "type": "bullet",
+        "text": "入力元セレクタ自体をベイク保護・Animator 実行時切替の対象にする案：実行時に切り替え先ストリームや MPB 予約枠を常時確保し続ける必要が生じ、Bake-First の未使用機能・ストリーム削減と噛み合わないため採用しない。",
+        "runs": [
+          [
+            0,
+            37,
+            "bold"
+          ]
+        ]
+      },
+      {
+        "id": "uv2-adr0010-b22",
+        "type": "bullet",
+        "text": "Unity 2022.3.0〜2022.3.10 向けのレガシー分岐を維持する案：VRChat 現行正式版が 2022.3.22f1 であり初期パッチを維持する実益がないため、unityRelease: \"22f1\" に揃えて分岐を持たない構成を採る。",
+        "runs": [
+          [
+            0,
+            40,
+            "bold"
+          ],
+          [
+            6,
+            14,
+            "mono"
+          ],
+          [
+            15,
+            24,
+            "mono"
+          ],
+          [
+            55,
+            66,
+            "mono"
+          ],
+          [
+            88,
+            108,
+            "mono"
+          ]
+        ]
+      },
+      {
+        "id": "uv2-adr0010-b23",
+        "type": "heading",
+        "text": "関連判断"
+      },
+      {
+        "id": "uv2-adr0010-b24",
+        "type": "bullet",
+        "text": "0004：対応環境と配布チャネル（本記録で 2022.3 系の最低パッチを 22f1 に具体化）",
+        "links": [
+          "uv2-adr0004"
+        ],
+        "runs": [
+          [
+            22,
+            28,
+            "mono"
+          ],
+          [
+            38,
+            42,
+            "mono"
+          ]
+        ]
+      },
+      {
+        "id": "uv2-adr0010-b25",
+        "type": "bullet",
+        "text": "0005・0007：Bake-First と CustomData・外部入力ワークフロー",
+        "links": [
+          "uv2-adr0005",
+          "uv2-adr0007"
+        ]
+      },
+      {
+        "id": "uv2-adr0010-b26",
+        "type": "bullet",
+        "text": "0008：FakeLight（Point）の Origin + Offset 化（本記録の Center.xyz 直結によりスクリプト無しのビルボード Particle でも個体中心基準の点光源が成立）",
+        "links": [
+          "uv2-adr0008"
+        ],
+        "runs": [
+          [
+            5,
+            14,
+            "mono"
+          ],
+          [
+            23,
+            38,
+            "mono"
+          ],
+          [
+            46,
+            56,
+            "mono"
+          ]
+        ]
+      },
+      {
+        "id": "uv2-adr0010-b27",
+        "type": "heading",
+        "text": "帰結"
+      },
+      {
+        "id": "uv2-adr0010-b28",
+        "type": "bullet",
+        "text": "DESIGN.md の「2. 対応環境と配布チャネル」「3. シェーダー構成と処理パイプライン」「4. 専用シェーダー変換（ベイク）設計」へ反映した。",
+        "links": [
+          "uv2-design"
+        ]
+      },
+      {
+        "id": "uv2-adr0010-b29",
+        "type": "bullet",
+        "text": "docs/features.md の「1. 目的」「3.1 シェーダー基盤・CustomData 供給・描画環境」「3.2 専用シェーダー変換・一括管理・一致検査・公開 API」「3.4 表現拡張・省メモリ最適化」へ反映した。",
+        "links": [
+          "uv2-features"
+        ]
+      },
+      {
+        "id": "uv2-adr0010-b30",
+        "type": "bullet",
+        "text": "docs/development.md の「開発・検証対象環境」および ROADMAP.md の Phase 1〜3 作業項目へ反映した。",
+        "links": [
+          "uv2-development",
+          "uv2-roadmap"
+        ]
+      }
+    ],
+    "nodes": [
+      {
+        "id": "uv2-adr0010-seed",
+        "x": 0,
+        "y": 86,
+        "title": "Vertex Streams",
+        "text": "粒の経過時間と、軌跡上の位置を別々に使う。",
+        "label": "INSPECTOR",
+        "color": "violet",
+        "kind": "inspector",
+        "w": 346,
+        "ui": {
+          "theme": "dark",
+          "accent": "#8ab4ff",
+          "rows": [
+            {
+              "id": "uv2-adr0010-seed-row-0",
+              "type": "group",
+              "label": "Particle 本体",
+              "value": "true",
+              "block": "uv2-adr0010-b7"
+            },
+            {
+              "id": "uv2-adr0010-seed-row-1",
+              "type": "select",
+              "label": "時間軸",
+              "value": "Particle Time",
+              "opts": [
+                "Particle Time",
+                "AgePercent",
+                "Time"
+              ],
+              "block": "uv2-adr0010-b7"
+            },
+            {
+              "id": "uv2-adr0010-seed-row-2",
+              "type": "select",
+              "label": "乱数",
+              "value": "StableRandom",
+              "opts": [
+                "StableRandom",
+                "VaryingRandom"
+              ],
+              "block": "uv2-adr0010-b7"
+            },
+            {
+              "id": "uv2-adr0010-seed-row-3",
+              "type": "toggle",
+              "label": "回転を打ち消す",
+              "value": "true",
+              "block": "uv2-adr0010-b7"
+            },
+            {
+              "id": "uv2-adr0010-seed-row-4",
+              "type": "group",
+              "label": "Trails",
+              "value": "true",
+              "block": "uv2-adr0010-b11"
+            },
+            {
+              "id": "uv2-adr0010-seed-row-5",
+              "type": "select",
+              "label": "基本 UV",
+              "value": "Trail 0-1 UV",
+              "opts": [
+                "Trail 0-1 UV",
+                "UV0"
+              ],
+              "block": "uv2-adr0010-b7"
+            },
+            {
+              "id": "uv2-adr0010-seed-row-6",
+              "type": "group",
+              "label": "ストリームの同期",
+              "value": "true",
+              "block": "uv2-adr0010-b9"
+            },
+            {
+              "id": "uv2-adr0010-seed-row-7",
+              "type": "label",
+              "label": "割り当て",
+              "value": "親と子孫で共有",
+              "block": "uv2-adr0010-b9"
+            },
+            {
+              "id": "uv2-adr0010-seed-row-8",
+              "type": "button",
+              "label": "本体と軌跡を同期",
+              "value": "本体と軌跡を別々に同期する操作例です。",
+              "block": "uv2-adr0010-b11"
+            }
+          ]
+        }
+      },
+      {
+        "id": "uv2-adr0010-board-title",
+        "x": 0,
+        "y": 0,
+        "title": "欲しい値を名前で選べば、頂点の配置が決まる",
+        "text": "",
+        "label": "",
+        "color": "violet",
+        "kind": "text",
+        "w": 1190,
+        "font": 29,
+        "ink": "#27253e"
+      },
+      {
+        "id": "uv2-adr0010-board-card0",
+        "x": 398,
+        "y": 86,
+        "title": "寿命の進み具合を使う",
+        "text": "TimeMap の時間軸に AgePercent を選ぶと、各粒の寿命に沿って進む。",
+        "label": "01",
+        "color": "violet",
+        "w": 396,
+        "h": 177,
+        "block": "uv2-adr0010-b7",
+        "figure": "uv2-adr0010/0"
+      },
+      {
+        "id": "uv2-adr0010-board-card1",
+        "x": 398,
+        "y": 312,
+        "title": "親子で同じ場所に置く",
+        "text": "子だけが使う入力も集めて配置する。ベイクで隙間ができても使用中の位置を保つ。",
+        "label": "02",
+        "color": "blue",
+        "w": 396,
+        "h": 177,
+        "block": "uv2-adr0010-b9",
+        "figure": "uv2-adr0010/1"
+      },
+      {
+        "id": "uv2-adr0010-board-card2",
+        "x": 398,
+        "y": 538,
+        "title": "本体と軌跡を別々に同期",
+        "text": "粒を選択中なら入力の変更時に同期。共通の値を同じ位置に置けなければ止める。",
+        "label": "03",
+        "color": "mint",
+        "w": 396,
+        "h": 177,
+        "block": "uv2-adr0010-b11",
+        "figure": "uv2-adr0010/2"
+      },
+      {
+        "id": "uv2-adr0010-board-sample",
+        "x": 845,
+        "y": 86,
+        "title": "入力を切り替えてみる",
+        "text": "本体と軌跡へ渡す値の違いを見比べる。",
+        "label": "操作例",
+        "color": "violet",
+        "w": 340,
+        "h": 250,
+        "block": "uv2-adr0010-b11",
+        "figure": "uv2-adr0010/0"
+      },
+      {
+        "id": "uv2-adr0010-board-note0",
+        "x": 849,
+        "y": 369,
+        "title": "全部は入らない",
+        "text": "メッシュの TEXCOORD は 0〜7。20 種を超える入力から必要な分だけ確保する。",
+        "label": "具体例",
+        "color": "note",
+        "w": 330,
+        "h": 165,
+        "block": "uv2-adr0010-b4"
+      },
+      {
+        "id": "uv2-adr0010-board-note1",
+        "x": 841,
+        "y": 596,
+        "title": "変えられるのは値",
+        "text": "ベイク後も CustomData の中身は動かせる。どこから読むかはベイク時に決まる。",
+        "label": "メモ",
+        "color": "note",
+        "w": 335,
+        "h": 165,
+        "block": "uv2-adr0010-b7"
+      }
+    ],
+    "edges": [
+      [
+        "uv2-adr0010-board-card0",
+        "uv2-adr0010-board-card1"
+      ],
+      [
+        "uv2-adr0010-board-card1",
+        "uv2-adr0010-board-card2"
+      ]
+    ],
+    "boardStarted": true,
+    "boardNotes": true,
+    "origin": {
+      "url": "https://github.com/haw2fregel/UniVFXShader/blob/d430fb8e641e98d018da772902e8209622390e72/docs/decisions/0010-particle-standard-streams-and-virtual-window.md"
+    }
+  }
+}

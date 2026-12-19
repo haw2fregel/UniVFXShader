@@ -1,0 +1,791 @@
+{
+  "schema": "idearoom.page/v1",
+  "page": {
+    "id": "uv2-adr0012",
+    "title": "0012　Spatial Field",
+    "tag": "ADR   /   ACCEPTED   ·   12-12",
+    "theme": "#b76317",
+    "band": true,
+    "serif": false,
+    "meta": {
+      "project": "UniVFXShader 2.0",
+      "type": "資料",
+      "version": "2.0.0",
+      "parent": "uv2-decisions",
+      "cover": "paper",
+      "note": "空間情報入力を正規化レンジ付きの Spatial Field 1 基へ集約して採用する"
+    },
+    "blocks": [
+      {
+        "id": "uv2-adr0012-b1",
+        "type": "quote",
+        "text": "空間情報入力を正規化レンジ付きの Spatial Field 1 基へ集約して採用する"
+      },
+      {
+        "id": "uv2-adr0012-b2",
+        "type": "heading",
+        "text": "背景"
+      },
+      {
+        "id": "uv2-adr0012-b3",
+        "type": "text",
+        "text": "爆発の中心から外側へ向かって順番に進む Dissolve・発光減衰、足元から頭へ向かうスキャン消滅、VRChat でのカメラ近接フェードなどを、パーティクル放出速度からの逆算カーブや外部スクリプトでの距離計算なしに扱える空間情報入力を検討した。"
+      },
+      {
+        "id": "uv2-adr0012-b4",
+        "type": "text",
+        "text": "当初案では各パラメータの入力元ドロップダウンへ Point Distance・Axis Distance・Plane Distance・Direction Dot・Camera Distance・Local Height の 6 種を直接並べる形が挙がったが、生の距離（メートル値）は 0..1 に正規化されていないため Dissolve 閾値や TimeMap 時間軸へ直接渡しても機能せず、項目ごとに開始／終了距離や軸ベクトルを持たせると定数バッファと UI が肥大化する。また、ピクセル座標で評価する空間値を頂点変形の入力や頂点段階の UV / TimeMap 計算へ無制限に渡すと、変形後座標を変形入力へ戻す循環依存や、4 頂点 Quad での球距離の直線補間ずれ（UV Bend 切替での見た目変化）が生じる。",
+        "runs": [
+          [
+            24,
+            38,
+            "mono"
+          ],
+          [
+            39,
+            52,
+            "mono"
+          ],
+          [
+            53,
+            67,
+            "mono"
+          ],
+          [
+            68,
+            81,
+            "mono"
+          ],
+          [
+            82,
+            97,
+            "mono"
+          ],
+          [
+            98,
+            110,
+            "mono"
+          ],
+          [
+            143,
+            147,
+            "mono"
+          ],
+          [
+            161,
+            169,
+            "mono"
+          ],
+          [
+            174,
+            181,
+            "mono"
+          ],
+          [
+            276,
+            283,
+            "mono"
+          ],
+          [
+            337,
+            344,
+            "mono"
+          ]
+        ]
+      },
+      {
+        "id": "uv2-adr0012-b5",
+        "type": "heading",
+        "text": "決定"
+      },
+      {
+        "id": "uv2-adr0012-b6",
+        "type": "subhead",
+        "text": "Input 区画への Spatial Field 1 基集約と 0..1 正規化",
+        "runs": [
+          [
+            11,
+            24,
+            "mono"
+          ],
+          [
+            32,
+            36,
+            "mono"
+          ]
+        ]
+      },
+      {
+        "id": "uv2-adr0012-b7",
+        "type": "text",
+        "text": "生の距離種別を各ドロップダウンへ直接並べる方式は採らず、マテリアルの Input 区画に 1 基の Spatial Field を設け、各パラメータの入力元からは正規化済み（0..1）の Spatial を単一選択できるようにする。未使用時は専用ベイクで設定プロパティと計算を完全除去する。",
+        "runs": [
+          [
+            50,
+            63,
+            "bold"
+          ],
+          [
+            50,
+            63,
+            "mono"
+          ],
+          [
+            87,
+            91,
+            "mono"
+          ],
+          [
+            94,
+            101,
+            "bold"
+          ],
+          [
+            94,
+            101,
+            "mono"
+          ]
+        ]
+      },
+      {
+        "id": "uv2-adr0012-b8",
+        "type": "subhead",
+        "text": "形状モード（3 種）"
+      },
+      {
+        "id": "uv2-adr0012-b9",
+        "type": "text",
+        "text": "Sphere（FakeLight Point と共通化可能な Origin + Offset 基準の球距離）、Plane / Height（ローカルまたはワールドの指定軸・平面距離）、Camera（カメラからの距離。基準カメラを持たない uGUI Screen Space - Overlay Canvas は対象外とし、利用先診断で検出可能とする）。",
+        "runs": [
+          [
+            0,
+            6,
+            "mono"
+          ],
+          [
+            7,
+            16,
+            "mono"
+          ],
+          [
+            31,
+            46,
+            "mono"
+          ],
+          [
+            55,
+            69,
+            "mono"
+          ],
+          [
+            92,
+            98,
+            "mono"
+          ],
+          [
+            124,
+            146,
+            "mono"
+          ]
+        ]
+      },
+      {
+        "id": "uv2-adr0012-b10",
+        "type": "subhead",
+        "text": "評価基準（2 種）"
+      },
+      {
+        "id": "uv2-adr0012-b11",
+        "type": "text",
+        "text": "Pixel（変形後のフラグメント位置で評価し、粗いポリゴンでも滑らかな球面・平面断面を得る）、および Center / Object（Particle の Center ストリームまたは動的・静的バッチング無効の MeshRenderer オブジェクト原点で評価し、1 粒・1 個体単位で内側から外側へ順番に反応させる。個別原点を持たない Canvas は対象外とし、ビルボード Particle で Center を選んだ場合は 0010 の自動ストリーム同期で Center.xyz を要求する）。",
+        "links": [
+          "uv2-adr0010"
+        ],
+        "runs": [
+          [
+            0,
+            5,
+            "mono"
+          ],
+          [
+            51,
+            66,
+            "mono"
+          ],
+          [
+            78,
+            84,
+            "mono"
+          ],
+          [
+            107,
+            119,
+            "mono"
+          ],
+          [
+            201,
+            207,
+            "mono"
+          ],
+          [
+            233,
+            243,
+            "mono"
+          ]
+        ]
+      },
+      {
+        "id": "uv2-adr0012-b12",
+        "type": "subhead",
+        "text": "動的駆動対応の正規化レンジ（Start → End）",
+        "runs": [
+          [
+            14,
+            25,
+            "mono"
+          ]
+        ]
+      },
+      {
+        "id": "uv2-adr0012-b13",
+        "type": "text",
+        "text": "距離を 0..1 へ変換する Start / End（または基準位置＋幅）自体も Time や CustomData 等で駆動できるようにし、中心から外へ広がる衝撃波リングや移動スキャン面を単一マテリアル内で完結させる。動的駆動時に Start > End となった場合は反転（1 → 0）としてそのまま評価し、|End - Start| < ε の同値・近接瞬間は 0 除算と NaN を防ぐため step(Start, distance) の段差（0 または 1）へ安全にフォールバックする。",
+        "runs": [
+          [
+            4,
+            8,
+            "mono"
+          ],
+          [
+            15,
+            20,
+            "mono"
+          ],
+          [
+            23,
+            26,
+            "mono"
+          ],
+          [
+            41,
+            45,
+            "mono"
+          ],
+          [
+            48,
+            58,
+            "mono"
+          ],
+          [
+            117,
+            128,
+            "mono"
+          ],
+          [
+            139,
+            144,
+            "mono"
+          ],
+          [
+            156,
+            173,
+            "mono"
+          ],
+          [
+            190,
+            193,
+            "mono"
+          ],
+          [
+            200,
+            221,
+            "mono"
+          ],
+          [
+            226,
+            227,
+            "mono"
+          ],
+          [
+            232,
+            233,
+            "mono"
+          ]
+        ]
+      },
+      {
+        "id": "uv2-adr0012-b14",
+        "type": "bullet",
+        "text": "一方向パイプラインと評価段階の整合ルール：",
+        "runs": [
+          [
+            0,
+            20,
+            "bold"
+          ]
+        ]
+      },
+      {
+        "id": "uv2-adr0012-b15",
+        "type": "bullet",
+        "text": "頂点段階の項目（VertexAnimation・パーツ別変形 Progress 等）では一方向パイプラインを守るため、Pixel 評価の Spatial の直接選択だけでなく TimeMap の時間軸・Slice・補間等をたどった先に Pixel 依存がある場合も含めて 参照不可とし（後から TimeMap 側の入力を変更する順序でも検証・防止する）、変形前に確定する Center / Object（または変形前頂点基準）のみを許可する。",
+        "runs": [
+          [
+            8,
+            23,
+            "mono"
+          ],
+          [
+            31,
+            39,
+            "mono"
+          ],
+          [
+            59,
+            64,
+            "mono"
+          ],
+          [
+            69,
+            76,
+            "mono"
+          ],
+          [
+            88,
+            95,
+            "mono"
+          ],
+          [
+            88,
+            135,
+            "bold"
+          ],
+          [
+            118,
+            123,
+            "mono"
+          ],
+          [
+            147,
+            154,
+            "mono"
+          ],
+          [
+            186,
+            201,
+            "mono"
+          ]
+        ]
+      },
+      {
+        "id": "uv2-adr0012-b16",
+        "type": "bullet",
+        "text": "フラグメント項目および UV / _TimeMap が Pixel 評価の Spatial を参照する場合は、非 Bend 時 UVTransform や _TimeMap の頂点段階サンプリング対象（個体共通条件）から除外してフラグメント段階で評価する（BendUV 自体は UV Bend ON 時のみ実行し、Bend OFF で Pixel 依存入力を参照する場合は素の UVTransform のみをフラグメント側で実行する）。また UVRotate や Flipbook 等の基本 UV 生成が TimeMap 経由を含め Pixel 依存入力を読む場合の扱い（頂点固定で拒否するか、依存する UV 生成からフラグメントへ移すか）は Phase 1 の入力元マトリクス一覧表で確定する。",
+        "runs": [
+          [
+            17,
+            25,
+            "mono"
+          ],
+          [
+            28,
+            33,
+            "mono"
+          ],
+          [
+            38,
+            45,
+            "mono"
+          ],
+          [
+            64,
+            75,
+            "mono"
+          ],
+          [
+            78,
+            86,
+            "mono"
+          ],
+          [
+            128,
+            134,
+            "mono"
+          ],
+          [
+            168,
+            173,
+            "mono"
+          ],
+          [
+            189,
+            200,
+            "mono"
+          ],
+          [
+            221,
+            229,
+            "mono"
+          ],
+          [
+            232,
+            240,
+            "mono"
+          ],
+          [
+            253,
+            260,
+            "mono"
+          ],
+          [
+            267,
+            272,
+            "mono"
+          ]
+        ]
+      },
+      {
+        "id": "uv2-adr0012-b17",
+        "type": "heading",
+        "text": "採用しなかった案"
+      },
+      {
+        "id": "uv2-adr0012-b18",
+        "type": "bullet",
+        "text": "6 種の生距離・内積を全パラメータの入力元ドロップダウンへ直接並べる案：正規化レンジ（Start → End）や軸向きの設定場所が無くそのままでは 0..1 前提の各機能で使えないうえ、選択肢と設定項目が過密になるため採用しない。",
+        "runs": [
+          [
+            0,
+            35,
+            "bold"
+          ],
+          [
+            43,
+            54,
+            "mono"
+          ],
+          [
+            74,
+            78,
+            "mono"
+          ]
+        ]
+      },
+      {
+        "id": "uv2-adr0012-b19",
+        "type": "bullet",
+        "text": "空間情報を汎用入力元に入れず SurfaceFade と Mask の個別機能だけに分解する案：爆発の中心からの距離で Dissolve・GradationMap Offset・TimeMap・Distortion 強度を横断制御する用途を満たせないため採用しない。",
+        "runs": [
+          [
+            0,
+            47,
+            "bold"
+          ],
+          [
+            15,
+            26,
+            "mono"
+          ],
+          [
+            29,
+            33,
+            "mono"
+          ],
+          [
+            60,
+            68,
+            "mono"
+          ],
+          [
+            69,
+            81,
+            "mono"
+          ],
+          [
+            89,
+            96,
+            "mono"
+          ],
+          [
+            97,
+            107,
+            "mono"
+          ]
+        ]
+      },
+      {
+        "id": "uv2-adr0012-b20",
+        "type": "heading",
+        "text": "関連判断"
+      },
+      {
+        "id": "uv2-adr0012-b21",
+        "type": "bullet",
+        "text": "0008：FakeLight（Point）の Origin + Offset 化（Sphere モードの基準点指定と共通化）",
+        "links": [
+          "uv2-adr0008"
+        ],
+        "runs": [
+          [
+            5,
+            14,
+            "mono"
+          ],
+          [
+            23,
+            38,
+            "mono"
+          ],
+          [
+            41,
+            47,
+            "mono"
+          ]
+        ]
+      },
+      {
+        "id": "uv2-adr0012-b22",
+        "type": "bullet",
+        "text": "0010：Particle 標準 Vertex Streams 統合と計算段階のベイク時最適化の安全条件",
+        "links": [
+          "uv2-adr0010"
+        ]
+      },
+      {
+        "id": "uv2-adr0012-b23",
+        "type": "heading",
+        "text": "帰結"
+      },
+      {
+        "id": "uv2-adr0012-b24",
+        "type": "bullet",
+        "text": "DESIGN.md の「1. 設計原則」「3. シェーダー構成と処理パイプライン」へ反映した。",
+        "links": [
+          "uv2-design"
+        ]
+      },
+      {
+        "id": "uv2-adr0012-b25",
+        "type": "bullet",
+        "text": "docs/features.md の「3.1 シェーダー基盤・CustomData 供給・描画環境」「3.4 表現拡張・省メモリ最適化」へ反映した。",
+        "links": [
+          "uv2-features"
+        ]
+      },
+      {
+        "id": "uv2-adr0012-b26",
+        "type": "bullet",
+        "text": "ROADMAP.md の Phase 1・Phase 3 作業項目へ反映した。",
+        "links": [
+          "uv2-roadmap"
+        ]
+      }
+    ],
+    "nodes": [
+      {
+        "id": "uv2-adr0012-seed",
+        "x": 0,
+        "y": 86,
+        "title": "Spatial Field",
+        "text": "球の中心から外側へ、順番に消えていく設定例。",
+        "label": "INSPECTOR",
+        "color": "violet",
+        "kind": "inspector",
+        "w": 346,
+        "ui": {
+          "theme": "dark",
+          "accent": "#62dfc9",
+          "rows": [
+            {
+              "id": "uv2-adr0012-seed-row-0",
+              "type": "group",
+              "label": "距離の測り方",
+              "value": "true",
+              "block": "uv2-adr0012-b7"
+            },
+            {
+              "id": "uv2-adr0012-seed-row-1",
+              "type": "select",
+              "label": "形状",
+              "value": "Sphere",
+              "opts": [
+                "Sphere",
+                "Plane / Height",
+                "Camera"
+              ],
+              "block": "uv2-adr0012-b9"
+            },
+            {
+              "id": "uv2-adr0012-seed-row-2",
+              "type": "select",
+              "label": "評価位置",
+              "value": "Pixel",
+              "opts": [
+                "Pixel",
+                "Center / Object"
+              ],
+              "block": "uv2-adr0012-b11"
+            },
+            {
+              "id": "uv2-adr0012-seed-row-3",
+              "type": "text",
+              "label": "中心のずれ",
+              "value": "0, 0, 0",
+              "block": "uv2-adr0012-b9"
+            },
+            {
+              "id": "uv2-adr0012-seed-row-4",
+              "type": "group",
+              "label": "距離を 0〜1 に変換",
+              "value": "true",
+              "block": "uv2-adr0012-b13"
+            },
+            {
+              "id": "uv2-adr0012-seed-row-5",
+              "type": "slider",
+              "label": "Start（m）",
+              "value": "0",
+              "min": 0,
+              "max": 5,
+              "step": 0.01,
+              "block": "uv2-adr0012-b13"
+            },
+            {
+              "id": "uv2-adr0012-seed-row-6",
+              "type": "slider",
+              "label": "End（m）",
+              "value": "2",
+              "min": 0,
+              "max": 5,
+              "step": 0.01,
+              "block": "uv2-adr0012-b13"
+            },
+            {
+              "id": "uv2-adr0012-seed-row-7",
+              "type": "group",
+              "label": "Dissolve",
+              "value": "true",
+              "block": "uv2-adr0012-b3"
+            },
+            {
+              "id": "uv2-adr0012-seed-row-8",
+              "type": "select",
+              "label": "入力",
+              "value": "Spatial",
+              "opts": [
+                "Spatial",
+                "Time",
+                "Custom1.x"
+              ],
+              "block": "uv2-adr0012-b7"
+            }
+          ]
+        }
+      },
+      {
+        "id": "uv2-adr0012-board-title",
+        "x": 0,
+        "y": 0,
+        "title": "中心からの距離で、消える順番と光の広がりを揃える",
+        "text": "",
+        "label": "",
+        "color": "violet",
+        "kind": "text",
+        "w": 1190,
+        "font": 29,
+        "ink": "#27253e"
+      },
+      {
+        "id": "uv2-adr0012-board-card0",
+        "x": 398,
+        "y": 86,
+        "title": "爆発の中心を決める",
+        "text": "Sphere を選び、中心からの距離を測る。点光源と同じ中心も使える。",
+        "label": "01",
+        "color": "violet",
+        "w": 396,
+        "h": 177,
+        "block": "uv2-adr0012-b9",
+        "figure": "uv2-adr0012/0"
+      },
+      {
+        "id": "uv2-adr0012-board-card1",
+        "x": 398,
+        "y": 312,
+        "title": "距離を 0〜1 に換算",
+        "text": "開始 0 m、終了 2 m なら、中心から 1 m で進行度は 0.5。",
+        "label": "02",
+        "color": "blue",
+        "w": 396,
+        "h": 177,
+        "block": "uv2-adr0012-b13",
+        "figure": "uv2-adr0012/1"
+      },
+      {
+        "id": "uv2-adr0012-board-card2",
+        "x": 398,
+        "y": 538,
+        "title": "発光と消え方を揃える",
+        "text": "両方の入力に Spatial を選ぶ。同じ距離の点は、どちらの効果にも同じ値を渡す。",
+        "label": "03",
+        "color": "mint",
+        "w": 396,
+        "h": 177,
+        "block": "uv2-adr0012-b7",
+        "figure": "uv2-adr0012/2"
+      },
+      {
+        "id": "uv2-adr0012-board-sample",
+        "x": 845,
+        "y": 86,
+        "title": "距離 1 m で試す",
+        "text": "Start と End で進み具合がどう変わる？",
+        "label": "操作例",
+        "color": "violet",
+        "w": 340,
+        "h": 250,
+        "block": "uv2-adr0012-b13",
+        "figure": "uv2-adr0012/0"
+      },
+      {
+        "id": "uv2-adr0012-board-note0",
+        "x": 849,
+        "y": 369,
+        "title": "面の中で消し分けたい",
+        "text": "Pixel は画素ごとに測る。粒を丸ごと順番に消したいときは Center で測る。",
+        "label": "具体例",
+        "color": "note",
+        "w": 330,
+        "h": 165,
+        "block": "uv2-adr0012-b11"
+      },
+      {
+        "id": "uv2-adr0012-board-note1",
+        "x": 841,
+        "y": 596,
+        "title": "外から内へ逆転",
+        "text": "開始を 2 m、終了を 0 m に入れ替える。両端が重なるとその位置で段差になる。",
+        "label": "メモ",
+        "color": "note",
+        "w": 335,
+        "h": 165,
+        "block": "uv2-adr0012-b13"
+      }
+    ],
+    "edges": [
+      [
+        "uv2-adr0012-board-card0",
+        "uv2-adr0012-board-card1"
+      ],
+      [
+        "uv2-adr0012-board-card1",
+        "uv2-adr0012-board-card2"
+      ]
+    ],
+    "boardStarted": true,
+    "boardNotes": true,
+    "origin": {
+      "url": "https://github.com/haw2fregel/UniVFXShader/blob/d430fb8e641e98d018da772902e8209622390e72/docs/decisions/0012-spatial-field-normalized-input.md"
+    }
+  }
+}

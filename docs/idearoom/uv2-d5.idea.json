@@ -1,0 +1,351 @@
+{
+  "schema": "idearoom.page/v1",
+  "page": {
+    "id": "uv2-d5",
+    "title": "v1 から v2 への移行",
+    "tag": "DESIGN   /   05",
+    "theme": "#2865cc",
+    "band": true,
+    "serif": false,
+    "meta": {
+      "project": "UniVFXShader 2.0",
+      "type": "仕様",
+      "version": "2.0.0",
+      "parent": "uv2-design",
+      "cover": "paper",
+      "note": ""
+    },
+    "blocks": [
+      {
+        "id": "uv2-d5-b1",
+        "type": "text",
+        "text": "関連する設計判断",
+        "links": [
+          "uv2-adr0002"
+        ]
+      },
+      {
+        "id": "uv2-d5-b2",
+        "type": "heading",
+        "text": "5. 互換性と v1→v2 移行設計"
+      },
+      {
+        "id": "uv2-d5-b3",
+        "type": "subhead",
+        "text": "内部識別子の綴り修正"
+      },
+      {
+        "id": "uv2-d5-b4",
+        "type": "text",
+        "text": "v1 のシェーダープロパティ・キーワードに含まれる綴り誤り（_Frenel → _Fresnel、_FRIPBOOK → _FLIPBOOK 等）は v2.0.0 で修正し、Editor 内の単一の新旧対応表で管理する（経緯: 0002）。",
+        "links": [
+          "uv2-adr0002"
+        ],
+        "runs": [
+          [
+            30,
+            37,
+            "mono"
+          ],
+          [
+            40,
+            48,
+            "mono"
+          ],
+          [
+            49,
+            58,
+            "mono"
+          ],
+          [
+            61,
+            70,
+            "mono"
+          ]
+        ]
+      },
+      {
+        "id": "uv2-d5-b5",
+        "type": "subhead",
+        "text": "一括移行・再ベイクの保証範囲と配布サンプルの責務分離"
+      },
+      {
+        "id": "uv2-d5-b6",
+        "type": "text",
+        "text": "パッケージ同梱の配布原本 Samples~ はリリース前に開発側で v2 形式へ更新する。利用者向け一括管理ツールは、利用者プロジェクトの Assets/ 配下にある .mat（導入・編集済みサンプルコピーを含む v1 汎用・v1 専用変換済み、旧 .shadergraph の v1.1.1 既定値スナップショット表に基づく非上書き既定値補完と m_Shader / m_Parent 整理）および実 .mat を親に持つ Material Variant（親先行移行による m_Parent と子上書き境界の維持）を事前プレビュー付きで自動移行・再ベイクできるようにする（[HDR] 統一に伴う色値整合、旧 _TimeSpeed から「新マスター速度 = 1・直接 Time 項目 = 旧倍率 × 旧_TimeSpeed・TimeMap 各チャンネル速度 = 旧_TimeSpeed」への一組移行、旧物理番号 TEXCOORD1 等から論理 ID への移行時におけるプロジェクト内参照 ParticleSystemRenderer の既存 Streams 並び走査［参照先で意味が割れる・特定不能な .mat はプレビュー警告で旧配置維持または手動選択へ保留］、および旧 FakeLight Point マテリアルの原則 Origin = Object 初期化・旧 _FakeLightParam（xyz / w）と _FakeLightParam_Data 動的指定の引き継ぎ・Bounds 基準廃止による光源位置ずれ可能性のプレビュー警告と手直し案内を含む）。また旧 .unitypackage（v1.1.0 以前）で Assets/UniVFX/ 内に出力された専用 .shader を .meta ごと保護してから更新する手順を移行ガイドに定める。",
+        "runs": [
+          [
+            13,
+            21,
+            "mono"
+          ],
+          [
+            70,
+            77,
+            "mono"
+          ],
+          [
+            84,
+            88,
+            "mono"
+          ],
+          [
+            125,
+            137,
+            "mono"
+          ],
+          [
+            174,
+            182,
+            "mono"
+          ],
+          [
+            185,
+            193,
+            "mono"
+          ],
+          [
+            202,
+            206,
+            "mono"
+          ],
+          [
+            239,
+            247,
+            "mono"
+          ],
+          [
+            288,
+            293,
+            "mono"
+          ],
+          [
+            306,
+            316,
+            "mono"
+          ],
+          [
+            335,
+            339,
+            "mono"
+          ],
+          [
+            345,
+            362,
+            "mono"
+          ],
+          [
+            363,
+            370,
+            "mono"
+          ],
+          [
+            382,
+            393,
+            "mono"
+          ],
+          [
+            407,
+            416,
+            "mono"
+          ],
+          [
+            445,
+            467,
+            "mono"
+          ],
+          [
+            502,
+            506,
+            "mono"
+          ],
+          [
+            538,
+            547,
+            "mono"
+          ],
+          [
+            563,
+            578,
+            "mono"
+          ],
+          [
+            585,
+            600,
+            "mono"
+          ],
+          [
+            611,
+            631,
+            "mono"
+          ],
+          [
+            642,
+            648,
+            "mono"
+          ],
+          [
+            688,
+            701,
+            "mono"
+          ],
+          [
+            714,
+            728,
+            "mono"
+          ],
+          [
+            739,
+            746,
+            "mono"
+          ],
+          [
+            749,
+            754,
+            "mono"
+          ]
+        ]
+      },
+      {
+        "id": "uv2-d5-b7",
+        "type": "subhead",
+        "text": "自動移行の対象外"
+      },
+      {
+        "id": "uv2-d5-b8",
+        "type": "text",
+        "text": "AnimationClip からの material.* 直接アニメーション（推奨外の使い方）、外部 C# スクリプト内の文字列・ID 参照（SetFloat / PropertyToID / MaterialPropertyBlock）、および ShaderVariantCollection は移行保証の対象外とし、同じ新旧対応表から出力する移行ガイドで案内する（AnimationClip バインディングの補助変換は実装負担が小さい場合のみ検討する）。",
+        "runs": [
+          [
+            0,
+            13,
+            "mono"
+          ],
+          [
+            18,
+            28,
+            "mono"
+          ],
+          [
+            71,
+            79,
+            "mono"
+          ],
+          [
+            82,
+            94,
+            "mono"
+          ],
+          [
+            97,
+            118,
+            "mono"
+          ],
+          [
+            124,
+            147,
+            "mono"
+          ],
+          [
+            184,
+            197,
+            "mono"
+          ]
+        ]
+      }
+    ],
+    "nodes": [
+      {
+        "id": "uv2-d5-board-title",
+        "x": 0,
+        "y": 0,
+        "title": "古い生成物を退避し、親から子の順に v2 へ移す",
+        "text": "",
+        "label": "",
+        "color": "violet",
+        "kind": "text",
+        "w": 1084,
+        "font": 29,
+        "ink": "#27253e"
+      },
+      {
+        "id": "uv2-d5-board-card0",
+        "x": 0,
+        "y": 87,
+        "title": "更新前にペアで退避",
+        "text": "旧パッケージ内に焼いた .shader と .meta を一緒に退避する。",
+        "label": "01",
+        "color": "violet",
+        "w": 309,
+        "h": 268,
+        "block": "uv2-d5-b6",
+        "figure": "uv2-d5/0"
+      },
+      {
+        "id": "uv2-d5-board-card1",
+        "x": 375,
+        "y": 87,
+        "title": "旧名を対応表で置き換え",
+        "text": "_Frenel は _Fresnel に変更。一括移行とガイドで表を共有する。",
+        "label": "02",
+        "color": "blue",
+        "w": 309,
+        "h": 268,
+        "block": "uv2-d5-b4",
+        "figure": "uv2-d5/1"
+      },
+      {
+        "id": "uv2-d5-board-card2",
+        "x": 750,
+        "y": 87,
+        "title": "外部に残る旧名を探す",
+        "text": "アニメの参照先と外部コードの文字列は手で照合する。SetFloat の引数も確認。",
+        "label": "03",
+        "color": "mint",
+        "w": 309,
+        "h": 268,
+        "block": "uv2-d5-b8",
+        "figure": "uv2-d5/2"
+      },
+      {
+        "id": "uv2-d5-board-note0",
+        "x": 86,
+        "y": 431,
+        "title": "子が上書きした値は？",
+        "text": "先に親を移す。子は親への参照を保ち、自分が上書きした項目だけを移す。",
+        "label": "具体例",
+        "color": "note",
+        "w": 365,
+        "h": 165,
+        "block": "uv2-d5-b6"
+      },
+      {
+        "id": "uv2-d5-board-note1",
+        "x": 607,
+        "y": 423,
+        "title": "速さを二重に掛けない",
+        "text": "新しいマスター速度は 1。時間を直接使う各項目では、元の倍率に旧マスター速度を掛ける。",
+        "label": "メモ",
+        "color": "note",
+        "w": 366,
+        "h": 165,
+        "block": "uv2-d5-b6"
+      }
+    ],
+    "edges": [
+      [
+        "uv2-d5-board-card0",
+        "uv2-d5-board-card1"
+      ],
+      [
+        "uv2-d5-board-card1",
+        "uv2-d5-board-card2"
+      ]
+    ],
+    "boardStarted": true,
+    "boardNotes": true,
+    "origin": {
+      "url": "https://github.com/haw2fregel/UniVFXShader/blob/d430fb8e641e98d018da772902e8209622390e72/DESIGN.md#L96"
+    }
+  }
+}

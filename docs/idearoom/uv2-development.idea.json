@@ -1,0 +1,403 @@
+{
+  "schema": "idearoom.page/v1",
+  "page": {
+    "id": "uv2-development",
+    "title": "開発環境とビルド",
+    "tag": "DEVELOPMENT   /   V2.0.0",
+    "theme": "#0c8071",
+    "band": true,
+    "serif": false,
+    "meta": {
+      "project": "UniVFXShader 2.0",
+      "type": "資料",
+      "version": "2.0.0",
+      "parent": "uv2-start",
+      "cover": "paper",
+      "note": "対応環境と配布の手順。"
+    },
+    "blocks": [
+      {
+        "id": "uv2-development-b1",
+        "type": "text",
+        "text": "UniVFXShader 本体の開発・動作確認・配布ビルドに関する手順をまとめるドキュメントです。"
+      },
+      {
+        "id": "uv2-development-b2",
+        "type": "heading",
+        "text": "開発・検証対象環境"
+      },
+      {
+        "id": "uv2-development-b3",
+        "type": "text",
+        "text": "パッケージ本体は Assets/UniVFX/（マニフェスト: Assets/UniVFX/package.json、最低対応 \"unity\": \"2022.3\", \"unityRelease\": \"22f1\"）に配置し、単一パッケージで以下の環境を対象とします（経緯: 0004・0010）。",
+        "links": [
+          "uv2-adr0004",
+          "uv2-adr0010"
+        ],
+        "runs": [
+          [
+            9,
+            23,
+            "mono"
+          ],
+          [
+            32,
+            58,
+            "mono"
+          ],
+          [
+            64,
+            105,
+            "mono"
+          ]
+        ]
+      },
+      {
+        "id": "uv2-development-b4",
+        "type": "table",
+        "text": "",
+        "rows": [
+          [
+            "区分",
+            "対象バージョン",
+            "確認対象パイプライン・条件"
+          ],
+          [
+            "VRChat 現行正式版",
+            "Unity 2022.3.22f1（最低対応ライン）",
+            "Built-in RP / Single-Pass Instanced Stereo（PC アバターおよび PC／Quest ワールドを描画対象。Quest アバターは SDK Mobile シェーダー制限のため対象外・SDK 制限確認のみ）"
+          ],
+          [
+            "VRChat Unity 6 SDK 版",
+            "Unity 6000.0.67f1",
+            "Built-in RP / Single-Pass Instanced Stereo（SDK 3.11 系、PC／Quest 区分は同上）"
+          ],
+          [
+            "一般開発（LTS・現行版）",
+            "Unity 2022.3.22f1 以降 / 6000.3 LTS / 6000.6",
+            "URP / Built-in RP / uGUI Canvas"
+          ],
+          [
+            "将来ランタイム先行検証",
+            "Unity 6000.7 以降（対応モジュール提供版）",
+            "デスクトップ向け Experimental CoreCLR Desktop Player ビルドでのランタイムスクリプト動作確認"
+          ]
+        ]
+      },
+      {
+        "id": "uv2-development-b5",
+        "type": "heading",
+        "text": "パッケージ境界とディレクトリ規約"
+      },
+      {
+        "id": "uv2-development-b6",
+        "type": "bullet",
+        "text": "配布ルート：Assets/UniVFX/ は GitHub UPM（?path=/Assets/UniVFX）等でそのまま利用者に配布されます。開発中の一時アセット、ベイク生成シェーダー、テストコードを Assets/UniVFX/ 内に置かないでください。",
+        "runs": [
+          [
+            0,
+            5,
+            "bold"
+          ],
+          [
+            6,
+            20,
+            "mono"
+          ],
+          [
+            34,
+            54,
+            "mono"
+          ],
+          [
+            102,
+            116,
+            "mono"
+          ]
+        ]
+      },
+      {
+        "id": "uv2-development-b7",
+        "type": "subhead",
+        "text": "専用シェーダー出力先"
+      },
+      {
+        "id": "uv2-development-b8",
+        "type": "text",
+        "text": "既定の出力先はパッケージ外の Assets/UniVFXGenerated/ です（経緯: 0003）。開発リポジトリで動作確認用に生成した Assets/UniVFXGenerated/ はコミット対象に含めません。",
+        "links": [
+          "uv2-adr0003"
+        ],
+        "runs": [
+          [
+            15,
+            38,
+            "mono"
+          ],
+          [
+            71,
+            94,
+            "mono"
+          ]
+        ]
+      },
+      {
+        "id": "uv2-development-b9",
+        "type": "heading",
+        "text": "動作確認・一致検査・自動テスト"
+      },
+      {
+        "id": "uv2-development-b10",
+        "type": "bullet",
+        "text": "変換前後 HDR ピクセル一致検査ツール（整備予定）：汎用シェーダーと専用ベイクシェーダーを、時刻や外部入力を固定した同一条件でトーンマップ前の線形浮動小数（HDR float RGBA）バッファへオフスクリーン描画し、許容誤差内の一致かつ NaN / Inf（非有限値）が発生しないことを自動検査するツールを用意します。",
+        "runs": [
+          [
+            0,
+            26,
+            "bold"
+          ],
+          [
+            121,
+            124,
+            "mono"
+          ],
+          [
+            127,
+            130,
+            "mono"
+          ]
+        ]
+      },
+      {
+        "id": "uv2-development-b11",
+        "type": "bullet",
+        "text": "Editor / Runtime 自動テスト（整備予定）：開発リポジトリ専用のテストを配布パッケージ外の Assets/Tests/ に配置し、専用シェーダー変換・復帰・ピクセル一致検査、v1→v2 マテリアル移行、複数選択編集、Vertex Streams 診断などを検証します。",
+        "runs": [
+          [
+            0,
+            28,
+            "bold"
+          ],
+          [
+            53,
+            66,
+            "mono"
+          ]
+        ]
+      },
+      {
+        "id": "uv2-development-b12",
+        "type": "subhead",
+        "text": "ゴーグル無しでの SPS-I・描画確認"
+      },
+      {
+        "id": "uv2-development-b13",
+        "type": "text",
+        "text": "物理 VR ヘッドセットを用いない検証環境（Unity Editor の XR Mock HMD SinglePassInstanced モード／Game View Both Eyes、Frame Debugger、VRChat デスクトップモードおよび SDK ビルド検査）を基本の検証手段とし、両目ステレオ補正・コンパイル警告有無・SRP Batcher / GPU Instancing 状態・ベイク後 GPU 負荷を確認します。",
+        "runs": [
+          [
+            49,
+            68,
+            "mono"
+          ],
+          [
+            83,
+            92,
+            "mono"
+          ]
+        ]
+      },
+      {
+        "id": "uv2-development-b14",
+        "type": "heading",
+        "text": "配布ビルド（整備予定）"
+      },
+      {
+        "id": "uv2-development-b15",
+        "type": "text",
+        "text": "v2.0.0 では以下の 4 系統に向けたパッケージング手順を整備します。"
+      },
+      {
+        "id": "uv2-development-b16",
+        "type": "subhead",
+        "text": "GitHub"
+      },
+      {
+        "id": "uv2-development-b17",
+        "type": "text",
+        "text": "Git URL からの UPM 導入（?path=/Assets/UniVFX）および Releases での .unitypackage 配布（v1 系の .unitypackage で Assets/UniVFX/ 内に出力された旧ベイク資産を .meta ごと保護してから旧配布ファイルを整理・更新する移行手順を併せて整備）",
+        "runs": [
+          [
+            19,
+            39,
+            "mono"
+          ],
+          [
+            56,
+            69,
+            "mono"
+          ],
+          [
+            79,
+            92,
+            "mono"
+          ],
+          [
+            95,
+            109,
+            "mono"
+          ],
+          [
+            125,
+            130,
+            "mono"
+          ]
+        ]
+      },
+      {
+        "id": "uv2-development-b18",
+        "type": "bullet",
+        "text": "VRChat Creator Companion（VCC / VPM）：VPM パッケージおよびリポジトリインデックス生成",
+        "runs": [
+          [
+            0,
+            35,
+            "bold"
+          ]
+        ]
+      },
+      {
+        "id": "uv2-development-b19",
+        "type": "bullet",
+        "text": "BOOTH：配布用 .unitypackage（サンプル・導入案内同梱）",
+        "runs": [
+          [
+            0,
+            5,
+            "bold"
+          ],
+          [
+            10,
+            23,
+            "mono"
+          ]
+        ]
+      },
+      {
+        "id": "uv2-development-b20",
+        "type": "bullet",
+        "text": "Unity Asset Store：Asset Store 提出基準に準拠したパッケージ構成",
+        "runs": [
+          [
+            0,
+            17,
+            "bold"
+          ]
+        ]
+      },
+      {
+        "id": "uv2-development-b21",
+        "type": "line",
+        "text": ""
+      },
+      {
+        "id": "uv2-development-b22",
+        "type": "text",
+        "text": "リポジトリ管理用の AI Automation（Hook・Lint・設定テスト）については .agents/tools/automation/README.md を参照してください。"
+      }
+    ],
+    "nodes": [
+      {
+        "id": "uv2-development-board-title",
+        "x": 0,
+        "y": 0,
+        "title": "導入・両眼描画・ベイクを確かめてから配布する",
+        "text": "",
+        "label": "",
+        "color": "violet",
+        "kind": "text",
+        "w": 1084,
+        "font": 29,
+        "ink": "#27253e"
+      },
+      {
+        "id": "uv2-development-board-card0",
+        "x": 0,
+        "y": 87,
+        "title": "最低対応版で開く",
+        "text": "Unity 2022.3.22f1 が下限。末尾の 22f1 まで指定する。",
+        "label": "01",
+        "color": "violet",
+        "w": 309,
+        "h": 268,
+        "block": "uv2-development-b3",
+        "figure": "uv2-development/0"
+      },
+      {
+        "id": "uv2-development-board-card1",
+        "x": 375,
+        "y": 87,
+        "title": "左右の目を見比べる",
+        "text": "XR Mock HMD の Both Eyes 表示で、奥行きのずれを調べる。",
+        "label": "02",
+        "color": "blue",
+        "w": 309,
+        "h": 268,
+        "block": "uv2-development-b13",
+        "figure": "uv2-development/1"
+      },
+      {
+        "id": "uv2-development-board-card2",
+        "x": 750,
+        "y": 87,
+        "title": "四つの配布先にまとめる",
+        "text": "GitHub、VCC、BOOTH、Unity Asset Store 向けに整える。",
+        "label": "03",
+        "color": "mint",
+        "w": 309,
+        "h": 268,
+        "block": "uv2-development-b15",
+        "figure": "uv2-development/2"
+      },
+      {
+        "id": "uv2-development-board-note0",
+        "x": 86,
+        "y": 431,
+        "title": "同じ場面で比較する",
+        "text": "時刻と外部入力を固定する。トーンマップ前の HDR 画像でベイクによる差を調べる。",
+        "label": "具体例",
+        "color": "note",
+        "w": 365,
+        "h": 165,
+        "block": "uv2-development-b10"
+      },
+      {
+        "id": "uv2-development-board-note1",
+        "x": 607,
+        "y": 423,
+        "title": "ここは丸ごと配布される",
+        "text": "Assets/UniVFX/ にテストや生成物を置くと、UPM で利用者に届いてしまう。",
+        "label": "メモ",
+        "color": "note",
+        "w": 366,
+        "h": 165,
+        "block": "uv2-development-b6"
+      }
+    ],
+    "edges": [
+      [
+        "uv2-development-board-card0",
+        "uv2-development-board-card1"
+      ],
+      [
+        "uv2-development-board-card1",
+        "uv2-development-board-card2"
+      ]
+    ],
+    "boardStarted": true,
+    "boardNotes": true,
+    "origin": {
+      "url": "https://github.com/haw2fregel/UniVFXShader/blob/d430fb8e641e98d018da772902e8209622390e72/docs/development.md"
+    }
+  }
+}

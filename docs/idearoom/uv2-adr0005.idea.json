@@ -1,0 +1,381 @@
+{
+  "schema": "idearoom.page/v1",
+  "page": {
+    "id": "uv2-adr0005",
+    "title": "0005　ベイクと動的制御",
+    "tag": "ADR   /   ACCEPTED   ·   12-09",
+    "theme": "#b76317",
+    "band": true,
+    "serif": false,
+    "meta": {
+      "project": "UniVFXShader 2.0",
+      "type": "資料",
+      "version": "2.0.0",
+      "parent": "uv2-decisions",
+      "cover": "paper",
+      "note": "本番利用は専用シェーダーへのベイクを標準前提とし Animation 等からの動的制御は CustomData コンポーネント経由を基本とする"
+    },
+    "blocks": [
+      {
+        "id": "uv2-adr0005-b1",
+        "type": "quote",
+        "text": "本番利用は専用シェーダーへのベイクを標準前提とし Animation 等からの動的制御は CustomData コンポーネント経由を基本とする"
+      },
+      {
+        "id": "uv2-adr0005-b2",
+        "type": "heading",
+        "text": "背景"
+      },
+      {
+        "id": "uv2-adr0005-b3",
+        "type": "text",
+        "text": "従来の多機能（Uber）シェーダーでは、汎用シェーダーのまま本番ビルドへ載せる利用を想定すると、未使用機能を含めた汎用シェーダー側の実行負荷を理由に新しい表現機能（チャンネル別変位や複数サンプルを要する表現など）の採用を見送らざるを得なかった。"
+      },
+      {
+        "id": "uv2-adr0005-b4",
+        "type": "text",
+        "text": "また、Particle System 以外のオブジェクト（MeshRenderer や TrailRenderer など）でエフェクトを制作する際、Animator / AnimationClip / Timeline から material._Xxx の個別シェーダープロパティを直接アニメーションさせると、以下の課題が生じる。",
+        "runs": [
+          [
+            29,
+            41,
+            "mono"
+          ],
+          [
+            44,
+            57,
+            "mono"
+          ],
+          [
+            85,
+            98,
+            "mono"
+          ],
+          [
+            113,
+            126,
+            "mono"
+          ]
+        ]
+      },
+      {
+        "id": "uv2-adr0005-b5",
+        "type": "bullet",
+        "text": "動かしたい機能プロパティごとに専用シェーダーベイク時の定数固定から除外する必要があり、ベイク最適化とアニメーション再利用の両立が煩雑になる。"
+      },
+      {
+        "id": "uv2-adr0005-b6",
+        "type": "bullet",
+        "text": "Unity の Animation による material.* 駆動は内部で MaterialPropertyBlock（MPB）を使用するため、MeshRenderer が URP の SRP Batcher から外れる。",
+        "runs": [
+          [
+            22,
+            32,
+            "mono"
+          ],
+          [
+            40,
+            61,
+            "mono"
+          ],
+          [
+            74,
+            86,
+            "mono"
+          ]
+        ]
+      },
+      {
+        "id": "uv2-adr0005-b7",
+        "type": "bullet",
+        "text": "v1.1.1 のランタイムには uGUI Canvas 用の UniVFXSetupCanvasUV しか収録されておらず、MeshRenderer 等に対して Animation から CustomData を渡す標準コンポーネントがパッケージ内に無かった（なお additionalVertexStreams は MeshRenderer 専用の API であり、TrailRenderer や LineRenderer には頂点ストリームを外から追加する口が無い）。",
+        "runs": [
+          [
+            31,
+            50,
+            "mono"
+          ],
+          [
+            62,
+            74,
+            "mono"
+          ],
+          [
+            133,
+            156,
+            "mono"
+          ],
+          [
+            159,
+            171,
+            "mono"
+          ],
+          [
+            184,
+            197,
+            "mono"
+          ],
+          [
+            200,
+            212,
+            "mono"
+          ]
+        ]
+      },
+      {
+        "id": "uv2-adr0005-b8",
+        "type": "heading",
+        "text": "決定"
+      },
+      {
+        "id": "uv2-adr0005-b9",
+        "type": "bullet",
+        "text": "ベイク前提の設計（Bake-First）：汎用シェーダーは制作・調整用と位置づけ、本番での継続利用は専用シェーダーへベイクする運用を標準前提とする。機能の採否は汎用シェーダーの負荷ではなく 専用シェーダーへベイクした後の実行負荷 を基準に判断し、汎用シェーダーの負荷を理由に機能を削らない。",
+        "runs": [
+          [
+            0,
+            20,
+            "bold"
+          ],
+          [
+            95,
+            114,
+            "bold"
+          ]
+        ]
+      },
+      {
+        "id": "uv2-adr0005-b10",
+        "type": "bullet",
+        "text": "汎用シェーダー側の制約と未ベイク検出：汎用シェーダーに求める技術制約は、エディタでの制作中に動作すること、コンパイル時間、および 1 シェーダーあたりのテクスチャ・サンプラー数などの API 上限に収まることとする。ベイクが通常の仕上げ工程となるため、ベイクしていないマテリアルに気づける表示・検出と一括ベイク管理ツールを重視する。",
+        "runs": [
+          [
+            0,
+            18,
+            "bold"
+          ]
+        ]
+      },
+      {
+        "id": "uv2-adr0005-b11",
+        "type": "subhead",
+        "text": "環境別の動的制御経路と Animation 駆動向け CustomData コンポーネントの追加"
+      },
+      {
+        "id": "uv2-adr0005-b12",
+        "type": "text",
+        "text": "一般の Unity 開発環境で Animation 等から値を動かす場合は、マテリアルプロパティの直接アニメーションではなくコンポーネントのフィールドをアニメーションさせて CustomData としてシェーダーへ渡す運用を基本とし、Particle System・uGUI Canvas（UniVFXSetupCanvasUV）に加えて MeshRenderer 用 CustomData コンポーネントを v2.0.0 で Assets/UniVFX/Runtime/Script/ に追加する。一方、独自ランタイムスクリプトの使用が制限される VRChat 環境では実行可能な経路を分け、PC アバターでは Particle Custom Vertex Streams またはベイク保護指定したプロパティの Animator 駆動、ワールドでは Particle / Animator / Udon（MaterialPropertyBlock 等）を案内する。",
+        "runs": [
+          [
+            145,
+            164,
+            "mono"
+          ],
+          [
+            170,
+            182,
+            "mono"
+          ],
+          [
+            214,
+            243,
+            "mono"
+          ],
+          [
+            403,
+            424,
+            "mono"
+          ]
+        ]
+      },
+      {
+        "id": "uv2-adr0005-b13",
+        "type": "subhead",
+        "text": "Renderer 種別ごとの受け渡し経路の整理"
+      },
+      {
+        "id": "uv2-adr0005-b14",
+        "type": "text",
+        "text": "頂点ストリームを追加できない TrailRenderer 等（元々 SRP Batcher 対象外の Dynamic Geometry）に向けて、シェーダー側に CustomData 受信用のマテリアルプロパティ（MPB 投げ込み口）を設けて同じ Custom1 / Custom2 相当として扱う方式は、Phase 1 の頂点入力・CustomData 共通設計で採否と仕様を確定する。",
+        "runs": [
+          [
+            15,
+            28,
+            "mono"
+          ],
+          [
+            124,
+            131,
+            "mono"
+          ],
+          [
+            134,
+            141,
+            "mono"
+          ]
+        ]
+      },
+      {
+        "id": "uv2-adr0005-b15",
+        "type": "heading",
+        "text": "採用しなかった案"
+      },
+      {
+        "id": "uv2-adr0005-b16",
+        "type": "bullet",
+        "text": "汎用シェーダーのまま本番利用するケースを基準にして表現機能の上限を決める案：使っていない機能や定数化できる分岐のコストを理由に表現の幅を狭めることになり、専用シェーダーベイクという UniVFX 最大の強みを生かせないため採用しない。",
+        "runs": [
+          [
+            0,
+            37,
+            "bold"
+          ]
+        ]
+      },
+      {
+        "id": "uv2-adr0005-b17",
+        "type": "bullet",
+        "text": "非 Particle オブジェクトのアニメーション制御を material.* の個別プロパティ直接駆動だけで賄う案：ベイク時の定数除外指定が毎回必要になるうえ、MeshRenderer で SRP Batcher が切れる要因になるため推奨方式とはしない（既存互換および特殊用途向けのベイク除外保護のみ別途用意する）。",
+        "runs": [
+          [
+            0,
+            58,
+            "bold"
+          ],
+          [
+            29,
+            39,
+            "mono"
+          ],
+          [
+            81,
+            93,
+            "mono"
+          ]
+        ]
+      },
+      {
+        "id": "uv2-adr0005-b18",
+        "type": "heading",
+        "text": "帰結"
+      },
+      {
+        "id": "uv2-adr0005-b19",
+        "type": "bullet",
+        "text": "DESIGN.md の「設計原則」「シェーダー構成と処理パイプライン」「専用シェーダー変換（ベイク）設計」「モジュール構成と責務境界」へ反映した。",
+        "links": [
+          "uv2-design"
+        ]
+      },
+      {
+        "id": "uv2-adr0005-b20",
+        "type": "bullet",
+        "text": "docs/features.md の「シェーダー基盤・CustomData 供給・描画環境」「専用シェーダー変換・一括管理・公開 API」へ反映した。",
+        "links": [
+          "uv2-features"
+        ]
+      },
+      {
+        "id": "uv2-adr0005-b21",
+        "type": "bullet",
+        "text": "ROADMAP.md の Phase 1・Phase 2 作業項目へ反映した。",
+        "links": [
+          "uv2-roadmap"
+        ]
+      }
+    ],
+    "nodes": [
+      {
+        "id": "uv2-adr0005-board-title",
+        "x": 0,
+        "y": 0,
+        "title": "本番用に焼いても、発光の強さは動かしたい",
+        "text": "",
+        "label": "",
+        "color": "violet",
+        "kind": "text",
+        "w": 1084,
+        "font": 29,
+        "ink": "#27253e"
+      },
+      {
+        "id": "uv2-adr0005-board-card0",
+        "x": 0,
+        "y": 188,
+        "title": "使う処理だけ残す",
+        "text": "汎用版で見た目を決め、変わらない設定を固定する。本番の負荷は専用版で測る。",
+        "label": "A",
+        "color": "violet",
+        "w": 299,
+        "h": 243,
+        "block": "uv2-adr0005-b9",
+        "figure": "uv2-adr0005/0"
+      },
+      {
+        "id": "uv2-adr0005-board-card1",
+        "x": 378,
+        "y": 75,
+        "title": "粒の発光を変える",
+        "text": "アニメでコンポーネントの値を動かし、CustomData で粒に渡す。",
+        "label": "B",
+        "color": "blue",
+        "w": 299,
+        "h": 243,
+        "block": "uv2-adr0005-b12",
+        "figure": "uv2-adr0005/1"
+      },
+      {
+        "id": "uv2-adr0005-board-card2",
+        "x": 378,
+        "y": 345,
+        "title": "軌跡の発光を変える",
+        "text": "頂点に入力を足せない Trail では、MPB から予約枠に強さを書き込む。",
+        "label": "C",
+        "color": "mint",
+        "w": 299,
+        "h": 243,
+        "block": "uv2-adr0005-b14",
+        "figure": "uv2-adr0005/2"
+      },
+      {
+        "id": "uv2-adr0005-board-note0",
+        "x": 743,
+        "y": 116,
+        "title": "直接動かすなら",
+        "text": "既存のアニメが直接書き換えるプロパティは保護する。固定すると再生中に変えられない。",
+        "label": "具体例",
+        "color": "note",
+        "w": 318,
+        "h": 165,
+        "block": "uv2-adr0005-b17"
+      },
+      {
+        "id": "uv2-adr0005-board-note1",
+        "x": 759,
+        "y": 367,
+        "title": "PC アバターの場合",
+        "text": "VRChat では粒の標準ストリームを使うか、保護した値を Animator で動かす。",
+        "label": "メモ",
+        "color": "note",
+        "w": 318,
+        "h": 165,
+        "block": "uv2-adr0005-b12"
+      }
+    ],
+    "edges": [
+      [
+        "uv2-adr0005-board-card0",
+        "uv2-adr0005-board-card1"
+      ],
+      [
+        "uv2-adr0005-board-card0",
+        "uv2-adr0005-board-card2"
+      ]
+    ],
+    "boardStarted": true,
+    "boardNotes": true,
+    "origin": {
+      "url": "https://github.com/haw2fregel/UniVFXShader/blob/d430fb8e641e98d018da772902e8209622390e72/docs/decisions/0005-bake-first-and-customdata-workflow.md"
+    }
+  }
+}

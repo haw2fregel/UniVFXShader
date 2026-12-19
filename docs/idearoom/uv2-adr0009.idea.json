@@ -1,0 +1,516 @@
+{
+  "schema": "idearoom.page/v1",
+  "page": {
+    "id": "uv2-adr0009",
+    "title": "0009　SingleParticle の3方式",
+    "tag": "ADR   /   ACCEPTED   ·   12-10",
+    "theme": "#b76317",
+    "band": true,
+    "serif": false,
+    "meta": {
+      "project": "UniVFXShader 2.0",
+      "type": "資料",
+      "version": "2.0.0",
+      "parent": "uv2-decisions",
+      "cover": "paper",
+      "note": "SingleParticle の反映方式を Transform / Mesh / GPU Simulate の 3 種に分離する"
+    },
+    "blocks": [
+      {
+        "id": "uv2-adr0009-b1",
+        "type": "quote",
+        "text": "SingleParticle の反映方式を Transform / Mesh / GPU Simulate の 3 種に分離する"
+      },
+      {
+        "id": "uv2-adr0009-b2",
+        "type": "heading",
+        "text": "背景"
+      },
+      {
+        "id": "uv2-adr0009-b3",
+        "type": "text",
+        "text": "0007 で「1 粒だけの ParticleSystem」を代替する単体メッシュ駆動コンポーネント（SingleParticle）の採用を決めたが、サイズ・回転・位置オフセット・Billboard / Stretched Billboard の反映手段には以下のトレードオフがある。",
+        "links": [
+          "uv2-adr0007"
+        ],
+        "runs": [
+          [
+            14,
+            28,
+            "mono"
+          ],
+          [
+            50,
+            64,
+            "mono"
+          ]
+        ]
+      },
+      {
+        "id": "uv2-adr0009-b4",
+        "type": "bullet",
+        "text": "描画対象の Transform を直接更新する方式は最軽量で SRP Batcher も保てる一方、外部の移動スクリプトやプレハブ配置スケールと Transform が競合し、Editor スクラブでシーン差分を残しやすい。",
+        "runs": [
+          [
+            6,
+            15,
+            "mono"
+          ],
+          [
+            73,
+            82,
+            "mono"
+          ]
+        ]
+      },
+      {
+        "id": "uv2-adr0009-b5",
+        "type": "bullet",
+        "text": "Transform を空けたまま CPU で頂点編集する方式は 4 頂点 Quad 等の低頂点メッシュなら軽量かつ SRP Batcher 互換を維持できるが、高頂点メッシュでは毎フレームの頂点コピーとバッファ転送が重くなり、VR 両目ステレオ（SPS-I）や複数カメラごとの厳密な Billboard 向きも CPU だけでは表現しきれない。また Mesh.isReadable が無効なインポートメッシュでは Player ビルドで元頂点を読めない制約がある。",
+        "runs": [
+          [
+            0,
+            9,
+            "mono"
+          ],
+          [
+            175,
+            190,
+            "mono"
+          ]
+        ]
+      },
+      {
+        "id": "uv2-adr0009-b6",
+        "type": "bullet",
+        "text": "GPU 頂点変形（シェーダー側 Billboard / Stretched Billboard 連動）は高頂点メッシュや VR 両目ステレオ・複数カメラでも軽量に破綻なく描ける一方、MPB 経由で駆動する場合は URP の SRP Batcher から外れ、変形後の画面端カリング防止（Renderer.localBounds 等）も別途必要になる。",
+        "runs": [
+          [
+            143,
+            163,
+            "mono"
+          ]
+        ]
+      },
+      {
+        "id": "uv2-adr0009-b7",
+        "type": "heading",
+        "text": "決定"
+      },
+      {
+        "id": "uv2-adr0009-b8",
+        "type": "bullet",
+        "text": "共通コアと 3 反映方式の分離：SingleParticle の寿命管理・乱数・カーブ評価・親 ParticleSystem との時刻同期は共通化し、反映方式のみを以下の 3 種に分離する。利用制約を満たす中で負荷の小さい方式を選択する方針とする。",
+        "runs": [
+          [
+            0,
+            15,
+            "bold"
+          ],
+          [
+            16,
+            30,
+            "mono"
+          ],
+          [
+            48,
+            62,
+            "mono"
+          ]
+        ]
+      },
+      {
+        "id": "uv2-adr0009-b9",
+        "type": "text",
+        "text": "1. Transform Simulate：描画対象の Transform を操作できる場合の第一候補（描画専用の子 Transform 指定も検討）。頂点編集やシェーダー側の追加変形を必要としない。",
+        "runs": [
+          [
+            3,
+            21,
+            "bold"
+          ],
+          [
+            3,
+            21,
+            "mono"
+          ],
+          [
+            28,
+            37,
+            "mono"
+          ],
+          [
+            59,
+            68,
+            "mono"
+          ]
+        ]
+      },
+      {
+        "id": "uv2-adr0009-b10",
+        "type": "text",
+        "text": "2. Mesh Simulate：Transform を維持したい低頂点数メッシュ向け。CPU で頂点を編集し、SRP Batcher 互換を維持する。",
+        "runs": [
+          [
+            3,
+            16,
+            "bold"
+          ],
+          [
+            3,
+            16,
+            "mono"
+          ],
+          [
+            17,
+            26,
+            "mono"
+          ]
+        ]
+      },
+      {
+        "id": "uv2-adr0009-b11",
+        "type": "text",
+        "text": "3. GPU Simulate：Transform を維持したい高頂点数メッシュ、および VR 両目ステレオ（SPS-I）・複数カメラごとの Billboard が必要な場合向け。シェーダー側の 3D 限定 Vertex Billboard / Stretched Billboard と連動する（MPB 経由で駆動する場合は SRP Batcher 対象外となる）。",
+        "runs": [
+          [
+            3,
+            15,
+            "bold"
+          ],
+          [
+            3,
+            15,
+            "mono"
+          ],
+          [
+            16,
+            25,
+            "mono"
+          ]
+        ]
+      },
+      {
+        "id": "uv2-adr0009-b12",
+        "type": "subhead",
+        "text": "Phase 1 で確定する詳細境界"
+      },
+      {
+        "id": "uv2-adr0009-b13",
+        "type": "text",
+        "text": "各方式における CustomData の受け渡し経路と SRP Batcher 維持条件（形状更新と CustomData 経路の組み合わせ）、Mesh Simulate で Mesh.isReadable を満たさない場合の案内および別方式への切替条件・共有メッシュ非破壊のインスタンス分離と復帰、親の停止種別（StopEmitting / StopEmittingAndClear）・一時停止・同じ再生中の乱数再利用と新規再生再抽選の境界、および GPU Simulate／Billboard の描画判定用 Renderer.localBounds 保証方針は Phase 1 で確定する。",
+        "runs": [
+          [
+            72,
+            85,
+            "mono"
+          ],
+          [
+            88,
+            103,
+            "mono"
+          ],
+          [
+            157,
+            169,
+            "mono"
+          ],
+          [
+            172,
+            192,
+            "mono"
+          ],
+          [
+            226,
+            238,
+            "mono"
+          ],
+          [
+            256,
+            276,
+            "mono"
+          ]
+        ]
+      },
+      {
+        "id": "uv2-adr0009-b14",
+        "type": "heading",
+        "text": "採用しなかった案"
+      },
+      {
+        "id": "uv2-adr0009-b15",
+        "type": "bullet",
+        "text": "GPU 頂点変形のみに一本化する案：4 頂点 Quad 等の低頂点メッシュでも常に MPB やシェーダー側変形コストを負うことになり、軽量な Transform / CPU 頂点編集の利点を失うため採用しない。",
+        "runs": [
+          [
+            0,
+            17,
+            "bold"
+          ],
+          [
+            71,
+            80,
+            "mono"
+          ]
+        ]
+      },
+      {
+        "id": "uv2-adr0009-b16",
+        "type": "bullet",
+        "text": "additionalVertexStreams への毎フレーム注入のみに一本化する案：高頂点メッシュで毎フレーム全頂点コピー・転送が発生し、VR 両目ステレオでのカメラ別 Billboard も満たせないため採用しない。",
+        "runs": [
+          [
+            0,
+            23,
+            "mono"
+          ],
+          [
+            0,
+            42,
+            "bold"
+          ]
+        ]
+      },
+      {
+        "id": "uv2-adr0009-b17",
+        "type": "heading",
+        "text": "関連判断"
+      },
+      {
+        "id": "uv2-adr0009-b18",
+        "type": "bullet",
+        "text": "0007：外部入力コンポーネント群（SingleParticle を含む 4 コンポーネントの採用と MPB 予約枠）",
+        "links": [
+          "uv2-adr0007"
+        ],
+        "runs": [
+          [
+            18,
+            32,
+            "mono"
+          ]
+        ]
+      },
+      {
+        "id": "uv2-adr0009-b19",
+        "type": "heading",
+        "text": "帰結"
+      },
+      {
+        "id": "uv2-adr0009-b20",
+        "type": "bullet",
+        "text": "DESIGN.md の「3. シェーダー構成と処理パイプライン」へ反映した。",
+        "links": [
+          "uv2-design"
+        ]
+      },
+      {
+        "id": "uv2-adr0009-b21",
+        "type": "bullet",
+        "text": "docs/features.md の「3.1 シェーダー基盤・CustomData 供給・描画環境」へ反映した。",
+        "links": [
+          "uv2-features"
+        ]
+      },
+      {
+        "id": "uv2-adr0009-b22",
+        "type": "bullet",
+        "text": "ROADMAP.md の Phase 0・Phase 1 作業項目へ反映した。",
+        "links": [
+          "uv2-roadmap"
+        ]
+      }
+    ],
+    "nodes": [
+      {
+        "id": "uv2-adr0009-seed",
+        "x": 0,
+        "y": 86,
+        "title": "SingleParticle",
+        "text": "単体メッシュの動きを親の再生時刻に合わせる。",
+        "label": "INSPECTOR",
+        "color": "violet",
+        "kind": "inspector",
+        "w": 346,
+        "ui": {
+          "theme": "dark",
+          "accent": "#8ab4ff",
+          "rows": [
+            {
+              "id": "uv2-adr0009-seed-row-0",
+              "type": "group",
+              "label": "再生",
+              "value": "true",
+              "block": "uv2-adr0009-b8"
+            },
+            {
+              "id": "uv2-adr0009-seed-row-1",
+              "type": "toggle",
+              "label": "親と同期",
+              "value": "true",
+              "block": "uv2-adr0009-b8"
+            },
+            {
+              "id": "uv2-adr0009-seed-row-2",
+              "type": "number",
+              "label": "寿命（秒）",
+              "value": "1.5",
+              "min": 0.1,
+              "max": 60,
+              "step": 0.1,
+              "block": "uv2-adr0009-b8"
+            },
+            {
+              "id": "uv2-adr0009-seed-row-3",
+              "type": "slider",
+              "label": "サイズ",
+              "value": "1",
+              "min": 0,
+              "max": 3,
+              "step": 0.01,
+              "block": "uv2-adr0009-b3"
+            },
+            {
+              "id": "uv2-adr0009-seed-row-4",
+              "type": "slider",
+              "label": "回転（度）",
+              "value": "45",
+              "min": -180,
+              "max": 180,
+              "step": 0.01,
+              "block": "uv2-adr0009-b3"
+            },
+            {
+              "id": "uv2-adr0009-seed-row-5",
+              "type": "group",
+              "label": "描画",
+              "value": "true",
+              "block": "uv2-adr0009-b1"
+            },
+            {
+              "id": "uv2-adr0009-seed-row-6",
+              "type": "select",
+              "label": "反映方式",
+              "value": "Transform Simulate",
+              "opts": [
+                "Transform Simulate",
+                "Mesh Simulate",
+                "GPU Simulate"
+              ],
+              "block": "uv2-adr0009-b1"
+            },
+            {
+              "id": "uv2-adr0009-seed-row-7",
+              "type": "text",
+              "label": "描画対象",
+              "value": "Glow / Quad",
+              "block": "uv2-adr0009-b9"
+            },
+            {
+              "id": "uv2-adr0009-seed-row-8",
+              "type": "toggle",
+              "label": "ビルボード",
+              "value": "true",
+              "block": "uv2-adr0009-b3"
+            }
+          ]
+        }
+      },
+      {
+        "id": "uv2-adr0009-board-title",
+        "x": 0,
+        "y": 0,
+        "title": "メッシュ一つを粒と同期する、三つの動かし方",
+        "text": "",
+        "label": "",
+        "color": "violet",
+        "kind": "text",
+        "w": 1190,
+        "font": 29,
+        "ink": "#27253e"
+      },
+      {
+        "id": "uv2-adr0009-board-card0",
+        "x": 398,
+        "y": 86,
+        "title": "Transform を動かす",
+        "text": "物体を直接動かせるなら、まずこれ。頂点の書き換えや追加の変形計算は不要。",
+        "label": "A",
+        "color": "violet",
+        "w": 396,
+        "h": 177,
+        "block": "uv2-adr0009-b9",
+        "figure": "uv2-adr0009/0"
+      },
+      {
+        "id": "uv2-adr0009-board-card1",
+        "x": 398,
+        "y": 312,
+        "title": "CPU で頂点を動かす",
+        "text": "物体の位置を別の処理が使う場合、頂点の少ないメッシュなら形だけを更新する。",
+        "label": "B",
+        "color": "blue",
+        "w": 396,
+        "h": 177,
+        "block": "uv2-adr0009-b10",
+        "figure": "uv2-adr0009/1"
+      },
+      {
+        "id": "uv2-adr0009-board-card2",
+        "x": 398,
+        "y": 538,
+        "title": "GPU で視点に合わせる",
+        "text": "頂点が多いときや、VR の左右それぞれで板を正面に向けたいときに使う。",
+        "label": "C",
+        "color": "mint",
+        "w": 396,
+        "h": 177,
+        "block": "uv2-adr0009-b11",
+        "figure": "uv2-adr0009/2"
+      },
+      {
+        "id": "uv2-adr0009-board-sample",
+        "x": 845,
+        "y": 86,
+        "title": "回転とサイズを試す",
+        "text": "板の向きと大きさを図で確認できる。",
+        "label": "操作例",
+        "color": "violet",
+        "w": 340,
+        "h": 250,
+        "block": "uv2-adr0009-b9",
+        "figure": "uv2-adr0009/0"
+      },
+      {
+        "id": "uv2-adr0009-board-note0",
+        "x": 849,
+        "y": 369,
+        "title": "板なら 4 頂点で済む",
+        "text": "CPU で動かすなら、ビルド後も元の頂点を読めるように Read/Write を確認する。",
+        "label": "具体例",
+        "color": "note",
+        "w": 330,
+        "h": 165,
+        "block": "uv2-adr0009-b5"
+      },
+      {
+        "id": "uv2-adr0009-board-note1",
+        "x": 841,
+        "y": 596,
+        "title": "画面の端で消えたら",
+        "text": "GPU で動く先まで描画範囲を広げる。変形前の範囲だと画面外と判定されることがある。",
+        "label": "メモ",
+        "color": "note",
+        "w": 335,
+        "h": 165,
+        "block": "uv2-adr0009-b6"
+      }
+    ],
+    "edges": [],
+    "boardStarted": true,
+    "boardNotes": true,
+    "origin": {
+      "url": "https://github.com/haw2fregel/UniVFXShader/blob/d430fb8e641e98d018da772902e8209622390e72/docs/decisions/0009-single-particle-simulation-modes.md"
+    }
+  }
+}

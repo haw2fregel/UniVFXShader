@@ -1,0 +1,355 @@
+{
+  "schema": "idearoom.page/v1",
+  "page": {
+    "id": "uv2-adr0004",
+    "title": "0004　対象環境と配布",
+    "tag": "ADR   /   ACCEPTED   ·   12-09",
+    "theme": "#b76317",
+    "band": true,
+    "serif": false,
+    "meta": {
+      "project": "UniVFXShader 2.0",
+      "type": "資料",
+      "version": "2.0.0",
+      "parent": "uv2-decisions",
+      "cover": "paper",
+      "note": "Unity 2022.3〜Unity 6 と 4 配布チャネルを単一パッケージで対象とし表現拡張を含めてリリースする"
+    },
+    "blocks": [
+      {
+        "id": "uv2-adr0004-b1",
+        "type": "quote",
+        "text": "Unity 2022.3〜Unity 6 と 4 配布チャネルを単一パッケージで対象とし表現拡張を含めてリリースする"
+      },
+      {
+        "id": "uv2-adr0004-b2",
+        "type": "heading",
+        "text": "背景"
+      },
+      {
+        "id": "uv2-adr0004-b3",
+        "type": "text",
+        "text": "v2.0.0 の計画にあたり、土台改修（純 HLSL 化・VRChat 対応・複数選択・移行ツール）だけで先行リリースするか表現拡張も含めるか、また対応 Unity バージョンと配布チャネルをどこまで広げるかを検討した。2026 年 12 月時点で VRChat は現行正式版の Unity 2022.3.22f1 に加え Unity 6 ベースの SDK（6000.0.67f1 対象）のオープンベータを開始しており、一般の Unity 開発では Unity 6.3 LTS（6000.3）および最新 Supported 版（6000.6）が使われ、次期メジャーバージョン（Unity 7）での CoreCLR 本格移行に向けた Experimental CoreCLR Desktop Player モジュールも Unity 6000.7（6000.7.0a2）以降で提供されている。",
+        "runs": [
+          [
+            146,
+            157,
+            "mono"
+          ],
+          [
+            179,
+            190,
+            "mono"
+          ],
+          [
+            239,
+            245,
+            "mono"
+          ],
+          [
+            264,
+            270,
+            "mono"
+          ],
+          [
+            365,
+            371,
+            "mono"
+          ],
+          [
+            372,
+            382,
+            "mono"
+          ]
+        ]
+      },
+      {
+        "id": "uv2-adr0004-b4",
+        "type": "heading",
+        "text": "決定"
+      },
+      {
+        "id": "uv2-adr0004-b5",
+        "type": "bullet",
+        "text": "リリース範囲：段階リリースに分割せず、純 HLSL 化・VRChat 対応・Editor UX 刷新・一括移行／再ベイク・表現拡張を含めて v2.0.0 として仕上げる。個別拡張の詳細仕様と採否は既存の処理順序・一方向依存を崩さない基準で各 Phase の設計時に確定する。",
+        "runs": [
+          [
+            0,
+            6,
+            "bold"
+          ]
+        ]
+      },
+      {
+        "id": "uv2-adr0004-b6",
+        "type": "bullet",
+        "text": "対応環境：Assets/UniVFX/package.json の最低バージョン指定 \"unity\": \"2022.3\" による単一パッケージ構成を維持し、以下の環境を検証対象とする。",
+        "runs": [
+          [
+            0,
+            4,
+            "bold"
+          ],
+          [
+            5,
+            31,
+            "mono"
+          ],
+          [
+            43,
+            60,
+            "mono"
+          ]
+        ]
+      },
+      {
+        "id": "uv2-adr0004-b7",
+        "type": "bullet",
+        "text": "VRChat 現行正式環境：Unity 2022.3.22f1（Built-in RP：PC アバター・PC／Quest ワールドを描画対象とし、SDK Mobile シェーダーのみ許可される Quest アバターはカスタムシェーダー描画対象外として区別する）",
+        "runs": [
+          [
+            20,
+            31,
+            "mono"
+          ]
+        ]
+      },
+      {
+        "id": "uv2-adr0004-b8",
+        "type": "bullet",
+        "text": "VRChat Unity 6 SDK 環境：Unity 6000.0.67f1（Built-in RP：同上）",
+        "runs": [
+          [
+            28,
+            39,
+            "mono"
+          ]
+        ]
+      },
+      {
+        "id": "uv2-adr0004-b9",
+        "type": "bullet",
+        "text": "一般 Unity 開発環境：Unity 2022.3 LTS、6000.3 LTS、6000.6（URP / Built-in RP / uGUI Canvas）",
+        "runs": [
+          [
+            20,
+            26,
+            "mono"
+          ],
+          [
+            31,
+            37,
+            "mono"
+          ],
+          [
+            42,
+            48,
+            "mono"
+          ]
+        ]
+      },
+      {
+        "id": "uv2-adr0004-b10",
+        "type": "bullet",
+        "text": "将来互換の先行検証：Experimental CoreCLR Desktop Player モジュールが提供される Unity 6000.7 以降のデスクトップビルドでのランタイム動作確認",
+        "runs": [
+          [
+            64,
+            70,
+            "mono"
+          ]
+        ]
+      },
+      {
+        "id": "uv2-adr0004-b11",
+        "type": "bullet",
+        "text": "配布チャネル：GitHub（Git URL UPM ?path=/Assets/UniVFX および Releases .unitypackage）、VRChat Creator Companion（VCC / VPM リポジトリ）、BOOTH、Unity Asset Store の 4 系統に対応する。",
+        "runs": [
+          [
+            0,
+            6,
+            "bold"
+          ],
+          [
+            26,
+            46,
+            "mono"
+          ],
+          [
+            60,
+            73,
+            "mono"
+          ]
+        ]
+      },
+      {
+        "id": "uv2-adr0004-b12",
+        "type": "heading",
+        "text": "採用しなかった案"
+      },
+      {
+        "id": "uv2-adr0004-b13",
+        "type": "bullet",
+        "text": "土台改修のみで v2.0.0 を先行リリースし、GradationMap・Texture2DArray・FlowMap 等を後続マイナー版へ送る案：純 HLSL の頂点入力（Vertex Streams）・サンプラー構造・専用シェーダー生成器の設計は表現拡張の要件と密接に関わるため、最初から一体で設計・検証して完成度の高いメジャー版として届ける方針を採る。",
+        "runs": [
+          [
+            0,
+            73,
+            "bold"
+          ]
+        ]
+      },
+      {
+        "id": "uv2-adr0004-b14",
+        "type": "bullet",
+        "text": "対応環境を Unity 2022.3 のみに限定する案：VRChat SDK 自身の Unity 6 移行が始まっており、一般開発でも Unity 6 LTS が主流になっているため採用しない。",
+        "runs": [
+          [
+            0,
+            27,
+            "bold"
+          ]
+        ]
+      },
+      {
+        "id": "uv2-adr0004-b15",
+        "type": "bullet",
+        "text": "Unity バージョン別・レンダーパイプライン別にパッケージ本体を分割する案：リリース管理と移行導線が複雑になるため、単一パッケージ（URP 非依存マニフェスト＋PackageRequirements）で全環境をカバーする構成を採る。",
+        "runs": [
+          [
+            0,
+            38,
+            "bold"
+          ],
+          [
+            81,
+            100,
+            "mono"
+          ]
+        ]
+      },
+      {
+        "id": "uv2-adr0004-b16",
+        "type": "heading",
+        "text": "帰結"
+      },
+      {
+        "id": "uv2-adr0004-b17",
+        "type": "bullet",
+        "text": "DESIGN.md の「対応環境と配布チャネル」へ反映した。",
+        "links": [
+          "uv2-design"
+        ]
+      },
+      {
+        "id": "uv2-adr0004-b18",
+        "type": "bullet",
+        "text": "docs/development.md の「開発・検証環境」「配布ビルド」へ反映した。",
+        "links": [
+          "uv2-development"
+        ]
+      },
+      {
+        "id": "uv2-adr0004-b19",
+        "type": "bullet",
+        "text": "ROADMAP.md の Phase 構成と完了条件へ反映した。",
+        "links": [
+          "uv2-roadmap"
+        ]
+      }
+    ],
+    "nodes": [
+      {
+        "id": "uv2-adr0004-board-title",
+        "x": 0,
+        "y": 0,
+        "title": "Unity の世代が違っても、配る本体は一つ",
+        "text": "",
+        "label": "",
+        "color": "violet",
+        "kind": "text",
+        "w": 1084,
+        "font": 29,
+        "ink": "#27253e"
+      },
+      {
+        "id": "uv2-adr0004-board-card0",
+        "x": 0,
+        "y": 87,
+        "title": "表現の拡張も v2 に",
+        "text": "描画の改修と新しい表現を一緒に設計する。入力を循環させないことが採用条件。",
+        "label": "01",
+        "color": "violet",
+        "w": 309,
+        "h": 268,
+        "block": "uv2-adr0004-b5",
+        "figure": "uv2-adr0004/0"
+      },
+      {
+        "id": "uv2-adr0004-board-card1",
+        "x": 375,
+        "y": 87,
+        "title": "同じ本体で検証",
+        "text": "Unity 2022.3.22f1 を下限に、Unity 6 でも同じ本体を検証。",
+        "label": "02",
+        "color": "blue",
+        "w": 309,
+        "h": 268,
+        "block": "uv2-adr0004-b6",
+        "figure": "uv2-adr0004/1"
+      },
+      {
+        "id": "uv2-adr0004-board-card2",
+        "x": 750,
+        "y": 87,
+        "title": "入手先を選べる",
+        "text": "GitHub、VCC、BOOTH、Unity Asset Store で配布予定。",
+        "label": "03",
+        "color": "mint",
+        "w": 309,
+        "h": 268,
+        "block": "uv2-adr0004-b11",
+        "figure": "uv2-adr0004/2"
+      },
+      {
+        "id": "uv2-adr0004-board-note0",
+        "x": 86,
+        "y": 431,
+        "title": "Quest はワールド用",
+        "text": "VRChat の PC ではワールドとアバターに対応。Quest アバターは対象外。",
+        "label": "具体例",
+        "color": "note",
+        "w": 365,
+        "h": 165,
+        "block": "uv2-adr0004-b7"
+      },
+      {
+        "id": "uv2-adr0004-board-note1",
+        "x": 607,
+        "y": 423,
+        "title": "なぜ同時に作る？",
+        "text": "たとえば FlowMap を後から足すと、頂点入力や生成器まで設計し直すことになる。",
+        "label": "メモ",
+        "color": "note",
+        "w": 366,
+        "h": 165,
+        "block": "uv2-adr0004-b13"
+      }
+    ],
+    "edges": [
+      [
+        "uv2-adr0004-board-card0",
+        "uv2-adr0004-board-card1"
+      ],
+      [
+        "uv2-adr0004-board-card1",
+        "uv2-adr0004-board-card2"
+      ]
+    ],
+    "boardStarted": true,
+    "boardNotes": true,
+    "origin": {
+      "url": "https://github.com/haw2fregel/UniVFXShader/blob/d430fb8e641e98d018da772902e8209622390e72/docs/decisions/0004-target-environments-and-distribution.md"
+    }
+  }
+}

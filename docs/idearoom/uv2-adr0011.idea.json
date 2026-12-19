@@ -1,0 +1,691 @@
+{
+  "schema": "idearoom.page/v1",
+  "page": {
+    "id": "uv2-adr0011",
+    "title": "0011　メッシュ変形と VRChat",
+    "tag": "ADR   /   ACCEPTED   ·   12-12",
+    "theme": "#b76317",
+    "band": true,
+    "serif": false,
+    "meta": {
+      "project": "UniVFXShader 2.0",
+      "type": "資料",
+      "version": "2.0.0",
+      "parent": "uv2-decisions",
+      "cover": "paper",
+      "note": "パーツ別頂点変形・2 点間曲線（ムチ）メッシュ変形と VRChat アバター向けメッシュ／Animation ベイク補助を採用する"
+    },
+    "blocks": [
+      {
+        "id": "uv2-adr0011-b1",
+        "type": "quote",
+        "text": "パーツ別頂点変形・2 点間曲線（ムチ）メッシュ変形と VRChat アバター向けメッシュ／Animation ベイク補助を採用する"
+      },
+      {
+        "id": "uv2-adr0011-b2",
+        "type": "heading",
+        "text": "背景"
+      },
+      {
+        "id": "uv2-adr0011-b3",
+        "type": "text",
+        "text": "破片飛散・バリア展開や、しなるムチ・触手・曲線ビーム等の表現では、従来 Blender 等の外部 DCC ツールでボーンやカーブを仕込んだメッシュアニメーションを作成して Unity へ持ち込む必要があり、軌道や着弾点に応じた動的な変形も難しかった。また、0007・0009 で一般 Unity 開発向けに SingleParticle や外部入力コンポーネント群を採用した一方、独自 C# ランタイムスクリプトが禁止される VRChat PC アバター環境へ制作物を持ち込む際の仕上げ経路が課題となっていた。",
+        "links": [
+          "uv2-adr0007",
+          "uv2-adr0009"
+        ],
+        "runs": [
+          [
+            154,
+            168,
+            "mono"
+          ]
+        ]
+      },
+      {
+        "id": "uv2-adr0011-b4",
+        "type": "text",
+        "text": "ただし、頂点データに焼き込んだローカル重心（Pivot.xyz）やオブジェクト原点を始点とする曲線変形は、シェーダーへオブジェクト空間の頂点と個体ごとの変換行列が届くことを前提とするため、CPU で頂点が事前変換される Dynamic Batching・非 Instancing の Mesh Particle や、ボーン変形後の座標が届く SkinnedMeshRenderer（VRChat アバター最適化ツールによる自動メッシュ統合を含む）では座標系が崩れる。また AnimationClip（.anim）への事前焼き出しでは実行時の乱数再抽選や動的ターゲットへのリアルタイム追従までは再現できないため、保証境界を明確に分ける必要がある。",
+        "runs": [
+          [
+            22,
+            31,
+            "mono"
+          ],
+          [
+            171,
+            190,
+            "mono"
+          ],
+          [
+            236,
+            249,
+            "mono"
+          ],
+          [
+            250,
+            255,
+            "mono"
+          ]
+        ]
+      },
+      {
+        "id": "uv2-adr0011-b5",
+        "type": "heading",
+        "text": "決定"
+      },
+      {
+        "id": "uv2-adr0011-b6",
+        "type": "subhead",
+        "text": "パーツ別頂点変形（3D シェーダー対象・Canvas 対象外）の採用"
+      },
+      {
+        "id": "uv2-adr0011-b7",
+        "type": "text",
+        "text": "Editor でメッシュの独立パーツごとにローカル重心（Pivot.xyz）と正規化 PartID / PartRandom (w) を頂点 UV（float4 1 本）へ事前焼き込みし、単一 MeshRenderer（1 ドローコール）内でパーツ別の拡縮・回転・飛散を行う。外からは Progress と Spread（または高さ・Origin からの距離順）でパーツ別進行度 PartProgress を算出し、PartProgress・PartRandom を後段の Dissolve・GradationMap・Texture2DArray Slice 等の入力元として選択可能にする。",
+        "runs": [
+          [
+            28,
+            37,
+            "mono"
+          ],
+          [
+            43,
+            66,
+            "mono"
+          ],
+          [
+            74,
+            80,
+            "mono"
+          ],
+          [
+            97,
+            109,
+            "mono"
+          ],
+          [
+            143,
+            151,
+            "mono"
+          ],
+          [
+            154,
+            160,
+            "mono"
+          ],
+          [
+            167,
+            173,
+            "mono"
+          ],
+          [
+            190,
+            202,
+            "mono"
+          ],
+          [
+            208,
+            220,
+            "mono"
+          ],
+          [
+            221,
+            231,
+            "mono"
+          ],
+          [
+            237,
+            245,
+            "mono"
+          ],
+          [
+            246,
+            258,
+            "mono"
+          ],
+          [
+            259,
+            273,
+            "mono"
+          ]
+        ]
+      },
+      {
+        "id": "uv2-adr0011-b8",
+        "type": "subhead",
+        "text": "2 点間曲線（ムチ）メッシュ変形（3D シェーダー対象・Canvas 対象外）の採用"
+      },
+      {
+        "id": "uv2-adr0011-b9",
+        "type": "text",
+        "text": "外部 DCC への往復なしにムチ・触手・鎖・曲線ビームを制作できるよう、自身の Transform を始点とし、外部入力（MPB 予約枠／VRChat アバターでは Animator 直接駆動＋ローカル相対座標切替／VRChat ワールドでは Udon MPB）から終点の Position・Forward を受ける 3 次曲線（エルミート／ベジェ）変形を採用する。進行度 t に応じた太さテーパー・しなり波・捻れを防ぐ基準 Up フレーム輸送により、3D チューブ／鎖等の断面変形（位置・法線・接線の同時回転）と VR 両目対応カメラ正面向きリボン展開の両方に対応する。あわせて Inspector で分割済みベースメッシュ（3D チューブ／クロス板／リボン）を生成（または同梱）し、曲線長に応じた UV スケール補正を備える。",
+        "runs": [
+          [
+            137,
+            145,
+            "mono"
+          ],
+          [
+            146,
+            153,
+            "mono"
+          ],
+          [
+            187,
+            188,
+            "mono"
+          ],
+          [
+            226,
+            280,
+            "bold"
+          ]
+        ]
+      },
+      {
+        "id": "uv2-adr0011-b10",
+        "type": "subhead",
+        "text": "頂点変形パイプラインと対象 Renderer 保証境界"
+      },
+      {
+        "id": "uv2-adr0011-b11",
+        "type": "text",
+        "text": "3D シェーダーの頂点変形はローカル微小変位（VertexAnimation）と構造変形（パーツ別変形／2 点間曲線変形／Vertex Billboard、原則排他とし曲線リボン展開と既存 Billboard の二重適用は行わない）の順序・法線および接線更新、ならびに SingleParticle の CPU 側頂点変形（Mesh Simulate）との併用境界（CPU 移動時に Pivot を同伴変換するか併用対象外として事前案内するか）を Phase 1 詳細設計で統一し、変形後の座標・法線を後段（FakeLight / Lighting / Fresnel / SoftParticle / Spatial Field）へ引き渡す。オブジェクト空間と個別原点を要するパーツ別変形・2 点間曲線変形は 動的・静的バッチング無効の MeshRenderer（および GPU Instancing の Mesh） を保証対象とし、頂点が事前変換・結合される Dynamic Batching・Static Batching（Batching Static）・非 Instancing Particle・SkinnedMeshRenderer（アバター最適化ツールのメッシュ結合除外案内を含む）は対象外として区別する（子 Variant のみ変形を有効化するケースを含めた DisableBatching タグ付与・診断方針は Phase 1 で確定）。",
+        "runs": [
+          [
+            23,
+            38,
+            "mono"
+          ],
+          [
+            61,
+            77,
+            "mono"
+          ],
+          [
+            135,
+            149,
+            "mono"
+          ],
+          [
+            162,
+            175,
+            "mono"
+          ],
+          [
+            192,
+            197,
+            "mono"
+          ],
+          [
+            254,
+            263,
+            "mono"
+          ],
+          [
+            277,
+            284,
+            "mono"
+          ],
+          [
+            287,
+            299,
+            "mono"
+          ],
+          [
+            302,
+            315,
+            "mono"
+          ],
+          [
+            356,
+            409,
+            "bold"
+          ],
+          [
+            370,
+            382,
+            "mono"
+          ],
+          [
+            465,
+            480,
+            "mono"
+          ],
+          [
+            504,
+            523,
+            "mono"
+          ],
+          [
+            589,
+            604,
+            "mono"
+          ]
+        ]
+      },
+      {
+        "id": "uv2-adr0011-b12",
+        "type": "subhead",
+        "text": "VRChat アバター向け .mesh / .anim ベイク補助の採用",
+        "runs": [
+          [
+            14,
+            19,
+            "mono"
+          ],
+          [
+            22,
+            27,
+            "mono"
+          ]
+        ]
+      },
+      {
+        "id": "uv2-adr0011-b13",
+        "type": "text",
+        "text": "独自 C# スクリプト不可の VRChat PC アバター向け仕上げ出力として、① パーツ別 Pivot + PartRandom・静的 CustomData・最大変形量／終点範囲を覆う拡張 Mesh.bounds を焼き込んだ .mesh アセット出力、および ② SingleParticle や外部入力コンポーネントの再生結果を固定シード・固定時間の Transform＋外部入力予約枠（親子 Variant 合算ベイク自動保持と連動）カーブへ書き出す AnimationClip（.anim）出力を提供する。",
+        "runs": [
+          [
+            47,
+            65,
+            "mono"
+          ],
+          [
+            96,
+            107,
+            "mono"
+          ],
+          [
+            115,
+            120,
+            "mono"
+          ],
+          [
+            134,
+            148,
+            "mono"
+          ],
+          [
+            179,
+            188,
+            "mono"
+          ],
+          [
+            230,
+            243,
+            "mono"
+          ],
+          [
+            244,
+            249,
+            "mono"
+          ]
+        ]
+      },
+      {
+        "id": "uv2-adr0011-b14",
+        "type": "subhead",
+        "text": ".anim 出力の方式別判定と VRChat レイヤー制約",
+        "runs": [
+          [
+            0,
+            5,
+            "mono"
+          ]
+        ]
+      },
+      {
+        "id": "uv2-adr0011-b15",
+        "type": "text",
+        "text": "出力前に元構成を判定し、Transform Simulate＋MPB 予約枠駆動はそのまま出力可能、Mesh Simulate / GPU Simulate / Mesh CustomData 注入（頂点 Custom1 等を読む構成）は Transform＋予約枠駆動（必要なら元の共有マテリアルを変更せずアバター用マテリアル複製で入力元を予約枠へ付け替え）へ変換して一致確認できる範囲のみ対応し、再現できない構成（再生ごとの乱数再抽選・親 Particle の任意タイミング停止やシーク追従・動く別 Transform 終点へのリアルタイム追従・変換不能な頂点変形）は出力前に非対応または条件付きとして明示・停止する。あわせて VRChat アバターでの Gesture / FX レイヤーのマスク衝突および鏡クローンへのマテリアル反映条件（必要に応じた移動用親 Transform と Renderer 子の階層分離）を出力前に案内する。",
+        "runs": [
+          [
+            12,
+            30,
+            "mono"
+          ],
+          [
+            50,
+            63,
+            "mono"
+          ],
+          [
+            66,
+            78,
+            "mono"
+          ],
+          [
+            81,
+            99,
+            "mono"
+          ],
+          [
+            103,
+            110,
+            "mono"
+          ],
+          [
+            120,
+            129,
+            "mono"
+          ]
+        ]
+      },
+      {
+        "id": "uv2-adr0011-b16",
+        "type": "heading",
+        "text": "採用しなかった案"
+      },
+      {
+        "id": "uv2-adr0011-b17",
+        "type": "bullet",
+        "text": "2 点間曲線変形をカメラ正面向きリボン専用に限定する案：Blender でのメッシュアニメーション持ち込みを置き換える主目的（立体的なムチ・鎖・触手）を満たせないため、基準 Up フレーム輸送による 3D 断面変形とリボン展開の両対応とする。",
+        "runs": [
+          [
+            0,
+            27,
+            "bold"
+          ]
+        ]
+      },
+      {
+        "id": "uv2-adr0011-b18",
+        "type": "bullet",
+        "text": "パーツ別変形や曲線変形を v2.1 以降へ先送りする案：Bake-First 方針により未使用マテリアルでは専用ベイク後に 0 命令・0 プロパティとなり、頂点入力チャンネル割り当てや頂点変形順序は Phase 1 で一体設計する方が手戻りが無いため v2.0.0 に含める。",
+        "runs": [
+          [
+            0,
+            27,
+            "bold"
+          ]
+        ]
+      },
+      {
+        "id": "uv2-adr0011-b19",
+        "type": "heading",
+        "text": "関連判断"
+      },
+      {
+        "id": "uv2-adr0011-b20",
+        "type": "bullet",
+        "text": "0005・0006：Bake-First と単一正本 HLSL ベイク",
+        "links": [
+          "uv2-adr0005",
+          "uv2-adr0006"
+        ]
+      },
+      {
+        "id": "uv2-adr0011-b21",
+        "type": "bullet",
+        "text": "0007・0009：外部入力コンポーネント群と SingleParticle 3 方式",
+        "links": [
+          "uv2-adr0007",
+          "uv2-adr0009"
+        ],
+        "runs": [
+          [
+            24,
+            38,
+            "mono"
+          ]
+        ]
+      },
+      {
+        "id": "uv2-adr0011-b22",
+        "type": "heading",
+        "text": "帰結"
+      },
+      {
+        "id": "uv2-adr0011-b23",
+        "type": "bullet",
+        "text": "DESIGN.md の「3. シェーダー構成と処理パイプライン」「4. 専用シェーダー変換（ベイク）設計」「6. モジュール構成と責務境界」へ反映した。",
+        "links": [
+          "uv2-design"
+        ]
+      },
+      {
+        "id": "uv2-adr0011-b24",
+        "type": "bullet",
+        "text": "docs/features.md の「2. 前提」「3.1 シェーダー基盤・CustomData 供給・描画環境」「3.2 専用シェーダー変換・一括管理・一致検査・公開 API」「3.3 Material Inspector の制作 UX・簡易素材生成」「3.4 表現拡張・省メモリ最適化」へ反映した。",
+        "links": [
+          "uv2-features"
+        ]
+      },
+      {
+        "id": "uv2-adr0011-b25",
+        "type": "bullet",
+        "text": "ROADMAP.md の Phase 1〜3 作業項目へ反映した。",
+        "links": [
+          "uv2-roadmap"
+        ]
+      }
+    ],
+    "nodes": [
+      {
+        "id": "uv2-adr0011-seed",
+        "x": 0,
+        "y": 86,
+        "title": "3D メッシュ変形",
+        "text": "バリアの破片を、それぞれの重心を軸に飛ばす。",
+        "label": "INSPECTOR",
+        "color": "violet",
+        "kind": "inspector",
+        "w": 346,
+        "ui": {
+          "theme": "dark",
+          "accent": "#b79aff",
+          "rows": [
+            {
+              "id": "uv2-adr0011-seed-row-0",
+              "type": "group",
+              "label": "描画対象",
+              "value": "true",
+              "block": "uv2-adr0011-b11"
+            },
+            {
+              "id": "uv2-adr0011-seed-row-1",
+              "type": "select",
+              "label": "Renderer",
+              "value": "MeshRenderer",
+              "opts": [
+                "MeshRenderer",
+                "GPU Instancing"
+              ],
+              "block": "uv2-adr0011-b11"
+            },
+            {
+              "id": "uv2-adr0011-seed-row-2",
+              "type": "label",
+              "label": "バッチング",
+              "value": "動的・静的とも無効",
+              "block": "uv2-adr0011-b11"
+            },
+            {
+              "id": "uv2-adr0011-seed-row-3",
+              "type": "group",
+              "label": "パーツ別変形",
+              "value": "true",
+              "block": "uv2-adr0011-b7"
+            },
+            {
+              "id": "uv2-adr0011-seed-row-4",
+              "type": "select",
+              "label": "順番",
+              "value": "高さ順",
+              "opts": [
+                "高さ順",
+                "原点からの距離順",
+                "ランダム"
+              ],
+              "block": "uv2-adr0011-b7"
+            },
+            {
+              "id": "uv2-adr0011-seed-row-5",
+              "type": "slider",
+              "label": "Progress",
+              "value": "0.7",
+              "min": 0,
+              "max": 1,
+              "step": 0.01,
+              "block": "uv2-adr0011-b7"
+            },
+            {
+              "id": "uv2-adr0011-seed-row-6",
+              "type": "slider",
+              "label": "Spread",
+              "value": "0.45",
+              "min": 0,
+              "max": 1,
+              "step": 0.01,
+              "block": "uv2-adr0011-b7"
+            },
+            {
+              "id": "uv2-adr0011-seed-row-7",
+              "type": "select",
+              "label": "Dissolve",
+              "value": "PartProgress",
+              "opts": [
+                "PartProgress",
+                "PartRandom"
+              ],
+              "block": "uv2-adr0011-b7"
+            },
+            {
+              "id": "uv2-adr0011-seed-row-8",
+              "type": "button",
+              "label": "重心をメッシュに焼き込む",
+              "value": "各パーツの重心を保存する操作例です。",
+              "block": "uv2-adr0011-b7"
+            },
+            {
+              "id": "uv2-adr0011-seed-row-9",
+              "type": "group",
+              "label": "曲線変形",
+              "value": "false",
+              "block": "uv2-adr0011-b9"
+            },
+            {
+              "id": "uv2-adr0011-seed-row-10",
+              "type": "select",
+              "label": "形状",
+              "value": "チューブ",
+              "opts": [
+                "チューブ",
+                "クロス板",
+                "リボン"
+              ],
+              "block": "uv2-adr0011-b9"
+            },
+            {
+              "id": "uv2-adr0011-seed-row-11",
+              "type": "slider",
+              "label": "しなり",
+              "value": "0.84",
+              "min": 0,
+              "max": 1,
+              "step": 0.01,
+              "block": "uv2-adr0011-b9"
+            }
+          ]
+        }
+      },
+      {
+        "id": "uv2-adr0011-board-title",
+        "x": 0,
+        "y": 0,
+        "title": "3D の破片やムチを動かし、決まった動きを焼き出す",
+        "text": "",
+        "label": "",
+        "color": "violet",
+        "kind": "text",
+        "w": 1190,
+        "font": 29,
+        "ink": "#27253e"
+      },
+      {
+        "id": "uv2-adr0011-board-card0",
+        "x": 398,
+        "y": 86,
+        "title": "バリアを砕く",
+        "text": "各パーツの重心を頂点に記録する。一つのメッシュのまま破片ごとに回転させて飛ばせる。",
+        "label": "A",
+        "color": "violet",
+        "w": 396,
+        "h": 177,
+        "block": "uv2-adr0011-b7",
+        "figure": "uv2-adr0011/0"
+      },
+      {
+        "id": "uv2-adr0011-board-card1",
+        "x": 398,
+        "y": 312,
+        "title": "ムチをしならせる",
+        "text": "手元を始点に、先端の位置と向きから曲線を作る。終点を動かせばしなり方が変わる。",
+        "label": "B",
+        "color": "blue",
+        "w": 396,
+        "h": 177,
+        "block": "uv2-adr0011-b9",
+        "figure": "uv2-adr0011/1"
+      },
+      {
+        "id": "uv2-adr0011-board-card2",
+        "x": 398,
+        "y": 538,
+        "title": "PC アバターに渡す",
+        "text": "VRChat 用に支点を .mesh に、固定した動きを .anim に保存。",
+        "label": "C",
+        "color": "mint",
+        "w": 396,
+        "h": 177,
+        "block": "uv2-adr0011-b13",
+        "figure": "uv2-adr0011/2"
+      },
+      {
+        "id": "uv2-adr0011-board-sample",
+        "x": 845,
+        "y": 86,
+        "title": "破片の動きとしなり",
+        "text": "Progress と Spread を動かしてみる。",
+        "label": "操作例",
+        "color": "violet",
+        "w": 340,
+        "h": 250,
+        "block": "uv2-adr0011-b7",
+        "figure": "uv2-adr0011/0"
+      },
+      {
+        "id": "uv2-adr0011-board-note0",
+        "x": 849,
+        "y": 369,
+        "title": "まとめると支点が消える",
+        "text": "MeshRenderer は動的・静的バッチングを切り、最適化時のメッシュ結合からも外す。",
+        "label": "具体例",
+        "color": "note",
+        "w": 330,
+        "h": 165,
+        "block": "uv2-adr0011-b11"
+      },
+      {
+        "id": "uv2-adr0011-board-note1",
+        "x": 841,
+        "y": 596,
+        "title": "動く標的を追うなら",
+        "text": "焼き出したカーブは毎回同じ動き。再生中に変わる着弾点への追従は再現できない。",
+        "label": "メモ",
+        "color": "note",
+        "w": 335,
+        "h": 165,
+        "block": "uv2-adr0011-b15"
+      }
+    ],
+    "edges": [],
+    "boardStarted": true,
+    "boardNotes": true,
+    "origin": {
+      "url": "https://github.com/haw2fregel/UniVFXShader/blob/d430fb8e641e98d018da772902e8209622390e72/docs/decisions/0011-mesh-deformations-and-vrchat-asset-bake.md"
+    }
+  }
+}

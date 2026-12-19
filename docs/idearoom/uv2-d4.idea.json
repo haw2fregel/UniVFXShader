@@ -1,0 +1,488 @@
+{
+  "schema": "idearoom.page/v1",
+  "page": {
+    "id": "uv2-d4",
+    "title": "専用シェーダーへのベイク",
+    "tag": "DESIGN   /   04",
+    "theme": "#2865cc",
+    "band": true,
+    "serif": false,
+    "meta": {
+      "project": "UniVFXShader 2.0",
+      "type": "仕様",
+      "version": "2.0.0",
+      "parent": "uv2-design",
+      "cover": "paper",
+      "note": ""
+    },
+    "blocks": [
+      {
+        "id": "uv2-d4-b1",
+        "type": "text",
+        "text": "関連する設計判断",
+        "links": [
+          "uv2-adr0003",
+          "uv2-adr0005",
+          "uv2-adr0006"
+        ]
+      },
+      {
+        "id": "uv2-d4-b2",
+        "type": "heading",
+        "text": "4. 専用シェーダー変換（ベイク）設計"
+      },
+      {
+        "id": "uv2-d4-b3",
+        "type": "text",
+        "text": "汎用マテリアルの現在の設定から、正本 HLSL を特殊化して有効な機能・必要なサンプリングとパスだけを残し固定パラメータを定数化した専用 .shader を生成して割り当てる（経緯: 0006）。",
+        "links": [
+          "uv2-adr0006"
+        ],
+        "runs": [
+          [
+            69,
+            76,
+            "mono"
+          ]
+        ]
+      },
+      {
+        "id": "uv2-d4-b4",
+        "type": "subhead",
+        "text": "単一正本からの特殊化バンドル・親子 Variant 合算ベイク・再ベイク識別"
+      },
+      {
+        "id": "uv2-d4-b5",
+        "type": "text",
+        "text": "C# ベイク生成器は数式を直接組み立てず、①残す Properties・CBUFFER・Pass 宣言、②真偽を確定できる UniVFX 固有設定についての #define 束縛ヘッダ（uGUI Image が描画時に差し込む _MainTex や UNITY_UI_CLIP_RECT・Stencil 等の Unity / Renderer 供給入力・キーワード、親子 Variant ツリー合算で割り当てた仮想ストリーム窓の使用中 TEXCOORD 受け口位置［未使用成分を除いても使用中成分の位置は詰め直さず維持］、親子 Variant ツリー内の確定 OFF でない［有効またはベイク保護フラグにより実行時に有効化され得る］利用先から TimeMap 経由を含めて到達可能な Composite A / B 枠および MPB 外部入力用予約枠［.anim ベイク補助出力を含む外部制御対象を保持し、どの確定 OFF でない機能からも到達しない未参照 Composite 枠・予約枠・その枠のみが要求する Stream は子に上書き値が残っていても専用 .shader 生成物から完全除去。ただし .mat 側の保存値・上書き状態自体は破棄せず汎用シェーダー復帰時に維持・復元する。なお各パラメータおよび Composite の入力元セレクタ・演算・OneMinus・出力モード自体はベイク時に確定して実行時切替・ベイク保護の対象外とし、Composite 枠内では到達枠の数値パラメータ ScaleA / ScaleB / Offset / Weight のみを動的保持対象とする。親子間で到達枠の固定選択が食い違い単一の共有専用 .shader 上で再現できない構成は親子を切ったり親の値で置換したりせずベイク前に理由を診断表示して無変更とする］、およびベイク保護指定された機能・テクスチャは手動保護なしで自動保持。また子 Material Variant は親の Shader に追従するため、親マテリアルをベイクする際は到達・有効範囲内で子孫 Variant が有効化・上書きしている機能とプロパティ［テクスチャを含む］を削らず動的プロパティとして残す親子ツリー合算ベイクを行う。同一サンプル共有は Array の Slice 番号・駆動元・補間重み一致かつ保護・子孫上書き対象外に限る）、③正本 .hlsl から確定無効 #if ブロックを除去してインライン展開した本体コードを結合し、自己完結 .shader を出力する。ヘッダコメントにはジェネレータ版・元シェーダー識別子に加え、埋め込んだ正本 HLSL 群（推移依存を含む）の内容ハッシュを記録し、正本 HLSL のみの修正でも再ベイク対象として検出できるようにする。",
+        "runs": [
+          [
+            25,
+            35,
+            "mono"
+          ],
+          [
+            36,
+            43,
+            "mono"
+          ],
+          [
+            44,
+            48,
+            "mono"
+          ],
+          [
+            79,
+            86,
+            "mono"
+          ],
+          [
+            98,
+            103,
+            "mono"
+          ],
+          [
+            114,
+            122,
+            "mono"
+          ],
+          [
+            125,
+            143,
+            "mono"
+          ],
+          [
+            218,
+            226,
+            "mono"
+          ],
+          [
+            322,
+            329,
+            "mono"
+          ],
+          [
+            342,
+            357,
+            "mono"
+          ],
+          [
+            376,
+            381,
+            "mono"
+          ],
+          [
+            429,
+            438,
+            "mono"
+          ],
+          [
+            480,
+            487,
+            "mono"
+          ],
+          [
+            502,
+            506,
+            "mono"
+          ],
+          [
+            556,
+            565,
+            "mono"
+          ],
+          [
+            578,
+            586,
+            "mono"
+          ],
+          [
+            622,
+            631,
+            "mono"
+          ],
+          [
+            648,
+            681,
+            "mono"
+          ],
+          [
+            720,
+            727,
+            "mono"
+          ],
+          [
+            838,
+            844,
+            "mono"
+          ],
+          [
+            1006,
+            1011,
+            "mono"
+          ],
+          [
+            1019,
+            1022,
+            "mono"
+          ],
+          [
+            1056,
+            1063,
+            "mono"
+          ]
+        ]
+      },
+      {
+        "id": "uv2-d4-b6",
+        "type": "bullet",
+        "text": "未ベイク検出と一括ベイク導線：ベイクが標準の仕上げ工程であるため、まだ汎用シェーダーのまま残っているマテリアルや古い正本 HLSL で生成された専用シェーダーに気づける表示・一覧検出と、プロジェクト内をまとめてベイク／再ベイクする一括管理ツールを提供する。",
+        "runs": [
+          [
+            0,
+            14,
+            "bold"
+          ]
+        ]
+      },
+      {
+        "id": "uv2-d4-b7",
+        "type": "bullet",
+        "text": "変換前後のピクセル一致検査：同一マテリアル設定の変換前（汎用）と変換後（専用ベイク）を、トーンマップ前の線形浮動小数（HDR float RGBA）バッファへ時刻・外部入力を固定してオフスクリーン描画し、許容誤差内の一致かつ NaN / Inf（非有限値）を含まないことを検証する検査ツールを用意する。",
+        "runs": [
+          [
+            0,
+            13,
+            "bold"
+          ],
+          [
+            113,
+            116,
+            "mono"
+          ],
+          [
+            119,
+            122,
+            "mono"
+          ]
+        ]
+      },
+      {
+        "id": "uv2-d4-b8",
+        "type": "subhead",
+        "text": "既定出力先・GUID 保全と親子 Variant 一単位の再ベイク／復帰"
+      },
+      {
+        "id": "uv2-d4-b9",
+        "type": "text",
+        "text": "既定の出力先ルートはパッケージ外の Assets/UniVFXGenerated（カテゴリ別サブフォルダ配下）とし、利用者が Assets/ 配下の任意のフォルダを指定できるようにする（経緯: 0003）。再ベイク時は既存 .shader.meta の GUID を維持して参照切れを防ぐ。上書き防止判定では合算ベイク対象の同一 Variant ツリー内の子孫参照と無関係な別マテリアルの参照を区別し、無関係なマテリアルが参照しているシェーダーや非生成シェーダーへの上書きを防止しつつ、親子 Variant ツリーは一単位として再ベイクおよび汎用シェーダーへの復帰（子の m_Parent と上書き値を維持）を行えるようにする。",
+        "links": [
+          "uv2-adr0003"
+        ],
+        "runs": [
+          [
+            18,
+            40,
+            "mono"
+          ],
+          [
+            63,
+            70,
+            "mono"
+          ],
+          [
+            112,
+            124,
+            "mono"
+          ],
+          [
+            286,
+            294,
+            "mono"
+          ]
+        ]
+      },
+      {
+        "id": "uv2-d4-b10",
+        "type": "bullet",
+        "text": "外部制御プロパティの保護：推奨の CustomData 駆動以外に、AnimationClip・Timeline・MaterialPropertyBlock・Udon 等から直接動かすプロパティがある場合は、定数固定対象から除外できる保護指定を用意する。",
+        "runs": [
+          [
+            0,
+            12,
+            "bold"
+          ],
+          [
+            34,
+            47,
+            "mono"
+          ],
+          [
+            57,
+            78,
+            "mono"
+          ]
+        ]
+      }
+    ],
+    "nodes": [
+      {
+        "id": "uv2-d4-seed",
+        "x": 0,
+        "y": 86,
+        "title": "専用シェーダーへのベイク",
+        "text": "子で使う合成枠を残し、不要な処理を取り除く。",
+        "label": "INSPECTOR",
+        "color": "violet",
+        "kind": "inspector",
+        "w": 346,
+        "ui": {
+          "theme": "dark",
+          "accent": "#62dfc9",
+          "rows": [
+            {
+              "id": "uv2-d4-seed-row-0",
+              "type": "group",
+              "label": "Material Variant",
+              "value": "true",
+              "block": "uv2-d4-b5"
+            },
+            {
+              "id": "uv2-d4-seed-row-1",
+              "type": "label",
+              "label": "対象",
+              "value": "親とすべての子孫",
+              "block": "uv2-d4-b5"
+            },
+            {
+              "id": "uv2-d4-seed-row-2",
+              "type": "select",
+              "label": "親の演算",
+              "value": "未参照",
+              "opts": [
+                "未参照",
+                "Add",
+                "Subtract",
+                "Multiply",
+                "Blend"
+              ],
+              "block": "uv2-d4-b5"
+            },
+            {
+              "id": "uv2-d4-seed-row-3",
+              "type": "select",
+              "label": "子の演算",
+              "value": "Subtract",
+              "opts": [
+                "未参照",
+                "Add",
+                "Subtract",
+                "Multiply",
+                "Blend"
+              ],
+              "block": "uv2-d4-b5"
+            },
+            {
+              "id": "uv2-d4-seed-row-4",
+              "type": "group",
+              "label": "ベイク保護 · Composite A",
+              "value": "true",
+              "block": "uv2-d4-b10"
+            },
+            {
+              "id": "uv2-d4-seed-row-5",
+              "type": "toggle",
+              "label": "Scale A",
+              "value": "true",
+              "block": "uv2-d4-b5"
+            },
+            {
+              "id": "uv2-d4-seed-row-6",
+              "type": "toggle",
+              "label": "Scale B",
+              "value": "false",
+              "block": "uv2-d4-b5"
+            },
+            {
+              "id": "uv2-d4-seed-row-7",
+              "type": "toggle",
+              "label": "Offset",
+              "value": "false",
+              "block": "uv2-d4-b5"
+            },
+            {
+              "id": "uv2-d4-seed-row-8",
+              "type": "toggle",
+              "label": "Weight",
+              "value": "false",
+              "block": "uv2-d4-b5"
+            },
+            {
+              "id": "uv2-d4-seed-row-9",
+              "type": "group",
+              "label": "出力",
+              "value": "true",
+              "block": "uv2-d4-b9"
+            },
+            {
+              "id": "uv2-d4-seed-row-10",
+              "type": "text",
+              "label": "保存先",
+              "value": "Assets/UniVFXGenerated/",
+              "block": "uv2-d4-b9"
+            },
+            {
+              "id": "uv2-d4-seed-row-11",
+              "type": "toggle",
+              "label": "HDR 画像を比較",
+              "value": "true",
+              "block": "uv2-d4-b7"
+            },
+            {
+              "id": "uv2-d4-seed-row-12",
+              "type": "button",
+              "label": "ベイク",
+              "value": "ベイクの操作例です。ファイルは生成しません。",
+              "block": "uv2-d4-b3"
+            }
+          ]
+        }
+      },
+      {
+        "id": "uv2-d4-board-title",
+        "x": 0,
+        "y": 0,
+        "title": "親と子のどちらかが使う機能は、ベイク後も残す",
+        "text": "",
+        "label": "",
+        "color": "violet",
+        "kind": "text",
+        "w": 1190,
+        "font": 29,
+        "ink": "#27253e"
+      },
+      {
+        "id": "uv2-d4-board-card0",
+        "x": 398,
+        "y": 86,
+        "title": "親がオフでも子は？",
+        "text": "継承と上書きを反映して子孫まで調べる。子だけが使う機能も入力元まで残す。",
+        "label": "A",
+        "color": "violet",
+        "w": 396,
+        "h": 177,
+        "block": "uv2-d4-b5",
+        "figure": "uv2-d4/0"
+      },
+      {
+        "id": "uv2-d4-board-card1",
+        "x": 398,
+        "y": 312,
+        "title": "後から変える値を守る",
+        "text": "アニメから直接動かす値はベイク保護を指定して、定数への置き換えを防ぐ。",
+        "label": "B",
+        "color": "blue",
+        "w": 396,
+        "h": 177,
+        "block": "uv2-d4-b10",
+        "figure": "uv2-d4/1"
+      },
+      {
+        "id": "uv2-d4-board-card2",
+        "x": 398,
+        "y": 538,
+        "title": "焼く前の絵と比べる",
+        "text": "親子で共有する専用版に焼き、時刻と入力をそろえて HDR の画素差を調べる。",
+        "label": "C",
+        "color": "mint",
+        "w": 396,
+        "h": 177,
+        "block": "uv2-d4-b7",
+        "figure": "uv2-d4/2"
+      },
+      {
+        "id": "uv2-d4-board-sample",
+        "x": 845,
+        "y": 86,
+        "title": "親と子の演算を変えてみる",
+        "text": "合成枠と保護した値の扱いを見比べる。",
+        "label": "操作例",
+        "color": "violet",
+        "w": 340,
+        "h": 250,
+        "block": "uv2-d4-b5",
+        "figure": "uv2-d4/0"
+      },
+      {
+        "id": "uv2-d4-board-note0",
+        "x": 849,
+        "y": 369,
+        "title": "計算式を直したら",
+        "text": "古い HLSL から作った専用版を一覧で探す。まとめて再ベイクできる。",
+        "label": "具体例",
+        "color": "note",
+        "w": 330,
+        "h": 165,
+        "block": "uv2-d4-b6"
+      },
+      {
+        "id": "uv2-d4-board-note1",
+        "x": 841,
+        "y": 596,
+        "title": "再ベイク時の上書き",
+        "text": "同じ親子専用なら GUID を保って更新する。別の素材も参照していたら上書きしない。",
+        "label": "メモ",
+        "color": "note",
+        "w": 335,
+        "h": 165,
+        "block": "uv2-d4-b9"
+      }
+    ],
+    "edges": [],
+    "boardStarted": true,
+    "boardNotes": true,
+    "origin": {
+      "url": "https://github.com/haw2fregel/UniVFXShader/blob/d430fb8e641e98d018da772902e8209622390e72/DESIGN.md#L86"
+    }
+  }
+}

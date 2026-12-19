@@ -6,6 +6,9 @@ Unity 向けの多機能 VFX シェーダー（GitHub UPM・Releases / VCC / BOO
 
 ### 文書
 
+v2 の設計は `docs/idearoom/*.idea.json` を正本とします。編集は IdeaRoom で行い、生成された Markdown は直接変更しません。
+更新時は [手順](../tools/idearoom/README.md) に従って `node .agents/tools/idearoom/sync.mjs render` と `node .agents/tools/idearoom/sync.mjs check` を実行し、正本と生成差分を同じ PR に含めます。
+
 - `DESIGN.md`: 設計の基準（現在有効な設計のみ）
 - `docs/features.md`: 目的から導いた必要機能の一覧（新しい設計案の判定対象）
 - `docs/design/`: 個別機能の詳細設計・状態遷移

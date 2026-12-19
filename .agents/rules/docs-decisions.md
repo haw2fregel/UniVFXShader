@@ -1,6 +1,7 @@
 ---
 description: "判断記録（docs/decisions/）の規約。ディレクトリに触れた時に注入される"
 paths:
+  - "docs/idearoom/uv2-adr*.idea.json"
   - "docs/decisions/**"
 ---
 # 判断の記録 `docs/decisions/`

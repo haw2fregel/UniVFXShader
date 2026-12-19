@@ -1,0 +1,302 @@
+{
+  "schema": "idearoom.page/v1",
+  "page": {
+    "id": "uv2-composite",
+    "title": "リングを一周する光",
+    "tag": "INSPECTOR   /   DESIGN STUDY",
+    "theme": "#2865cc",
+    "band": true,
+    "serif": false,
+    "meta": {
+      "project": "UniVFXShader 2.0",
+      "type": "デザイン",
+      "version": "2.0.0",
+      "parent": "uv2-start",
+      "cover": "board",
+      "note": "ADR 0013 をもとにした操作画面の試案。"
+    },
+    "blocks": [
+      {
+        "id": "uv2-composite-b1",
+        "type": "text",
+        "text": "リングを横方向の UV で一周させる。同じ瞬間でも場所によって進行度が変われば、光の先端が輪に沿って進んで見える。"
+      },
+      {
+        "id": "uv2-composite-b2",
+        "type": "idea",
+        "text": "これは ADR 0013 をもとにした画面案。Inspector の各部品や初期値は検討用。",
+        "links": [
+          "uv2-adr0013"
+        ],
+        "status": "検討中"
+      },
+      {
+        "id": "uv2-composite-b3",
+        "type": "fragment",
+        "text": "",
+        "source": "<style>\nbody{background:#1c1e23;color:#d3d6df;font:13px/1.3 Inter,\"Segoe UI\",\"Yu Gothic UI\",system-ui,sans-serif;letter-spacing:.005em;min-height:100vh;display:grid;align-items:center;--a:#b4a5ff;--b:#6edbc9;--edge:#15171a;--gap:clamp(10px,4vw,22px)}\nmain{width:100%;margin:auto;max-width:680px;background:#2b2e35;border:1px solid var(--edge);border-radius:5px;overflow:hidden;box-shadow:0 12px 34px #12121855}\nheader,footer,.expression,.title,.target,.adjust,.flag{display:flex;align-items:center;gap:8px}\nheader{height:32px;color:#c2c6d0;font-size:12px;padding:0 var(--gap);background:#23262c;border-bottom:1px solid var(--edge)}\nheader b{font-weight:600;border-top:2px solid #9985ff;line-height:29px;padding:0 4px;color:#eff0f6}\nheader small{font-size:11px;letter-spacing:.035em;color:#bdb6df;margin-left:auto}\n.title{height:43px;background:#373a44;font-size:15px;color:white;padding:0 var(--gap);border-bottom:1px solid var(--edge)}\n.title svg{width:20px;flex:none}\n.title strong{letter-spacing:-.015em;font-weight:650}\n.title small{margin-left:auto;font-size:11px;color:#cdd1de;letter-spacing:.08em}\nsection{padding:14px var(--gap)}\n.inputs{display:grid;grid-template-columns:minmax(0,1fr) clamp(60px,21%,110px);gap:8px}\n.caption{color:#b4b8c6;font-size:11px;letter-spacing:.06em;line-height:14px}\n.field,.number,.target{display:flex;align-items:center;gap:8px;line-height:27px;background:#202229;box-shadow:inset 0 1px 2px #090b0f44,0 1px #ffffff0d;border:1px solid #15171c;border-radius:4px;padding:0 9px;color:#f0f1f7;white-space:nowrap}\n.field:after{content:\"\";border:4px solid transparent;border-top-color:#a6aabb;transform:translateY(2px);margin-left:auto}\n.dot{width:7px;height:7px;border-radius:50%;background:currentColor;flex:none}\n.first{color:var(--a)}.second{color:var(--b)}\n.number,code{font-family:ui-monospace,Consolas,monospace;font-variant-numeric:tabular-nums}\n.expression{justify-content:center;font-size:13px;line-height:30px;margin:12px 0;padding:0 6px;background:#262730;border-radius:5px;border:1px solid #41424e}\n.expression b{font-size:15px;color:#caced9}\n.adjust{height:29px}\n.adjust .number{min-width:52px;flex:1;max-width:135px}\n.flag{margin-left:auto}\n.check{width:16px;height:16px;font-weight:700;background:#ac9afe;color:#211a40;text-align:center;line-height:16px;border-radius:3px}\nfooter{height:49px;border-top:1px solid #191b20;background:#24262e;padding:0 var(--gap)}\nfooter span{font-size:12px}\n.target{margin-left:auto;min-width:42%;justify-content:center;color:#e1dcff;background:#373148;border-color:#5b517d;font-weight:550}\n.target svg{width:14px}\n@media(min-width:640px){body{padding:8px}}\n@media(max-width:292px){body{font-size:12px;--gap:7px}.field,.number,.adjust,.flag,.expression{gap:5px}.field,.number{padding:0 6px}.title small{display:none}.expression{font-size:12px}.adjust .number{min-width:34px;max-width:46px}.inputs{grid-template-columns:1fr 49px}}\n</style>\n<main aria-label=\"Composite A のインスペクター案。操作できない静的な見本\">\n<header><b>Inspector</b><small>デザイン案・静止見本</small></header>\n<div class=\"title\"><svg viewBox=\"0 0 24 24\" fill=\"#b4a5ff\"><path opacity=\".35\" d=\"M1 16l11-6 11 6-11 6Z\"/><path opacity=\".65\" d=\"M1 12l11-6 11 6-11 6Z\"/><path d=\"M1 8l11-6 11 6-11 6Z\"/></svg><strong>Composite A</strong><small>UniVFX</small></div>\n<section>\n<div class=\"inputs\">\n<div class=\"caption\">Source</div><div class=\"caption\">Scale</div>\n<div class=\"field\"><i class=\"dot first\"></i>Particle Time</div><div class=\"number\">1.00</div>\n<div class=\"field\"><i class=\"dot second\"></i>UV0.x</div><div class=\"number\">1.00</div>\n</div>\n<div class=\"expression\"><code class=\"first\">Particle Time</code><b>−</b><code class=\"second\">UV0.x</code></div>\n<div class=\"adjust\">Offset<div class=\"number\">0</div><div class=\"flag\"><span class=\"check\">✓</span>Saturate</div></div>\n</section>\n<footer><span>Output</span><svg width=\"44\" height=\"12\" viewBox=\"0 0 44 12\" fill=\"none\" stroke=\"#afa6d6\" stroke-width=\"1.5\"><path d=\"M1 6h40M36 1l5 5-5 5\"/></svg><div class=\"target\"><svg viewBox=\"0 0 16 16\" stroke=\"#b8a6ff\" fill=\"none\" stroke-width=\"1.5\"><path d=\"M1 13C10 13 5 3 15 3\"/></svg>TimeMap</div></footer>\n</main>",
+        "frameHeight": 352
+      },
+      {
+        "id": "uv2-composite-b4",
+        "type": "heading",
+        "text": "粒の時間が 0.75 の瞬間"
+      },
+      {
+        "id": "uv2-composite-b5",
+        "type": "table",
+        "text": "",
+        "rows": [
+          [
+            "位置 UV0.x",
+            "差",
+            "出力"
+          ],
+          [
+            "0.00",
+            "0.75 − 0.00",
+            "0.75"
+          ],
+          [
+            "0.25",
+            "0.75 − 0.25",
+            "0.50"
+          ],
+          [
+            "0.75",
+            "0.75 − 0.75",
+            "0.00"
+          ],
+          [
+            "1.00",
+            "0.75 − 1.00",
+            "0.00"
+          ]
+        ]
+      },
+      {
+        "id": "uv2-composite-b6",
+        "type": "text",
+        "text": "Saturate は負の値を 0 にする。したがって UV0.x が 0.75 より大きい場所では、まだ演出が始まっていない。",
+        "ref": "uv2-composite-n3"
+      },
+      {
+        "id": "uv2-composite-b7",
+        "type": "heading",
+        "text": "値が届くまで"
+      },
+      {
+        "id": "uv2-composite-b8",
+        "type": "map",
+        "text": ""
+      },
+      {
+        "id": "uv2-composite-b9",
+        "type": "text",
+        "text": "① 粒の進行度を、未変換の基本入力から読む。",
+        "ref": "uv2-composite-n1",
+        "links": [
+          "uv2-adr0010"
+        ]
+      },
+      {
+        "id": "uv2-composite-b10",
+        "type": "text",
+        "text": "② 描画用の変形をかける前の UV0.x を遅延量として使う。",
+        "ref": "uv2-composite-n2"
+      },
+      {
+        "id": "uv2-composite-b11",
+        "type": "text",
+        "text": "③ Composite A で差を取り、0〜1 に収める。A と B を直列にはつながない。親子 Variant で設定を上書きしても循環が生じないようにするため。",
+        "ref": "uv2-composite-n3",
+        "links": [
+          "uv2-adr0013"
+        ]
+      },
+      {
+        "id": "uv2-composite-b12",
+        "type": "text",
+        "text": "④ TimeMap の時間軸で使う。発光・色変化・Dissolve で同じ順序を共有できる。",
+        "ref": "uv2-composite-n4",
+        "links": [
+          "uv2-d3"
+        ]
+      },
+      {
+        "id": "uv2-composite-b13",
+        "type": "heading",
+        "text": "この設定で足りる？"
+      },
+      {
+        "id": "uv2-composite-b14",
+        "type": "text",
+        "text": "このままだと、粒の時間が 1 に達したときに UV0.x = 1 の位置はようやく出力 0。最後の位置まで演出を完走させるなら、たとえば ScaleA を 2 にする。開始をずらしつつ、時間 1 で輪全体が出力 1 に達する。",
+        "runs": [
+          [
+            69,
+            79,
+            "bold"
+          ]
+        ]
+      },
+      {
+        "id": "uv2-composite-b15",
+        "type": "idea",
+        "text": "TimeMap 側の Speed / Wrap と Composite の出力モードをどの順で適用するかは、詳細設計で決める。",
+        "links": [
+          "uv2-adr0013",
+          "uv2-roadmap"
+        ],
+        "status": "要確認"
+      },
+      {
+        "id": "uv2-composite-b16",
+        "type": "text",
+        "text": "",
+        "placeholder": "別の UI 案や試したい数値を書く…"
+      }
+    ],
+    "nodes": [
+      {
+        "id": "uv2-composite-n1",
+        "x": 0,
+        "y": 0,
+        "title": "Particle Time",
+        "text": "粒の進行度　0.75",
+        "label": "INPUT  01",
+        "color": "blue"
+      },
+      {
+        "id": "uv2-composite-n2",
+        "x": 294,
+        "y": 0,
+        "title": "UV0.x",
+        "text": "リング上の位置　0.25",
+        "label": "INPUT  02",
+        "color": "blue"
+      },
+      {
+        "id": "uv2-composite-n3",
+        "x": 147,
+        "y": 237,
+        "title": "Subtract → Saturate",
+        "text": "0.75 − 0.25 = 0.50",
+        "label": "COMPOSITE  A",
+        "color": "violet"
+      },
+      {
+        "id": "uv2-composite-n4",
+        "x": 147,
+        "y": 478,
+        "title": "時間軸に渡す",
+        "text": "進行度 0.50 の色を読む",
+        "label": "TIME MAP",
+        "color": "mint"
+      },
+      {
+        "id": "uv2-composite-board-title",
+        "x": -362,
+        "y": -130,
+        "title": "リング上の位置を秒に読み替えて、光の始まりをずらす",
+        "text": "",
+        "label": "",
+        "color": "violet",
+        "kind": "text",
+        "w": 972,
+        "font": 29,
+        "ink": "#27253e"
+      },
+      {
+        "id": "uv2-composite-board-note0",
+        "x": -362,
+        "y": 31,
+        "title": "まだ光らないのはどこ？",
+        "text": "0.75 秒後、4 分の 3 周より先は引き算の結果が負なので、進行度は 0 のまま。",
+        "label": "具体例",
+        "color": "note",
+        "w": 309,
+        "h": 165,
+        "block": "uv2-composite-b6"
+      },
+      {
+        "id": "uv2-composite-board-note1",
+        "x": -354,
+        "y": 426,
+        "title": "1 秒で最後まで光らせる",
+        "text": "時間側だけを 2 倍にする。終点でも 1 秒後に 1 × 2 − 1 = 1 に届く。",
+        "label": "メモ",
+        "color": "note",
+        "w": 310,
+        "h": 165,
+        "block": "uv2-composite-b14"
+      },
+      {
+        "id": "uv2-composite-board-card0",
+        "x": 572,
+        "y": 0,
+        "title": "一周を 0〜1 に割る",
+        "text": "変形前の UV0.x を使う。始点は 0、半周は 0.5、終点は 1。",
+        "label": "01",
+        "color": "violet",
+        "w": 380,
+        "h": 182,
+        "block": "uv2-composite-b10",
+        "figure": "uv2-composite/0"
+      },
+      {
+        "id": "uv2-composite-board-card1",
+        "x": 572,
+        "y": 231,
+        "title": "経過秒から位置を引く",
+        "text": "0.75 秒後、位置 0.25 の点は進行度 0.50。値は 0〜1 に収める。",
+        "label": "02",
+        "color": "blue",
+        "w": 380,
+        "h": 182,
+        "block": "uv2-composite-b11",
+        "figure": "uv2-composite/1"
+      },
+      {
+        "id": "uv2-composite-board-card2",
+        "x": 572,
+        "y": 462,
+        "title": "同じ進行度で色を読む",
+        "text": "TimeMap の中間の色を使う。発光と消え方にも同じ時間差をつけられる。",
+        "label": "03",
+        "color": "mint",
+        "w": 380,
+        "h": 182,
+        "block": "uv2-composite-b12",
+        "figure": "uv2-composite/2"
+      }
+    ],
+    "edges": [
+      [
+        "uv2-composite-n1",
+        "uv2-composite-n3"
+      ],
+      [
+        "uv2-composite-n2",
+        "uv2-composite-n3"
+      ],
+      [
+        "uv2-composite-n3",
+        "uv2-composite-n4"
+      ],
+      [
+        "uv2-composite-board-card0",
+        "uv2-composite-board-card1"
+      ],
+      [
+        "uv2-composite-board-card1",
+        "uv2-composite-board-card2"
+      ]
+    ],
+    "boardStarted": true,
+    "boardNotes": true,
+    "origin": {
+      "url": "https://github.com/haw2fregel/UniVFXShader/blob/d430fb8e641e98d018da772902e8209622390e72/docs/decisions/0013-composite-shared-scalar-inputs.md"
+    }
+  }
+}
